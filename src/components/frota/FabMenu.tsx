@@ -1,6 +1,6 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Wrench, ArrowLeftRight, Map, Settings, Tractor, Palette } from "lucide-react";
+import { Menu, X, Wrench, ArrowLeftRight, Map, Settings, Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TransferRequestModal } from "./TransferRequestModal";
 import { MaintenanceModal } from "./MaintenanceModal";
@@ -39,16 +39,6 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
   const { data: gestor } = useGestorFrota();
   const { toast } = useToast();
   const { openThemeSelector, themeConfig } = useTheme();
-
-  const showMaquinarioSul = React.useMemo(() => {
-    if (!selectedCoordinations.length) return false;
-    const selectedNames = coordinations
-      .filter(c => selectedCoordinations.includes(c.id))
-      .map(c => c.name.trim().toUpperCase());
-    if (!selectedNames.length) return false;
-    const allowed = new Set(["CPR SUL", "CMA SUL"]);
-    return selectedNames.every(n => allowed.has(n));
-  }, [coordinations, selectedCoordinations]);
 
   React.useEffect(() => {
     const footer = document.querySelector("footer");
@@ -229,50 +219,14 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                   <Palette className="w-4 h-4 text-primary" />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground leading-tight truncate">
-                      Personalizar Tema
-                    </span>
-                    <span
-                      className="w-2 h-2 rounded-full border border-card shadow-xs"
-                      style={{ backgroundColor: themeConfig.previewColors.primary }}
-                    />
-                  </div>
+                  <span className="text-sm font-semibold text-foreground leading-tight truncate">
+                    Personalizar Tema
+                  </span>
                   <span className="text-[10px] text-muted-foreground truncate">
                     Tema ativo: {themeConfig.name}
                   </span>
                 </div>
               </motion.button>
-
-              {/* Controle de Maquinário SUL (conditional) */}
-              {showMaquinarioSul && (
-                <motion.a
-                  href="https://compesamaquinariosul.vercel.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: (links.length + 3) * 0.05 }}
-                  onClick={() => setIsOpen(false)}
-                  className={cn(
-                    "flex items-center shrink-0 gap-2 p-2 rounded-xl",
-                    "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
-                    "border border-transparent transition-all duration-200 group",
-                  )}
-                >
-                  <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
-                    <Tractor className="w-4 h-4 text-primary" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-semibold text-foreground leading-tight truncate">
-                      Controle de Maquinário SUL
-                    </span>
-                    <span className="text-[10px] text-muted-foreground truncate">
-                      Gestão de abastecimentos dos cartões de maquinário da SUL.
-                    </span>
-                  </div>
-                </motion.a>
-              )}
             </motion.div>
           )}
         </AnimatePresence>
