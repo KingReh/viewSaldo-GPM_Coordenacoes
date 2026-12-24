@@ -31,13 +31,7 @@ export function ThemeToggleButton({ className, showLabel = false }: ThemeToggleB
           )}
           aria-label={`Trocar Tema (Atual: ${themeConfig.name})`}
         >
-          <div className="relative flex items-center justify-center">
-            <Palette className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-300" />
-            <span
-              className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-card shadow-xs transition-colors duration-300"
-              style={{ backgroundColor: themeConfig.previewColors.primary }}
-            />
-          </div>
+          <Palette className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-300" />
           {showLabel && (
             <span className="text-xs font-semibold text-foreground/90 group-hover:text-primary transition-colors hidden sm:inline">
               Tema
