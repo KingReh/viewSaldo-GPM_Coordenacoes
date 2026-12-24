@@ -92,6 +92,132 @@ export type Database = {
         }
         Relationships: []
       }
+      gpm_abastecimento_coleta: {
+        Row: {
+          erro: string | null
+          executando_ate: string | null
+          id: number
+          ok: boolean | null
+          placas_pendentes: number | null
+          ultimo_sucesso_em: string | null
+          verificado_em: string | null
+        }
+        Insert: {
+          erro?: string | null
+          executando_ate?: string | null
+          id?: number
+          ok?: boolean | null
+          placas_pendentes?: number | null
+          ultimo_sucesso_em?: string | null
+          verificado_em?: string | null
+        }
+        Update: {
+          erro?: string | null
+          executando_ate?: string | null
+          id?: number
+          ok?: boolean | null
+          placas_pendentes?: number | null
+          ultimo_sucesso_em?: string | null
+          verificado_em?: string | null
+        }
+        Relationships: []
+      }
+      gpm_abastecimentos: {
+        Row: {
+          bairro: string | null
+          cartao_final: string | null
+          cartao_numero: string | null
+          cidade: string | null
+          combustivel: string | null
+          condutor: string | null
+          criado_em: string
+          data_hora: string
+          endereco: string | null
+          id: number
+          km: number | null
+          km_anterior: number | null
+          lat: number | null
+          litros: number | null
+          lng: number | null
+          placa: string
+          posto: string | null
+          preco_litro: number | null
+          tipo_venda: string | null
+          uf: string | null
+          valor: number | null
+        }
+        Insert: {
+          bairro?: string | null
+          cartao_final?: string | null
+          cartao_numero?: string | null
+          cidade?: string | null
+          combustivel?: string | null
+          condutor?: string | null
+          criado_em?: string
+          data_hora: string
+          endereco?: string | null
+          id: number
+          km?: number | null
+          km_anterior?: number | null
+          lat?: number | null
+          litros?: number | null
+          lng?: number | null
+          placa: string
+          posto?: string | null
+          preco_litro?: number | null
+          tipo_venda?: string | null
+          uf?: string | null
+          valor?: number | null
+        }
+        Update: {
+          bairro?: string | null
+          cartao_final?: string | null
+          cartao_numero?: string | null
+          cidade?: string | null
+          combustivel?: string | null
+          condutor?: string | null
+          criado_em?: string
+          data_hora?: string
+          endereco?: string | null
+          id?: number
+          km?: number | null
+          km_anterior?: number | null
+          lat?: number | null
+          litros?: number | null
+          lng?: number | null
+          placa?: string
+          posto?: string | null
+          preco_litro?: number | null
+          tipo_venda?: string | null
+          uf?: string | null
+          valor?: number | null
+        }
+        Relationships: []
+      }
+      gpm_saldo_eventos: {
+        Row: {
+          em: string
+          id: number
+          placa: string
+          saldo: number
+          saldo_anterior: number
+        }
+        Insert: {
+          em?: string
+          id?: number
+          placa: string
+          saldo: number
+          saldo_anterior: number
+        }
+        Update: {
+          em?: string
+          id?: number
+          placa?: string
+          saldo?: number
+          saldo_anterior?: number
+        }
+        Relationships: []
+      }
       neo_coleta: {
         Row: {
           dados_alterados_em: string | null

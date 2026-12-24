@@ -34,6 +34,8 @@ export interface DashboardData {
   byFuelType: NameCount[];
   byModel: NameCount[];
   byManufacturer: NameCount[];
+  /** Por ano de fabricação, do mais antigo ao mais novo. */
+  byYear: NameCount[];
   vehicleBalances: VehicleBalanceRow[];
   isLoading: boolean;
 }
@@ -56,6 +58,7 @@ export function useDashboardData(selectedCoordinations: string[]) {
     const fuelTypeMap = new Map<string, number>();
     const coordMap = new Map<string, { name: string; color: string; count: number; totalBalance: number }>();
     const fleetTypeMap = new Map<string, number>();
+    const yearMap = new Map<string, number>();
     const vehicleBalances: { coordination: string; plate: string; balance: number }[] = [];
 
     for (const d of filtered) {
@@ -77,6 +80,10 @@ export function useDashboardData(selectedCoordinations: string[]) {
       // Manufacturer
       const mfr = d.manufacturer?.trim();
       if (mfr) manufacturerMap.set(mfr, (manufacturerMap.get(mfr) || 0) + 1);
+
+      // Year: 'fabricação/modelo'
+      const year = d.year?.split('/')[0].trim() || 'Não informado';
+      yearMap.set(year, (yearMap.get(year) || 0) + 1);
 
       // Fuel type
       const fuelType = d.fuel_type?.trim();
@@ -118,6 +125,8 @@ export function useDashboardData(selectedCoordinations: string[]) {
       byFuelType: toSorted(fuelTypeMap),
       byModel: toSorted(modelMap),
       byManufacturer: toSorted(manufacturerMap),
+      // Os anos vêm antes de 'Não informado' na ordem alfabética.
+      byYear: toSorted(yearMap).sort((a, b) => a.name.localeCompare(b.name)),
       vehicleBalances: vehicleBalances.sort((a, b) => a.coordination.localeCompare(b.coordination) || a.plate.localeCompare(b.plate)),
     };
   }, [allVehicles, selectedCoordinations]);

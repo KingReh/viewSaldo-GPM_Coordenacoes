@@ -12,6 +12,8 @@ export interface VehicleData {
   fleet_type: string | null;
   balance: string | null;
   manufacturer: string | null;
+  /** Fabricação/modelo, como a Neo informa: '2026/2027'. */
+  year: string | null;
 }
 
 export interface Vehicle {

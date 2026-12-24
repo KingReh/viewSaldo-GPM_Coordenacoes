@@ -3,7 +3,7 @@ import { coletaAtrasada, formatarSaldo, houveRecarga, montarFrota, type VeiculoC
 import { parseBalance } from '@/lib/balance';
 
 const neo = (campos: Partial<VeiculoNeo> = {}): VeiculoNeo => ({
-  placa: 'ABC1D23', marca: 'FIAT', modelo: 'MOBI', frota: 'LOCADO', combustivel: 'GASOLINA', saldo: 300.01, ...campos,
+  placa: 'ABC1D23', marca: 'FIAT', modelo: 'MOBI', frota: 'LOCADO', combustivel: 'GASOLINA', ano: '2026/2027', saldo: 300.01, ...campos,
 });
 
 const coordenacao = { id: 'c1', name: 'CMA SUL', color: '#000', font_color: '#fff', order_index: 1 };
@@ -29,7 +29,7 @@ describe('montarFrota', () => {
     const [v] = montarFrota([neo()], [cadastro()], [{ vehicle_id: 'v1', image_url: 'foto.png' }]);
     expect(v).toMatchObject({
       plate: 'ABC1D23', model: 'MOBI', manufacturer: 'FIAT', fleet_type: 'LOCADO', balance: '300,01',
-      vehicle_id: 'v1', coordination: coordenacao, image_url: 'foto.png', fuel_type: 'MULTIFUEL', description: 'Apoio',
+      vehicle_id: 'v1', coordination: coordenacao, image_url: 'foto.png', fuel_type: 'MULTIFUEL', description: 'Apoio', year: '2026/2027',
     });
   });
 

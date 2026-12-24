@@ -13,6 +13,7 @@ export interface VeiculoNeo {
   modelo: string | null;
   frota: string | null;
   combustivel: string | null;
+  ano: string | null;
   saldo: number | null;
 }
 
@@ -47,6 +48,7 @@ export function montarFrota(neo: VeiculoNeo[], cadastro: VeiculoCadastro[], foto
       plate: n.placa,
       model: n.modelo,
       manufacturer: n.marca,
+      year: n.ano,
       fleet_type: n.frota,
       balance: formatarSaldo(n.saldo),
       vehicle_id: veiculo?.id ?? null,
@@ -77,7 +79,7 @@ export function coletaAtrasada(ultima: Date | null, agora: number): boolean {
 
 export async function buscarFrota(): Promise<VehicleWithDetails[]> {
   const [neo, cadastro, fotos] = await Promise.all([
-    supabase.from('neo_disponiveis').select('placa, marca, modelo, frota, combustivel, saldo').order('placa'),
+    supabase.from('neo_disponiveis').select('placa, marca, modelo, frota, combustivel, ano, saldo').order('placa'),
     supabase.from('vehicles').select(
       'id, plate, coordination_id, fuel_type, description, coordinations (id, name, color, font_color, order_index)',
     ),
