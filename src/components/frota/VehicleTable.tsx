@@ -191,17 +191,12 @@ export function VehicleTable({
                   Status
                 </TableHead>
 
-                {/* Column 5: Limite Próx. Período (Visible on xl+) */}
-                <TableHead className="hidden xl:table-cell py-3 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[152px]">
-                  Limite Período
-                </TableHead>
-
-                {/* Column 6: Saldo Atual (Always Visible, Compact on Mobile) */}
+                {/* Column 5: Saldo Atual (Always Visible, Compact on Mobile) */}
                 <TableHead className="py-3 px-2 sm:px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[46%] sm:w-[160px] md:w-[184px]">
                   Saldo
                 </TableHead>
 
-                {/* Column 7: Ações Rápidas (Desktop Only) */}
+                {/* Column 6: Ações Rápidas (Desktop Only) */}
                 <TableHead className="hidden md:table-cell py-3 pr-4 sm:pr-6 pl-2 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[72px]">
                   Ações
                 </TableHead>
@@ -211,15 +206,6 @@ export function VehicleTable({
             <TableBody>
               {vehicles.map((vehicle, index) => {
                 const balanceValue = parseBalance(vehicle.balance);
-                const limitValue =
-                  parseBalance(vehicle.current_limit) ||
-                  parseBalance(vehicle.next_period_limit) ||
-                  1000;
-                const percentRemaining =
-                  limitValue > 0
-                    ? Math.min(100, Math.max(0, (balanceValue / limitValue) * 100))
-                    : 0;
-
                 const isFavorite = preferences.favoritePlates?.includes(vehicle.plate);
                 const isInMaintenance = maintenancePlates?.has(vehicle.plate);
                 const maintenanceEntryDate = maintenanceEntryDates?.[vehicle.plate];
@@ -233,13 +219,6 @@ export function VehicleTable({
                     : balanceValue < 150
                     ? 'text-amber-400'
                     : 'text-foreground';
-
-                const balanceBarColor =
-                  balanceValue <= 0
-                    ? 'bg-rose-500'
-                    : balanceValue < 150
-                    ? 'bg-amber-400'
-                    : 'bg-primary';
 
                 return (
                   <TableRow
@@ -438,26 +417,7 @@ export function VehicleTable({
                       )}
                     </TableCell>
 
-                    {/* Cell 5: Limite Próx. Período (Hidden on screens < xl) */}
-                    <TableCell className="hidden xl:table-cell py-4 px-4 text-right">
-                      {vehicle.next_period_limit ? (
-                        <div className="space-y-0.5">
-                          <span className="font-mono text-xs font-semibold text-foreground/80 block">
-                            {parseBalance(vehicle.next_period_limit).toLocaleString('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL',
-                            })}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground uppercase font-medium">
-                            Próx. Ciclo
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground/60 text-xs font-mono">-</span>
-                      )}
-                    </TableCell>
-
-                    {/* Cell 6: Saldo Atual (Always Visible, Compact on Mobile) */}
+                    {/* Cell 5: Saldo Atual (Always Visible, Compact on Mobile) */}
                     <TableCell className="py-2.5 md:py-4 px-2 sm:px-4 text-right">
                       <div className="inline-flex flex-col items-end">
                         <div className="flex items-center justify-end gap-1.5">
@@ -477,20 +437,10 @@ export function VehicleTable({
                           {/* Subtle arrow indicator for mobile row tap */}
                           <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 md:hidden shrink-0" />
                         </div>
-
-                        {/* Progress Bar (Desktop & Tablet) */}
-                        {!isMasked && limitValue > 0 && (
-                          <div className="hidden sm:block w-16 md:w-24 h-1 bg-muted/60 rounded-full overflow-hidden mt-1.5">
-                            <div
-                              className={cn('h-full rounded-full transition-all duration-300', balanceBarColor)}
-                              style={{ width: `${percentRemaining}%` }}
-                            />
-                          </div>
-                        )}
                       </div>
                     </TableCell>
 
-                    {/* Cell 7: Ações Rápidas (Desktop Only) */}
+                    {/* Cell 6: Ações Rápidas (Desktop Only) */}
                     <TableCell className="hidden md:table-cell py-4 pr-4 sm:pr-6 pl-2 text-right">
                       <TooltipProvider delayDuration={200}>
                         <Tooltip>

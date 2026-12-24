@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Car, Truck, Fuel, Wrench, Factory, LayoutGrid, ArrowLeft, RefreshCw, Clock, AlertTriangle, CircleDollarSign, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Car, Truck, Fuel, Wrench, Factory, LayoutGrid, ArrowLeft, AlertTriangle, CircleDollarSign, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, isToday } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import { useCoordinations } from '@/hooks/useCoordinations';
 import { useVehicles } from '@/hooks/useVehicles';
@@ -25,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { exportToXLSX, exportToODS, exportToPDF } from '@/lib/dashboardExport';
 import { useVehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 import { toast } from 'sonner';
+import { SyncStatus } from '@/components/layout/SyncStatus';
 import { Footer } from '@/components/layout/Footer';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
 import { SmoothScrollContainer } from '@/components/layout/SmoothScrollContainer';
@@ -33,7 +32,7 @@ import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 function DashboardPage() {
   const [selectedCoordinations, setSelectedCoordinations] = useState<string[]>([]);
   const { data: coordinations = [] } = useCoordinations();
-  const { data: vehicles = [], lastUpdated, isLoading: vehiclesLoading, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
+  const { data: vehicles = [], lastUpdated, isOutdated, isLoading: vehiclesLoading, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
   const dashboard = useDashboardData(selectedCoordinations);
   const { records: maintenanceRecords } = useVehicleMaintenance();
 
@@ -185,33 +184,7 @@ function DashboardPage() {
             </DropdownMenu>
           </div>
 
-          <div className="flex flex-col items-end gap-0.5">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <RefreshCw
-                className={cn(
-                  "w-3 h-3",
-                  isSynced ? "text-emerald-500" : "animate-spin text-amber-500"
-                )}
-              />
-              <span className={cn(
-                "font-mono uppercase tracking-wider text-[10px]",
-                isSynced ? "text-emerald-500/80" : "text-amber-500/80"
-              )}>
-                {isSynced ? 'VOCÊ ESTÁ ONLINE' : 'SINCRONIZANDO...'}
-              </span>
-            </div>
-            {lastUpdated && (
-              <div className="flex items-center gap-1 text-[9px] md:text-[10px] text-muted-foreground/60">
-                <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" />
-                <span className="whitespace-nowrap">
-                  {isToday(lastUpdated)
-                    ? `Atualizado às ${format(lastUpdated, 'HH:mm', { locale: ptBR })}`
-                    : `Atualizado ${(() => { const f = format(lastUpdated, "EEEE - dd/MM/yyyy 'às' HH:mm", { locale: ptBR }); return f.charAt(0).toUpperCase() + f.slice(1); })()}`
-                  }
-                </span>
-              </div>
-            )}
-          </div>
+          <SyncStatus isSynced={isSynced} isOutdated={isOutdated} lastUpdated={lastUpdated} />
         </div>
       </header>
 

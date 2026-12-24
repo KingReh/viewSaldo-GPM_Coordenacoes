@@ -12,12 +12,6 @@ export interface VehicleData {
   fleet_type: string | null;
   balance: string | null;
   manufacturer: string | null;
-  fleet_number: string | null;
-  card_number: string | null;
-  current_limit: string | null;
-  next_period_limit: string | null;
-  used_value: string | null;
-  reserved_value: string | null;
 }
 
 export interface Vehicle {

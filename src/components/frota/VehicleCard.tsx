@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Car, Info, Gauge as GaugeIcon, Fuel, Zap, Star, Wrench, Copy, Check } from 'lucide-react';
+import { Car, Info, Fuel, Zap, Star, Wrench, Copy, Check } from 'lucide-react';
 import {
   differenceInYears,
   differenceInMonths,
@@ -13,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Gauge } from './Gauge';
 import { CoordinationBadge } from './CoordinationBadge';
 import { cn } from '@/lib/utils';
 import { parseBalance } from '@/lib/balance';
@@ -83,6 +82,14 @@ export function VehicleCard({
   const balanceValue = parseBalance(vehicle.balance);
   const isFavorite = preferences.favoritePlates?.includes(vehicle.plate);
   const masked = isBalanceMasked(vehicle.plate);
+
+  const balanceText = masked ? '••••••' : balanceValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  const getBalanceColor = () => {
+    if (balanceValue <= 0) return "text-rose-400";
+    if (balanceValue < 150) return "text-amber-400";
+    return "text-foreground group-hover:text-primary transition-colors";
+  };
 
   const handleCopyPlate = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -278,7 +285,7 @@ export function VehicleCard({
               )}
             </div>
 
-            {/* Gauge */}
+            {/* Saldo */}
             <div className={cn(
               "grid gap-8 items-center pt-8 border-t border-border/20",
               hideTelemetry ? "grid-cols-1" : "grid-cols-2"
@@ -308,24 +315,14 @@ export function VehicleCard({
 
               <div className={cn(
                 "flex relative transition-all duration-500",
-                hideTelemetry ? "justify-center scale-125 py-4" : "justify-end"
+                hideTelemetry ? "justify-center" : "justify-end"
               )}>
-                {masked ? (
-                  <Gauge
-                    value={balanceValue}
-                    max={parseBalance(vehicle.next_period_limit) || parseBalance(vehicle.current_limit) || 1000}
-                    label="SALDO ATUAL"
-                    size={hideTelemetry ? "lg" : "md"}
-                    maskedDisplay="••••••"
-                  />
-                ) : (
-                  <Gauge
-                    value={balanceValue}
-                    max={parseBalance(vehicle.next_period_limit) || parseBalance(vehicle.current_limit) || 1000}
-                    label="SALDO ATUAL"
-                    size={hideTelemetry ? "lg" : "md"}
-                  />
-                )}
+                <div className={cn("flex flex-col gap-1", hideTelemetry ? "items-center" : "items-end")}>
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">Saldo Atual</span>
+                  <span className={cn("font-mono font-black tracking-tighter text-3xl sm:text-4xl", getBalanceColor())}>
+                    {balanceText}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -340,21 +337,6 @@ export function VehicleCard({
   /* =========================================================================
      2. REDESIGNED CARDS VIEW (Clean, High-Density, Premium Awwwards Style)
      ========================================================================= */
-  const limit = parseBalance(vehicle.current_limit) || parseBalance(vehicle.next_period_limit) || 1000;
-  const percentRemaining = limit > 0 ? Math.min(100, Math.max(0, (balanceValue / limit) * 100)) : 0;
-
-  const getBalanceColor = () => {
-    if (balanceValue <= 0) return "text-rose-400";
-    if (balanceValue < 150) return "text-amber-400";
-    return "text-foreground group-hover:text-primary transition-colors";
-  };
-
-  const getBarColor = () => {
-    if (balanceValue <= 0) return "bg-rose-500";
-    if (balanceValue < 150) return "bg-amber-400";
-    return "bg-primary";
-  };
-
   return (
     <div
       onClick={onClick}
@@ -508,29 +490,14 @@ export function VehicleCard({
           </p>
         </div>
 
-        {/* Financial Section: Saldo & Health Bar */}
+        {/* Financial Section: Saldo */}
         <div className="pt-2 border-t border-white/5 flex flex-col gap-1 min-w-0">
-          <div className="flex items-center justify-between text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-            <span>Saldo Atual</span>
-            <span className="font-mono font-medium text-[8px] sm:text-[9px] text-muted-foreground/80">
-              {percentRemaining.toFixed(0)}%
-            </span>
-          </div>
-
-          <div className="flex items-baseline justify-between gap-1">
-            <span className={cn("font-mono font-bold text-xs sm:text-sm md:text-base tracking-tight truncate", getBalanceColor())}>
-              {masked ? '••••••' : balanceValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-            </span>
-            <GaugeIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground/40 shrink-0" />
-          </div>
-
-          {/* Micro Progress Bar */}
-          <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden mt-0.5">
-            <div
-              className={cn("h-full rounded-full transition-all duration-500", getBarColor())}
-              style={{ width: `${percentRemaining}%` }}
-            />
-          </div>
+          <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+            Saldo Atual
+          </span>
+          <span className={cn("font-mono font-bold text-xs sm:text-sm md:text-base tracking-tight truncate", getBalanceColor())}>
+            {balanceText}
+          </span>
         </div>
       </div>
 

@@ -20,17 +20,16 @@ Sistema PWA mobile-first de consulta de saldo de combustível e gestão de abast
 
 ## Visão Geral
 
-O **Frota GPM** é uma aplicação web progressiva (PWA) desenvolvida para atender condutores e gestores de frota da COMPESA. O sistema consome dados do banco de dados Supabase — alimentado automaticamente, a cada minuto, pela API da Neo Frota — e apresenta informações como saldo de combustível, limites de período, valores utilizados/reservados, modelo, fabricante e tipo de frota para cada veículo.
+O **Frota GPM** é uma aplicação web progressiva (PWA) desenvolvida para atender condutores e gestores de frota da COMPESA. O sistema consome dados do banco de dados Supabase — alimentado automaticamente, a cada minuto, pela API da Neo Frota — e apresenta informações como saldo de combustível, modelo, fabricante e tipo de frota para cada veículo.
 
-O app funciona 100% no navegador, pode ser instalado na tela inicial de smartphones (iOS/Android) e envia **notificações push** via OneSignal sempre que o saldo da frota é atualizado.
+O app funciona 100% no navegador, pode ser instalado na tela inicial de smartphones (iOS/Android) e envia **notificações push** via OneSignal sempre que há recarga de saldo na frota.
 
 ---
 
 ## Funcionalidades
 
 ### 1. Consulta de Saldo de Combustível
-- Exibição do saldo atual, limite corrente, limite do próximo período, valor utilizado e valor reservado por veículo.
-- Gauge visual com indicador percentual de consumo.
+- Exibição do saldo atual por veículo, com cor conforme o valor disponível.
 - Badge de coordenação com cores dinâmicas.
 
 ### 2. Modos de Visualização
@@ -92,7 +91,10 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - Desktop: cópia para área de transferência.
 
 ### 12. Sincronização em Tempo Real
-- Realtime subscription via Supabase para atualização automática dos dados sem reload.
+- Realtime subscription via Supabase para atualização automática dos dados, sem botão nem reload.
+- Aviso com som só em recargas; abastecimentos atualizam a tela em silêncio.
+- Nova tentativa automática a cada 30 segundos quando o carregamento falha.
+- Aviso "Saldos desatualizados" quando a última coleta da Neo tem mais de 10 minutos.
 - Indicador visual de status de sincronização no cabeçalho.
 - Selo de última atualização.
 
@@ -208,13 +210,13 @@ supabase/
 | RF-10 | O sistema deve permitir solicitar transferência de saldo entre veículos via modal wizard. | Alta |
 | RF-11 | O sistema deve enviar a solicitação de transferência via WhatsApp (prioritário) ou E-mail ao gestor de frota. | Alta |
 | RF-12 | O sistema deve validar que o valor de transferência não exceda o saldo disponível do veículo de origem. | Alta |
-| RF-13 | O sistema deve enviar notificações push a todos os dispositivos inscritos quando o saldo da frota for atualizado. | Alta |
+| RF-13 | O sistema deve enviar notificações push a todos os dispositivos inscritos quando houver recarga de saldo na frota. | Alta |
 | RF-14 | O sistema deve exibir uma dica de direção segura aleatória (obtida de planilha externa). | Baixa |
 | RF-15 | O sistema deve funcionar como PWA instalável em iOS e Android. | Alta |
 | RF-16 | O sistema deve atualizar os dados automaticamente via Supabase Realtime (sem necessidade de reload manual). | Alta |
 | RF-17 | O sistema deve exibir indicadores visuais de status de sincronização e timestamp da última atualização. | Média |
 | RF-18 | O sistema deve permitir exportar/compartilhar o saldo da frota em formato texto (Web Share API no mobile, clipboard no desktop). | Média |
-| RF-19 | O sistema deve exibir gauge visual com percentual de consumo de saldo por veículo. | Média |
+| RF-19 | O sistema deve sinalizar por cor o nível de saldo de cada veículo. | Média |
 | RF-20 | O sistema deve persistir preferências do usuário (modo de visualização, filtros, aba ativa, favoritos) em localStorage. | Média |
 
 ---
@@ -310,7 +312,7 @@ supabase/
 |---|---|
 | **Pré-condição** | App aberto em um dispositivo; Supabase Realtime ativo. |
 | **Passos** | 1. Abastecer ou recarregar um veículo na Neo Frota. 2. Aguardar a coleta seguinte (até 1 minuto). |
-| **Resultado Esperado** | O saldo é atualizado automaticamente na interface sem reload. Indicador de "atualizado recentemente" é exibido. |
+| **Resultado Esperado** | O saldo é atualizado automaticamente na interface sem reload. Em caso de recarga, há aviso com som e o indicador de "atualizado recentemente"; abastecimento não gera aviso. |
 
 ### CT-14 — Dica do Dia
 | Item | Detalhe |

@@ -4,6 +4,7 @@
 // banco, consulta a API com as credenciais guardadas no servidor e grava em neo_disponiveis e neo_coleta.
 // Aqui só se lê — é a mesma fonte do Gestão Frota GPM. Nada deste app escreve nessas tabelas.
 import { supabase } from '@/integrations/supabase/client';
+import { parseBalance } from '@/lib/balance';
 import type { Coordination, VehicleWithDetails } from '@/types/vehicle';
 
 export interface VeiculoNeo {
@@ -48,13 +49,6 @@ export function montarFrota(neo: VeiculoNeo[], cadastro: VeiculoCadastro[], foto
       manufacturer: n.marca,
       fleet_type: n.frota,
       balance: formatarSaldo(n.saldo),
-      // A coleta da Neo não traz estes campos, que vinham da planilha da Ticket Log.
-      fleet_number: null,
-      card_number: null,
-      current_limit: null,
-      next_period_limit: null,
-      used_value: null,
-      reserved_value: null,
       vehicle_id: veiculo?.id ?? null,
       coordination: veiculo?.coordinations ?? null,
       image_url: veiculo ? fotoPorVeiculo.get(veiculo.id) ?? null : null,
@@ -64,11 +58,21 @@ export function montarFrota(neo: VeiculoNeo[], cadastro: VeiculoCadastro[], foto
   });
 }
 
-/** Algum saldo mudou, ou algum veículo entrou ou saiu da frota. */
-export function saldosMudaram(antes: VehicleWithDetails[], depois: VehicleWithDetails[]): boolean {
-  if (antes.length !== depois.length) return true;
+/** Algum saldo aumentou: a mesma regra do push (gpm_notificar_saldos). Abastecimento não conta. */
+export function houveRecarga(antes: VehicleWithDetails[], depois: VehicleWithDetails[]): boolean {
   const saldos = new Map(antes.map((v) => [v.plate, v.balance]));
-  return depois.some((v) => !saldos.has(v.plate) || saldos.get(v.plate) !== v.balance);
+  return depois.some((v) => {
+    const anterior = saldos.get(v.plate);
+    // Sem saldo anterior conhecido não dá para dizer que aumentou.
+    return anterior != null && parseBalance(v.balance) > parseBalance(anterior);
+  });
+}
+
+const ATRASO_MAXIMO_MS = 10 * 60 * 1000;
+
+/** A coleta é a cada minuto: passado o limite, o saldo na tela pode não ser o atual. */
+export function coletaAtrasada(ultima: Date | null, agora: number): boolean {
+  return ultima !== null && agora - ultima.getTime() > ATRASO_MAXIMO_MS;
 }
 
 export async function buscarFrota(): Promise<VehicleWithDetails[]> {

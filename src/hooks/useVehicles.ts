@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { VehicleWithDetails } from '@/types/vehicle';
 import { parseBalance } from '@/lib/balance';
-import { buscarFrota, buscarUltimaColeta, saldosMudaram } from '@/lib/neoFleet';
+import { buscarFrota, buscarUltimaColeta, coletaAtrasada, houveRecarga } from '@/lib/neoFleet';
 import { MOCK_ALL_VEHICLES } from '@/lib/mockData';
 
 interface UseVehiclesOptions {
@@ -17,6 +17,10 @@ const FLEET_KEY = ['vehicles'];
 const COLLECTION_KEY = ['neo-coleta'];
 /** Uma coleta grava vários veículos: espera a rajada de eventos terminar para reler uma vez só. */
 const REALTIME_DEBOUNCE_MS = 1000;
+/** Não há botão de atualizar: depois de uma falha, tenta de novo sozinho. */
+const ERROR_RETRY_MS = 30 * 1000;
+const CLOCK_TICK_MS = 30 * 1000;
+const OUTDATED_RETRY_MS = 60 * 1000;
 const EMPTY: VehicleWithDetails[] = [];
 
 export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enableRealtime = false }: UseVehiclesOptions = {}) {
@@ -28,27 +32,28 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
     // Dados de demonstração só quando não há banco configurado: numa falha, saldo fictício passaria por real.
     queryFn: () => (isSupabaseConfigured ? buscarFrota() : MOCK_ALL_VEHICLES),
     staleTime: 30 * 1000, // 30 seconds
+    refetchInterval: (q) => (q.state.status === 'error' ? ERROR_RETRY_MS : false),
   });
 
   const collection = useQuery({
     queryKey: COLLECTION_KEY,
     queryFn: () => (isSupabaseConfigured ? buscarUltimaColeta() : new Date().toISOString()),
     staleTime: 30 * 1000,
+    refetchInterval: (q) => (q.state.status === 'error' ? ERROR_RETRY_MS : false),
   });
 
   const fleet = query.data ?? EMPTY;
 
-  // Avisa só quando um saldo mudou de fato: a coleta também grava outras mudanças do veículo.
+  // Avisa só em recargas: abastecimentos atualizam a tela em silêncio.
   useEffect(() => {
     if (!enableRealtime || !query.data) return;
     const previous = previousFleetRef.current;
     previousFleetRef.current = query.data;
-    if (!previous || !saldosMudaram(previous, query.data)) return;
+    if (!previous || !houveRecarga(previous, query.data)) return;
 
-    toast.success('Saldos da frota atualizados', {
-      description: 'Novos dados recebidos via satélite.',
+    toast.success('Saldo recarregado', {
+      description: 'Há veículos da frota com novo saldo disponível.',
       duration: 3000,
-      icon: '📡',
     });
     onRealtimeUpdate?.();
   }, [enableRealtime, query.data, onRealtimeUpdate]);
@@ -57,9 +62,14 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
     if (!enableRealtime || !query.isError) return;
     toast.error('Não foi possível carregar os saldos', {
       id: 'fleet-error',
-      description: 'Verifique a conexão e tente novamente.',
+      description: 'Uma nova tentativa será feita automaticamente em 30 segundos.',
+      duration: Infinity,
     });
   }, [enableRealtime, query.isError]);
+
+  useEffect(() => {
+    if (enableRealtime && query.isSuccess) toast.dismiss('fleet-error');
+  }, [enableRealtime, query.isSuccess]);
 
   useEffect(() => {
     if (!enableRealtime || !isSupabaseConfigured) return;
@@ -114,12 +124,34 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
 
   const lastUpdated = useMemo(() => (collection.data ? new Date(collection.data) : null), [collection.data]);
 
+  // O atraso aparece pela passagem do tempo, mesmo sem nenhum evento chegar.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!enableRealtime) return;
+    const clock = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(clock);
+  }, [enableRealtime]);
+  const isOutdated = enableRealtime && isSupabaseConfigured && coletaAtrasada(lastUpdated, now);
+
+  // O atraso pode ser do tempo real, e não da Neo: relê direto do banco até normalizar.
+  useEffect(() => {
+    if (!isOutdated) return;
+    const reread = () => {
+      queryClient.invalidateQueries({ queryKey: FLEET_KEY });
+      queryClient.invalidateQueries({ queryKey: COLLECTION_KEY });
+    };
+    reread();
+    const timer = setInterval(reread, OUTDATED_RETRY_MS);
+    return () => clearInterval(timer);
+  }, [isOutdated, queryClient]);
+
   return {
     ...query,
     data: derived.vehicles,
     allVehicles: fleet,
     undefinedVehicles: derived.undefinedVehicles,
     lastUpdated,
+    isOutdated,
     totalFleetBalance: derived.totalFleetBalance,
   };
 }

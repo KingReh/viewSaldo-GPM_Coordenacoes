@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatarSaldo, montarFrota, saldosMudaram, type VeiculoCadastro, type VeiculoNeo } from '@/lib/neoFleet';
+import { coletaAtrasada, formatarSaldo, houveRecarga, montarFrota, type VeiculoCadastro, type VeiculoNeo } from '@/lib/neoFleet';
 import { parseBalance } from '@/lib/balance';
 
 const neo = (campos: Partial<VeiculoNeo> = {}): VeiculoNeo => ({
@@ -37,26 +37,40 @@ describe('montarFrota', () => {
     const [v] = montarFrota([neo({ placa: 'RZO6C72' })], [cadastro()], []);
     expect(v).toMatchObject({ plate: 'RZO6C72', coordination: null, vehicle_id: null, fuel_type: 'GASOLINA' });
   });
-
-  it('não inventa os campos que a Neo não informa', () => {
-    const [v] = montarFrota([neo()], [], []);
-    expect([v.current_limit, v.next_period_limit, v.used_value, v.reserved_value, v.card_number]).toEqual(Array(5).fill(null));
-  });
 });
 
-describe('saldosMudaram', () => {
-  const frota = (saldo: number, extra: Partial<VeiculoNeo> = {}) => montarFrota([neo({ saldo, ...extra })], [], []);
+describe('houveRecarga', () => {
+  const frota = (saldo: number | null, extra: Partial<VeiculoNeo> = {}) => montarFrota([neo({ saldo, ...extra })], [], []);
 
-  it('acusa mudança de saldo', () => {
-    expect(saldosMudaram(frota(100), frota(300))).toBe(true);
+  it('acusa aumento de saldo', () => {
+    expect(houveRecarga(frota(100), frota(300))).toBe(true);
+    expect(houveRecarga(frota(0), frota(1187.2))).toBe(true);
+  });
+
+  it('ignora abastecimento', () => {
+    expect(houveRecarga(frota(1187.2), frota(900))).toBe(false);
   });
 
   it('ignora mudança que não é de saldo', () => {
-    expect(saldosMudaram(frota(100), frota(100, { modelo: 'ARGO' }))).toBe(false);
+    expect(houveRecarga(frota(100), frota(100, { modelo: 'ARGO' }))).toBe(false);
   });
 
-  it('acusa entrada e saída de veículo', () => {
-    expect(saldosMudaram([], frota(100))).toBe(true);
-    expect(saldosMudaram(frota(100), [])).toBe(true);
+  it('ignora entrada e saída de veículo e saldo antes desconhecido', () => {
+    expect(houveRecarga([], frota(100))).toBe(false);
+    expect(houveRecarga(frota(100), [])).toBe(false);
+    expect(houveRecarga(frota(null), frota(100))).toBe(false);
+  });
+});
+
+describe('coletaAtrasada', () => {
+  const agora = Date.parse('2026-12-23T12:00:00Z');
+
+  it('só acusa atraso acima de 10 minutos', () => {
+    expect(coletaAtrasada(new Date('2026-12-23T11:50:00Z'), agora)).toBe(false);
+    expect(coletaAtrasada(new Date('2026-12-23T11:49:59Z'), agora)).toBe(true);
+  });
+
+  it('não acusa atraso sem saber a hora da coleta', () => {
+    expect(coletaAtrasada(null, agora)).toBe(false);
   });
 });

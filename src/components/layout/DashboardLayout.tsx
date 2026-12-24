@@ -14,7 +14,7 @@ interface DashboardLayoutProps {
     isSynced?: boolean;
     lastUpdated?: Date | null;
     recentlyUpdated?: boolean;
-    onRefresh?: () => void;
+    isOutdated?: boolean;
     vehicles?: VehicleWithDetails[];
     coordinations?: Coordination[];
     selectedCoordinations?: string[];
@@ -27,7 +27,7 @@ export const DashboardLayout = ({
     isSynced,
     lastUpdated,
     recentlyUpdated,
-    onRefresh,
+    isOutdated,
     vehicles = [],
     coordinations = [],
     selectedCoordinations = [],
@@ -55,7 +55,7 @@ export const DashboardLayout = ({
                 isSynced={isSynced}
                 lastUpdated={lastUpdated}
                 recentlyUpdated={recentlyUpdated}
-                onRefresh={onRefresh}
+                isOutdated={isOutdated}
             />
 
             <DrivingTipsToast />

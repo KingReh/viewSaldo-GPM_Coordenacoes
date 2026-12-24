@@ -1,8 +1,6 @@
-import { Car, RefreshCw, Clock, BarChart3 } from "lucide-react";
+import { Car, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { cn } from "@/lib/utils";
-import { format, isToday } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { SyncStatus } from "./SyncStatus";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 
 interface HeaderProps {
@@ -11,10 +9,10 @@ interface HeaderProps {
     isSynced?: boolean;
     lastUpdated?: Date | null;
     recentlyUpdated?: boolean;
-    onRefresh?: () => void;
+    isOutdated?: boolean;
 }
 
-export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, onRefresh }: HeaderProps) => {
+export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, isOutdated }: HeaderProps) => {
     return (
         <header className="fixed top-0 left-0 right-0 z-50 px-1.5 sm:px-3 md:px-6 lg:px-8 flex items-center justify-between glass-panel border-b border-border/60 h-14 sm:h-16 pt-safe">
             {/* Brand Identity */}
@@ -43,16 +41,6 @@ export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, onRefres
                 {/* Theme Selector Button */}
                 <ThemeToggleButton showLabel={true} />
 
-                {/* Atualizar Saldo - desktop only */}
-                <button
-                    onClick={onRefresh}
-                    className="hidden md:flex items-center gap-2 h-9 px-3 rounded-xl bg-muted/40 border border-border/70 hover:bg-primary/20 hover:border-primary/30 transition-all duration-300 group"
-                    title="Atualizar Saldo"
-                >
-                    <RefreshCw className={cn("w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors", !isSynced && "animate-spin")} />
-                    <span className="text-xs font-medium text-muted-foreground group-hover:text-primary transition-colors">Atualizar Saldo</span>
-                </button>
-
                 {/* Dashboard Link - hidden on mobile */}
                 <Link
                     to="/dashboard"
@@ -62,56 +50,9 @@ export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, onRefres
                     <BarChart3 className="w-4 h-4 text-muted-foreground" />
                 </Link>
 
-                {/* Sync Status - Adaptive Layout */}
-                <div className="flex flex-col items-end mr-0 sm:mr-1 md:mr-2">
-                    {/* Desktop: Full Status */}
-                    <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
-                        <RefreshCw
-                            className={cn(
-                                "w-3 h-3",
-                                isSynced ? "text-emerald-500" : "animate-spin text-amber-500"
-                            )}
-                        />
-                        <span className={cn(
-                            "font-mono uppercase tracking-wider text-[10px]",
-                            isSynced ? "text-emerald-500/80" : "text-amber-500/80"
-                        )}>
-                            {isSynced ? 'VOCÊ ESTÁ ONLINE' : 'SINCRONIZANDO...'}
-                        </span>
-                    </div>
-
-                    {/* Mobile: Compact Status Indicator */}
-                    <div className="md:hidden flex items-center gap-1 mb-0.5">
-                        <div className={cn(
-                            "w-1.5 h-1.5 rounded-full",
-                            isSynced ? "bg-emerald-500 shadow-[0_0_5px_theme(colors.emerald.500)]" : "bg-amber-500 animate-pulse"
-                        )} />
-                        <span className="text-[9px] font-mono text-muted-foreground uppercase">
-                            {isSynced ? 'ONLINE' : 'SINCRONIZANDO...'}
-                        </span>
-                    </div>
-
-                    {lastUpdated && (
-                        <div className="flex items-center gap-1 text-[9px] md:text-[10px] text-muted-foreground/60">
-                            <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" />
-                            <span className="whitespace-nowrap">
-                                {isToday(lastUpdated)
-                                    ? `Atualizado às ${format(lastUpdated, 'HH:mm', { locale: ptBR })}`
-                                    : (() => {
-                                        const isMobile = window.innerWidth < 768;
-                                        const pattern = isMobile
-                                            ? "EEE - dd/MM/yy 'às' HH:mm"
-                                            : "EEEE - dd/MM/yyyy 'às' HH:mm";
-                                        const formattedDate = format(lastUpdated, pattern, { locale: ptBR });
-                                        const capitalized = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
-                                        return `Atualizado ${capitalized}`;
-                                    })()
-                                }
-                            </span>
-                        </div>
-                    )}
+                <div className="mr-0 sm:mr-1 md:mr-2">
+                    <SyncStatus isSynced={isSynced} isOutdated={isOutdated} lastUpdated={lastUpdated} />
                 </div>
-
             </div>
         </header>
     );

@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { CoordinationBadge } from './CoordinationBadge';
 import { BalanceIndicator } from './BalanceIndicator';
 import { MaintenanceModal } from './MaintenanceModal';
-import { formatBalance } from '@/lib/balance';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
@@ -20,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useVehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 import { useVehicles } from '@/hooks/useVehicles';
 import { useCoordinations } from '@/hooks/useCoordinations';
-import { Car, MapPin, User, CreditCard, Building2, Gauge, Calendar, DollarSign, Activity, X, Star, Fuel, Wrench, AlertTriangle, ExternalLink } from 'lucide-react';
+import { Car, MapPin, User, Building2, Calendar, Activity, X, Star, Fuel, Wrench, AlertTriangle, ExternalLink } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import type { VehicleWithDetails } from '@/types/vehicle';
 import { cn } from '@/lib/utils';
@@ -37,12 +36,6 @@ const FIELD_TOOLTIPS: Record<string, string> = {
   'Tipo de Frota': 'Indica se o veículo é locado ou próprio da empresa.',
   'Combustível': 'Indica o tipo de combustível permitido para o veículo conforme registrado no CRLV.',
   'Concessionária': 'Identifica a concessionária responsável pelo veículo.',
-  'Nº Frota': 'Número de identificação da frota atribuído ao veículo.',
-  'Nº Cartão': 'Número do cartão de abastecimento vinculado ao veículo.',
-  'Limite Total': 'Valor máximo de saldo que o cartão pode suportar por padrão, podendo ser ajustado conforme necessidade.',
-  'Utilizado': 'Valor já consumido do limite disponível.',
-  'Reservado': 'Valor reservado automaticamente ao veículo quando ocorre a virada de período/mês.',
-  'Limite Próx. Período': 'Valor de recurso que o veículo receberá no início de cada mês.',
 };
 
 function DetailRow({ icon: Icon, label, value, className }: { icon: React.ElementType; label: string; value: string | null, className?: string }) {
@@ -59,27 +52,6 @@ function DetailRow({ icon: Icon, label, value, className }: { icon: React.Elemen
         </div>
         <p className="text-sm font-medium text-foreground truncate">{value}</p>
       </div>
-    </div>
-  );
-}
-
-function FinancialItem({ label, value, highlight = false }: { label: string; value: string | null, highlight?: boolean }) {
-  if (!value) return null;
-  return (
-    <div className={cn(
-      "flex flex-col p-3 rounded-lg border transition-all",
-      highlight
-        ? "bg-primary/10 border-primary/20"
-        : "bg-muted/20 border-border/20"
-    )}>
-      <div className="flex items-center gap-1.5 mb-1">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</span>
-        {FIELD_TOOLTIPS[label] && <InfoTooltip text={FIELD_TOOLTIPS[label]} />}
-      </div>
-      <span className={cn(
-        "text-sm font-mono font-bold",
-        highlight ? "text-primary" : "text-foreground"
-      )}>{formatBalance(value)}</span>
     </div>
   );
 }
@@ -101,7 +73,6 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange }: VehicleDetai
 
   if (!vehicle) return null;
 
-  const hasFinancialData = vehicle.current_limit || vehicle.used_value || vehicle.reserved_value || vehicle.next_period_limit;
   const isFavorite = preferences.favoritePlates?.includes(vehicle.plate);
   const masked = isBalanceMasked(vehicle.plate);
   const isInMaintenance = !!maintenanceRecord;
@@ -270,41 +241,15 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange }: VehicleDetai
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-            {/* Column 1: Vehicle Details */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">
-                <Activity className="w-3 h-3" /> Especificações
-              </h4>
-              <div className="grid grid-cols-1 gap-2">
-                <DetailRow icon={Car} label="Tipo de Frota" value={vehicle.fleet_type} />
-                <DetailRow icon={Fuel} label="Combustível" value={vehicle.fuel_type} />
-                <DetailRow icon={Building2} label="Concessionária" value={vehicle.manufacturer} />
-                <DetailRow icon={Gauge} label="Nº Frota" value={vehicle.fleet_number} />
-                <DetailRow icon={CreditCard} label="Nº Cartão" value={vehicle.card_number} />
-              </div>
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+              <Activity className="w-3 h-3" /> Especificações
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <DetailRow icon={Car} label="Tipo de Frota" value={vehicle.fleet_type} />
+              <DetailRow icon={Fuel} label="Combustível" value={vehicle.fuel_type} />
+              <DetailRow icon={Building2} label="Concessionária" value={vehicle.manufacturer} />
             </div>
-
-            {/* Column 2: Financials */}
-            {hasFinancialData && (
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold uppercase tracking-widest flex items-center gap-2" style={{ color: 'hsl(var(--balance-high))' }}>
-                  <DollarSign className="w-3 h-3" /> Financeiro
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="sm:col-span-2">
-                    <FinancialItem label="Limite Total" value={vehicle.current_limit} highlight />
-                  </div>
-                  <FinancialItem label="Utilizado" value={vehicle.used_value} />
-                  <FinancialItem label="Reservado" value={vehicle.reserved_value} />
-                  <div className="sm:col-span-2">
-                    <FinancialItem label="Limite Próx. Período" value={vehicle.next_period_limit} />
-                  </div>
-                </div>
-              </div>
-            )}
-
           </div>
         </div>
 
