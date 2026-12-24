@@ -29,6 +29,8 @@ function porCartao(recargas: NotificacaoDeRecarga[]): { ids: number[]; recarga: 
 export function planejar(estado: Estado, config: Config, agora: Date): Plano {
   const { revisoes, coordenacoes } = estado;
   const estornadas = new Set(estado.estornadas);
+  /** Um estorno devolve o valor uma vez: explica uma recarga só. */
+  const explicadas = new Set<number>();
   const aparelhos = config.modo === 'teste'
     ? estado.aparelhos.filter((a) => config.aparelhos_teste.includes(a.inscricao_id))
     : estado.aparelhos;
@@ -48,8 +50,11 @@ export function planejar(estado: Estado, config: Config, agora: Date): Plano {
       const { compra_id, em, placa } = n.payload;
       if (compra_id === null) {
         recargas.push(n);
-      } else if (estornadas.has(String(compra_id))) {
+      } else if (estornadas.has(String(compra_id)) && !explicadas.has(compra_id)) {
+        explicadas.add(compra_id);
         resolver(n.id, 'explicada por estorno');
+      } else if (estornadas.has(String(compra_id))) {
+        recargas.push(n);
       } else {
         const conferida = revisoes[placa] && Date.parse(revisoes[placa]) >= Date.parse(em) + CONFERIR_MS;
         if (conferida || idade(em) >= RETER_MAX_MS) recargas.push(n);

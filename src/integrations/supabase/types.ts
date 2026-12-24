@@ -557,7 +557,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      gpm_registrar_aparelho: {
+        Args: { p_ativo?: boolean; p_coordenacoes: string[]; p_inscricao: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

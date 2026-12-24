@@ -137,6 +137,14 @@ describe('possível estorno', () => {
     expect(plano).toEqual({ envios: [], resolvidas: [{ id: 1, motivo: 'explicada por estorno' }] });
   });
 
+  it('um estorno explica uma recarga só: outra de mesmo valor sai', () => {
+    const plano = planejar(estado({
+      pendentes: [suspeita(5 * MIN), recarga(2, 'SUL1', 4 * MIN, { compra_id: 900 })], estornadas: ['900'],
+    }), config(), AGORA);
+    expect(motivoDe(plano, 1)).toBe('explicada por estorno');
+    expect(plano.envios.map((e) => e.notificacoes)).toEqual([[2]]);
+  });
+
   it('sai quando a revisão, 6 minutos depois, ainda mostra a compra', () => {
     expect(comRevisao(8 * MIN, 2 * MIN + 1000).envios).toHaveLength(0);
     expect(comRevisao(8 * MIN, 2 * MIN).envios).toHaveLength(1);
