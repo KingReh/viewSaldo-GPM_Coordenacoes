@@ -23,7 +23,7 @@ export function ThemeToggleButton({ className, showLabel = false }: ThemeToggleB
           type="button"
           onClick={openThemeSelector}
           className={cn(
-            'flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-xl',
+            'flex items-center justify-center gap-2 h-10 min-w-10 px-2 sm:px-4 shrink-0 rounded-xl',
             'bg-muted/40 border border-border/70 hover:bg-primary/15 hover:border-primary/40 hover:shadow-[0_0_12px_hsl(var(--primary)/0.2)]',
             'text-foreground/80 hover:text-primary transition-all duration-300 group',
             'active:scale-95 shadow-sm',

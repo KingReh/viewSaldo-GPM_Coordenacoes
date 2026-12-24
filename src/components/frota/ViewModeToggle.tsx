@@ -16,15 +16,15 @@ export function ViewModeToggle({ value, onChange }: ViewModeToggleProps) {
         onValueChange={(v) => v && onChange(v as ViewMode)}
         className="gap-1"
       >
-        <ToggleGroupItem value="table" aria-label="Modo Tabela" className="gap-2 px-3">
+        <ToggleGroupItem value="table" aria-label="Modo Tabela" className="gap-2 px-2">
           <Table2 className="h-4 w-4" />
           <span className="hidden sm:inline text-xs">Tabela</span>
         </ToggleGroupItem>
-        <ToggleGroupItem value="card" aria-label="Modo Card" className="gap-2 px-3">
+        <ToggleGroupItem value="card" aria-label="Modo Card" className="gap-2 px-2">
           <LayoutGrid className="h-4 w-4" />
           <span className="hidden sm:inline text-xs">Cards</span>
         </ToggleGroupItem>
-        <ToggleGroupItem value="carousel" aria-label="Modo Carrossel" className="gap-2 px-3">
+        <ToggleGroupItem value="carousel" aria-label="Modo Carrossel" className="gap-2 px-2">
           <Layers className="h-4 w-4" />
           <span className="hidden sm:inline text-xs">Carrossel</span>
         </ToggleGroupItem>

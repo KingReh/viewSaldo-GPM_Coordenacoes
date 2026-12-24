@@ -14,8 +14,8 @@ export function EndOfMonthAlert() {
   if (!shouldShow || dismissed) return null;
 
   return (
-    <div className="z-40 w-full bg-[hsl(var(--balance-medium)/0.12)] border border-[hsl(var(--balance-medium)/0.25)] rounded-xl px-4 py-3 my-3 sm:my-4">
-      <div className="max-w-[1920px] mx-auto flex items-start gap-3">
+    <div className="z-40 w-full bg-[hsl(var(--balance-medium)/0.12)] border border-[hsl(var(--balance-medium)/0.25)] rounded-xl px-4 py-2 my-2 sm:my-4">
+      <div className="max-w-[1920px] mx-auto flex items-start gap-2">
         <AlertTriangle className="w-5 h-5 text-[hsl(var(--balance-medium))] shrink-0 mt-0.5" />
         <p className="text-sm text-foreground flex-1">
           <span className="font-semibold text-[hsl(var(--balance-medium))]">Atenção: </span>

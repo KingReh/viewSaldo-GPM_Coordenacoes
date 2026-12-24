@@ -47,8 +47,8 @@ export function CoordinationBadge({ coordination, className, compact = false }: 
         "inline-flex items-center justify-center font-black uppercase tracking-wider select-none shrink-0",
         "rounded-[6px] transition-all duration-200 hover:brightness-110 hover:scale-[1.03] active:scale-95",
         compact
-          ? "text-[9px] sm:text-[10px] px-2 py-0.5 leading-tight"
-          : "text-[10px] sm:text-xs px-2.5 py-1 leading-none",
+          ? "text-[10px] px-2 py-0.5 leading-tight"
+          : "text-[10px] sm:text-xs px-2 py-1 leading-none",
         className
       )}
       style={{

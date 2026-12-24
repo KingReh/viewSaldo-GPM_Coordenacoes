@@ -48,7 +48,7 @@ export function TelemetryBar({ vehicles }: TelemetryBarProps) {
             {/* Total Fleet Balance */}
             <div className="glass-panel p-4 rounded-xl relative overflow-hidden group">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="flex items-center gap-3 relative z-10">
+                <div className="flex items-center gap-2 relative z-10">
                     <div className="p-2 bg-primary/20 rounded-lg text-primary">
                         <Fuel className="w-5 h-5" />
                     </div>
@@ -62,7 +62,7 @@ export function TelemetryBar({ vehicles }: TelemetryBarProps) {
             {/* Vehicle Count */}
             <div className="glass-panel p-4 rounded-xl relative overflow-hidden group">
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="flex items-center gap-3 relative z-10">
+                <div className="flex items-center gap-2 relative z-10">
                     <div className="p-2 bg-blue-500/20 rounded-lg text-blue-500">
                         <Activity className="w-5 h-5" />
                     </div>
@@ -79,15 +79,15 @@ export function TelemetryBar({ vehicles }: TelemetryBarProps) {
                     <div className="flex flex-col justify-center">
                         <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-1">Status da Frota</p>
                         <div className="flex gap-4">
-                            <div className="flex items-center gap-1.5" title="Saldo alto">
+                            <div className="flex items-center gap-2" title="Saldo alto">
                                 <TrendingUp className="w-3 h-3 text-[hsl(var(--balance-high))]" />
                                 <span className="text-sm font-mono font-bold text-[hsl(var(--balance-high))]">{stats.high}</span>
                             </div>
-                            <div className="flex items-center gap-1.5" title="Saldo médio">
+                            <div className="flex items-center gap-2" title="Saldo médio">
                                 <Minus className="w-3 h-3 text-[hsl(var(--balance-medium))]" />
                                 <span className="text-sm font-mono font-bold text-[hsl(var(--balance-medium))]">{stats.medium}</span>
                             </div>
-                            <div className="flex items-center gap-1.5" title="Saldo baixo">
+                            <div className="flex items-center gap-2" title="Saldo baixo">
                                 <TrendingDown className="w-3 h-3 text-[hsl(var(--balance-low))]" />
                                 <span className="text-sm font-mono font-bold text-[hsl(var(--balance-low))]">{stats.low}</span>
                             </div>

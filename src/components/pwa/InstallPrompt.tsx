@@ -81,7 +81,7 @@ export default function InstallPrompt() {
             >
                 <div className="bg-zinc-900/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl shadow-2xl flex flex-col gap-4">
                     <div className="flex items-start justify-between">
-                        <div className="flex gap-3">
+                        <div className="flex gap-2">
                             <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
                                 <img src="/icons/icon-192.svg" alt="Logo" className="w-8 h-8" />
                             </div>
@@ -96,7 +96,7 @@ export default function InstallPrompt() {
                     </div>
 
                     {isIOS ? (
-                        <div className="text-sm text-zinc-300 space-y-2 bg-white/5 p-3 rounded-lg border border-white/5">
+                        <div className="text-sm text-zinc-300 space-y-2 bg-white/5 p-2 rounded-lg border border-white/5">
                             <p className="flex items-center gap-2">
                                 1. Toque em <Share size={16} className="text-blue-400" /> na barra inferior
                             </p>

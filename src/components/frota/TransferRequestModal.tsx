@@ -94,7 +94,7 @@ function BalanceFeedback({
   };
 
   return (
-    <div className="flex items-center gap-1 h-[18px]">
+    <div className="flex flex-wrap items-center gap-x-1 min-h-[18px] whitespace-nowrap">
       <span className="text-[10px] text-muted-foreground">{currentStr}</span>
       {delta !== 0 && (
         <>
@@ -134,7 +134,7 @@ function DraggableBlockHeader({
 }) {
   return (
     <div
-      className="flex items-center gap-1.5"
+      className="flex items-center gap-2"
       draggable={canReorder && !isMobile}
       onDragStart={canReorder && !isMobile ? onDragStart : undefined}
       onDragEnd={canReorder && !isMobile ? onDragEnd : undefined}
@@ -371,7 +371,7 @@ export function TransferRequestModal({
     <div
       key="transfer"
       className={cn(
-        "space-y-3 p-3 rounded-xl border border-border bg-muted/30 transition-all",
+        "space-y-2 p-2 rounded-xl border border-border bg-muted/30 transition-all",
         draggingBlock === 'transfer' && 'opacity-50',
         draggingBlock && draggingBlock !== 'transfer' && 'border-dashed border-primary'
       )}
@@ -390,7 +390,7 @@ export function TransferRequestModal({
         onDragEnd={handleDragEnd}
       />
       {transfers.map((t, idx) => (
-        <div key={idx} className="flex flex-row gap-1.5 items-end">
+        <div key={idx} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:flex sm:flex-row gap-2 items-start sm:items-end">
           <div className="flex-1 min-w-0">
             <Label className="text-[10px] text-muted-foreground">Origem</Label>
             {isMobile ? (
@@ -402,7 +402,7 @@ export function TransferRequestModal({
               />
             ) : (
               <Select value={t.fromPlate} onValueChange={(v) => updateTransfer(idx, 'fromPlate', v)}>
-                <SelectTrigger className="h-9 text-xs bg-background">
+                <SelectTrigger className="h-10 text-xs bg-background">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -414,10 +414,10 @@ export function TransferRequestModal({
             )}
             <BalanceFeedback plate={t.fromPlate} vehicles={vehicles} delta={combinedDeltas[t.fromPlate] || 0} />
           </div>
-          <div className="w-20 sm:w-24 shrink-0">
+          <div className="min-w-0 sm:w-24 sm:shrink-0">
             <Label className="text-[10px] text-muted-foreground">Valor</Label>
             <Input
-              className="h-9 text-xs bg-background"
+              className="h-10 text-base sm:text-xs bg-background"
               placeholder="0,00"
               inputMode="decimal"
               value={t.value}
@@ -437,7 +437,7 @@ export function TransferRequestModal({
               />
             ) : (
               <Select value={t.toPlate} onValueChange={(v) => updateTransfer(idx, 'toPlate', v)}>
-                <SelectTrigger className={cn("h-9 text-xs bg-background", t.fromPlate && t.toPlate && t.fromPlate === t.toPlate && "border-destructive")}>
+                <SelectTrigger className={cn("h-10 text-xs bg-background", t.fromPlate && t.toPlate && t.fromPlate === t.toPlate && "border-destructive")}>
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -449,11 +449,12 @@ export function TransferRequestModal({
             )}
             <BalanceFeedback plate={t.toPlate} vehicles={vehicles} delta={combinedDeltas[t.toPlate] || 0} />
           </div>
-          <div className="shrink-0">
+          <div className="shrink-0 justify-self-end mt-6 sm:mt-0">
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 text-muted-foreground hover:text-destructive"
+              aria-label="Remover linha"
+              className="h-10 w-10 text-muted-foreground hover:text-destructive"
               onClick={() => removeTransfer(idx)}
               disabled={transfers.length <= 1 && !transfers[0].fromPlate && !transfers[0].toPlate && !transfers[0].value}
             >
@@ -463,7 +464,7 @@ export function TransferRequestModal({
           </div>
         </div>
       ))}
-      <Button variant="outline" size="sm" className="w-full text-xs gap-1" onClick={addTransfer}>
+      <Button variant="outline" size="sm" className="w-full h-10 text-xs gap-1" onClick={addTransfer}>
         <Plus className="w-3 h-3" /> Adicionar transferência
       </Button>
     </div>
@@ -474,7 +475,7 @@ export function TransferRequestModal({
     <div
       key="balance"
       className={cn(
-        "space-y-3 p-3 rounded-xl border border-border bg-muted/30 transition-all",
+        "space-y-2 p-2 rounded-xl border border-border bg-muted/30 transition-all",
         draggingBlock === 'balance' && 'opacity-50',
         draggingBlock && draggingBlock !== 'balance' && 'border-dashed border-primary'
       )}
@@ -493,7 +494,7 @@ export function TransferRequestModal({
         onDragEnd={handleDragEnd}
       />
       {balanceRequests.map((b, idx) => (
-        <div key={idx} className="flex flex-row gap-1.5 items-end">
+        <div key={idx} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:flex sm:flex-row gap-2 items-start sm:items-end">
           <div className="flex-1 min-w-0">
             <Label className="text-[10px] text-muted-foreground">Veículo</Label>
             {isMobile ? (
@@ -505,7 +506,7 @@ export function TransferRequestModal({
               />
             ) : (
               <Select value={b.plate} onValueChange={(v) => updateBalanceReq(idx, 'plate', v)}>
-                <SelectTrigger className="h-9 text-xs bg-background">
+                <SelectTrigger className="h-10 text-xs bg-background">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -517,10 +518,10 @@ export function TransferRequestModal({
             )}
             <BalanceFeedback plate={b.plate} vehicles={vehicles} delta={combinedDeltas[b.plate] || 0} />
           </div>
-          <div className="w-20 sm:w-24 shrink-0">
+          <div className="min-w-0 sm:w-24 sm:shrink-0">
             <Label className="text-[10px] text-muted-foreground">Valor</Label>
             <Input
-              className="h-9 text-xs bg-background"
+              className="h-10 text-base sm:text-xs bg-background"
               placeholder="0,00"
               inputMode="decimal"
               value={b.value}
@@ -528,11 +529,12 @@ export function TransferRequestModal({
             />
             <div className="h-[18px]" />
           </div>
-          <div className="shrink-0">
+          <div className="shrink-0 justify-self-end mt-6 sm:mt-0">
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 text-muted-foreground hover:text-destructive"
+              aria-label="Remover linha"
+              className="h-10 w-10 text-muted-foreground hover:text-destructive"
               onClick={() => removeBalanceReq(idx)}
               disabled={balanceRequests.length <= 1 && !balanceRequests[0].plate && !balanceRequests[0].value}
             >
@@ -542,7 +544,7 @@ export function TransferRequestModal({
           </div>
         </div>
       ))}
-      <Button variant="outline" size="sm" className="w-full text-xs gap-1" onClick={addBalanceReq}>
+      <Button variant="outline" size="sm" className="w-full h-10 text-xs gap-1" onClick={addBalanceReq}>
         <Plus className="w-3 h-3" /> Adicionar solicitação
       </Button>
     </div>
@@ -555,7 +557,7 @@ export function TransferRequestModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto bg-card border-border sm:max-w-lg w-[calc(100%-2rem)] rounded-xl" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto grid-cols-[minmax(0,1fr)] p-4 sm:p-6 bg-card border-border sm:max-w-lg w-[calc(100%-1rem)] rounded-xl" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
             {step === 1 ? 'Solicitar Transferência' : 'Confirmar Solicitação'}
@@ -566,7 +568,7 @@ export function TransferRequestModal({
         </DialogHeader>
 
         {step === 1 ? (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {/* User name */}
             <div>
               <Label className="text-sm text-muted-foreground">Seu nome</Label>
@@ -579,7 +581,7 @@ export function TransferRequestModal({
             </div>
 
             {/* Type checkboxes */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               <p className="text-sm text-muted-foreground font-medium">Tipo de solicitação:</p>
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -623,7 +625,7 @@ export function TransferRequestModal({
             </Button>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {/* Preview */}
             <div>
               <div className="flex items-center justify-between">

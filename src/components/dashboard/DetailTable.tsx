@@ -10,7 +10,7 @@ interface DetailTableProps {
 export function DetailTable({ title, columns, rows, delay = 0 }: DetailTableProps) {
   return (
     <div
-      className="glass-panel rounded-2xl p-5 animate-in fade-in slide-in-from-bottom-3"
+      className="glass-panel rounded-2xl p-4 animate-in fade-in slide-in-from-bottom-3"
       style={{ animationDelay: `${delay}ms`, animationFillMode: 'backwards' }}
     >
       <h3 className="text-xs uppercase tracking-[0.15em] text-muted-foreground font-medium mb-4">{title}</h3>

@@ -12,12 +12,15 @@ import { VehicleCard } from './VehicleCard';
 import { VehicleDetailModal } from './VehicleDetailModal';
 import type { VehicleWithDetails } from '@/types/vehicle';
 import { cn } from '@/lib/utils';
+import { pontoDaPosicao } from '@/lib/paginacao';
 
 interface VehicleCarouselProps {
   vehicles: VehicleWithDetails[];
   maintenancePlates?: Set<string>;
   maintenanceEntryDates?: Map<string, string | null>;
 }
+
+const MAX_PONTOS = 12;
 
 export function VehicleCarousel({ vehicles, maintenancePlates, maintenanceEntryDates }: VehicleCarouselProps) {
   const [api, setApi] = useState<CarouselApi>();
@@ -69,6 +72,10 @@ export function VehicleCarousel({ vehicles, maintenancePlates, maintenanceEntryD
     };
   };
 
+  // Com mais veículos que pontos, cada ponto representa uma faixa da lista: sempre há um aceso.
+  const pontos = Math.min(count, MAX_PONTOS);
+  const pontoAtivo = pontoDaPosicao(current - 1, count, pontos);
+
   if (vehicles.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center glass-panel rounded-3xl border border-white/10 bg-zinc-900/90">
@@ -76,14 +83,14 @@ export function VehicleCarousel({ vehicles, maintenancePlates, maintenanceEntryD
           <Car className="w-12 h-12 text-primary opacity-50" />
         </div>
         <p className="text-xl font-bold text-white tracking-tight">Nenhum veículo em pista</p>
-        <p className="text-sm text-zinc-500 mt-2">Ajuste os filtros de telemetria</p>
+        <p className="text-sm text-zinc-500 mt-2">Ajuste os filtros ou a busca</p>
       </div>
     );
   }
 
     return (
     <>
-      <div className="flex flex-col items-center justify-start relative pt-1 sm:pt-2 md:pt-3 pb-8 sm:pb-12 w-full">
+      <div className="flex flex-col items-center justify-start relative pt-1 sm:pt-2 md:pt-4 pb-8 sm:pb-12 w-full">
 
         <Carousel
           setApi={setApi}
@@ -101,13 +108,12 @@ export function VehicleCarousel({ vehicles, maintenancePlates, maintenanceEntryD
             {vehicles.map((vehicle, index) => (
               <CarouselItem key={vehicle.plate} className="pl-4 md:pl-6 basis-[85%] md:basis-[42%] lg:basis-[34%] xl:basis-[30%]">
                 <div
-                  className="py-2 md:py-3 transition-[transform,opacity] duration-150 ease-out will-change-transform"
+                  className="py-2 md:py-4 transition-[transform,opacity] duration-150 ease-out will-change-transform"
                   style={getSlideStyle(index)}
                 >
                   <VehicleCard
                     vehicle={vehicle}
                     size="large"
-                    hideTelemetry={true}
                     isInMaintenance={maintenancePlates?.has(vehicle.plate)}
                     maintenanceEntryDate={maintenanceEntryDates?.get(vehicle.plate) ?? null}
                     showDescription={true}
@@ -119,27 +125,27 @@ export function VehicleCarousel({ vehicles, maintenancePlates, maintenanceEntryD
           </CarouselContent>
 
           {/* Custom Controls */}
-          <div className="flex justify-center gap-4 mt-6 md:mt-8">
+          <div className="flex justify-center gap-4 mt-4 md:mt-6">
             <CarouselPrevious className="static translate-y-0 bg-card border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary h-11 w-11 md:h-12 md:w-12 rounded-2xl transition-colors duration-200 shadow-md" />
             <CarouselNext className="static translate-y-0 bg-card border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary h-11 w-11 md:h-12 md:w-12 rounded-2xl transition-colors duration-200 shadow-md" />
           </div>
         </Carousel>
 
         {/* Counter / Pager */}
-        <div className="mt-6 md:mt-8 flex items-center gap-3">
-          {Array.from({ length: Math.min(count, 12) }).map((_, i) => (
+        <div className="mt-4 md:mt-6 flex items-center justify-center gap-2 max-w-full">
+          {Array.from({ length: pontos }).map((_, i) => (
             <div
               key={i}
               className={cn(
-                "h-1.5 rounded-full transition-[width,background-color] duration-200",
-                current === i + 1 ? "bg-primary" : "bg-muted-foreground/30"
+                "h-2 rounded-full transition-[width,background-color] duration-200",
+                i === pontoAtivo ? "bg-primary" : "bg-muted-foreground/30"
               )}
               style={{
-                width: current === i + 1 ? 40 : 12,
+                width: i === pontoAtivo ? 24 : 8,
               }}
             />
           ))}
-          {count > 12 && <span className="text-[10px] font-mono text-muted-foreground ml-4 font-bold whitespace-nowrap">Página {current} / {count}</span>}
+          {count > MAX_PONTOS && <span className="text-[10px] font-mono text-muted-foreground ml-2 font-bold whitespace-nowrap">Veículo {current} / {count}</span>}
         </div>
       </div>
       <VehicleDetailModal

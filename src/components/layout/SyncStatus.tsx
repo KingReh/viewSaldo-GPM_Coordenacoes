@@ -12,14 +12,18 @@ interface SyncStatusProps {
 
 function formatLastUpdated(date: Date): string {
   if (isToday(date)) return `Atualizado às ${format(date, 'HH:mm', { locale: ptBR })}`;
-  const pattern = window.innerWidth < 768 ? "EEE - dd/MM/yy 'às' HH:mm" : "EEEE - dd/MM/yyyy 'às' HH:mm";
-  const formatted = format(date, pattern, { locale: ptBR });
+  const formatted = format(date, "EEEE - dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
   return `Atualizado ${formatted.charAt(0).toUpperCase()}${formatted.slice(1)}`;
+}
+
+/** No celular o relógio ao lado já diz que é o horário da atualização: a frase inteira não cabe no cabeçalho. */
+function formatLastUpdatedCompact(date: Date): string {
+  return format(date, isToday(date) ? 'HH:mm' : "dd/MM 'às' HH:mm", { locale: ptBR });
 }
 
 export function SyncStatus({ isSynced = true, isOutdated = false, lastUpdated }: SyncStatusProps) {
   const label = isOutdated ? 'SALDOS DESATUALIZADOS' : isSynced ? 'VOCÊ ESTÁ ONLINE' : 'SINCRONIZANDO...';
-  const compactLabel = isOutdated ? 'DESATUALIZADO' : isSynced ? 'ONLINE' : 'SINCRONIZANDO...';
+  const compactLabel = isOutdated ? 'DESATUALIZADO' : isSynced ? 'ONLINE' : 'SINCRONIZANDO';
   const isHealthy = isSynced && !isOutdated;
   const Icon = isOutdated ? AlertTriangle : RefreshCw;
 
@@ -54,13 +58,14 @@ export function SyncStatus({ isSynced = true, isOutdated = false, lastUpdated }:
               : 'bg-amber-500 animate-pulse'
           )}
         />
-        <span className="text-[9px] font-mono text-muted-foreground uppercase">{compactLabel}</span>
+        <span className="text-[10px] font-mono text-muted-foreground uppercase">{compactLabel}</span>
       </div>
 
       {lastUpdated && (
-        <div className="flex items-center gap-1 text-[9px] md:text-[10px] text-muted-foreground/60">
-          <Clock className="w-2 md:w-2.5 h-2 md:h-2.5" />
-          <span className="whitespace-nowrap">{formatLastUpdated(lastUpdated)}</span>
+        <div className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+          <Clock className="w-2.5 h-2.5 shrink-0" />
+          <span className="md:hidden whitespace-nowrap">{formatLastUpdatedCompact(lastUpdated)}</span>
+          <span className="hidden md:inline whitespace-nowrap">{formatLastUpdated(lastUpdated)}</span>
         </div>
       )}
     </div>

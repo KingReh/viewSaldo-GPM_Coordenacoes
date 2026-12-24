@@ -16,7 +16,7 @@ interface StatCardProps {
 export function StatCard({ label, value, icon: Icon, accentColor, delay = 0, tooltip, compact }: StatCardProps) {
   return (
     <div
-      className="glass-panel rounded-2xl p-4 md:p-5 relative overflow-hidden animate-in fade-in slide-in-from-bottom-2"
+      className="glass-panel rounded-2xl p-4 md:p-6 relative overflow-hidden animate-in fade-in slide-in-from-bottom-2"
       style={{ animationDelay: `${delay}ms`, animationFillMode: 'backwards' }}
     >
       {/* Accent border */}
@@ -28,8 +28,8 @@ export function StatCard({ label, value, icon: Icon, accentColor, delay = 0, too
       {/* Background icon */}
       <Icon className="absolute right-3 bottom-3 w-12 h-12 text-white/[0.04]" strokeWidth={1.5} />
 
-      <div className="flex items-center gap-1.5 mb-2">
-        <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
+      <div className="relative z-10 flex items-center justify-between sm:justify-start gap-2 mb-2">
+        <p className="text-[10px] uppercase tracking-wider sm:tracking-[0.15em] text-muted-foreground font-medium">
           {label}
         </p>
         {tooltip && <InfoTooltip text={tooltip} />}

@@ -383,6 +383,13 @@
     .space-y-8 { gap: 1.25rem; }
   }
   
+  /* Amplia a área de toque sem mudar o tamanho do controle. O elemento precisa ter posição própria. */
+  .alvo-toque::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+
   .text-glow {
     text-shadow: 0 0 20px hsl(var(--primary) / 0.5);
   }
@@ -437,6 +444,11 @@
   }
   .animate-ticker.is-paused {
     animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-ticker {
+      animation: none;
+    }
   }
 }
 

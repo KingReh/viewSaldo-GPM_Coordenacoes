@@ -88,7 +88,7 @@ export function VehicleTable({
       <div className="glass-panel rounded-2xl overflow-hidden backdrop-blur-xl border border-border/70 shadow-2xl bg-card/85 mx-0 transition-all duration-300">
         {/* Table Top Context Toolbar (8-pt aligned: p-4 = 16px, gap-4 = 16px) */}
         <div className="p-4 border-b border-border/60 flex items-center justify-between gap-4 flex-wrap bg-muted/20">
-          <div className="flex items-center gap-3 flex-wrap min-w-0">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
               <span className="text-xs font-bold uppercase tracking-wider text-foreground">
@@ -98,18 +98,18 @@ export function VehicleTable({
 
             <Badge
               variant="secondary"
-              className="bg-muted/60 text-muted-foreground border border-border/60 text-xs px-2.5 py-0.5 font-mono rounded-md"
+              className="bg-muted/60 text-muted-foreground border border-border/60 text-xs px-2 py-0.5 font-mono rounded-md"
             >
               {operationalStats.total} {operationalStats.total === 1 ? 'veículo' : 'veículos'}
             </Badge>
 
-            <span className="text-xs text-muted-foreground hidden sm:inline-flex items-center gap-1.5">
+            <span className="text-xs text-muted-foreground hidden sm:inline-flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               {operationalStats.operational} em operação
             </span>
 
             {operationalStats.inMaintenance > 0 && (
-              <span className="text-xs text-amber-400 font-medium inline-flex items-center gap-1.5">
+              <span className="text-xs text-amber-400 font-medium inline-flex items-center gap-2">
                 <Wrench className="w-3.5 h-3.5 shrink-0" />
                 {operationalStats.inMaintenance} em manutenção
               </span>
@@ -122,37 +122,37 @@ export function VehicleTable({
         </div>
 
         {/* Responsive Table: Zero horizontal scroll on mobile, full grid on desktop */}
-        <div className="w-full overflow-x-hidden md:overflow-x-auto scrollbar-hide">
+        <div className="w-full overflow-x-auto custom-scrollbar-thin">
           <Table className="w-full border-collapse text-left">
             <TableHeader>
               <TableRow className="border-b border-border/70 hover:bg-transparent bg-muted/40">
                 {/* Column 1: Veículo (Adapts gracefully, reduced width on mobile) */}
-                <TableHead className="py-3 px-2 sm:px-4 sm:pl-6 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[54%] sm:w-auto max-w-[192px] sm:max-w-none">
+                <TableHead className="py-2 px-2 sm:px-4 sm:pl-6 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[54%] sm:w-auto max-w-[192px] sm:max-w-none">
                   Veículo
                 </TableHead>
 
                 {/* Column 2: Lotação / Unidade (Visible on md+) */}
-                <TableHead className="hidden md:table-cell py-3 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[160px]">
+                <TableHead className="hidden md:table-cell py-2 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[160px]">
                   Lotação / Unidade
                 </TableHead>
 
-                {/* Column 3: Combustível & Tipo (Visible on lg+) */}
-                <TableHead className="hidden lg:table-cell py-3 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[152px]">
+                {/* Column 3: Combustível & Tipo (Visible on xl+) */}
+                <TableHead className="hidden xl:table-cell py-2 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[152px]">
                   Combustível / Frota
                 </TableHead>
 
-                {/* Column 4: Status Operacional (Visible on md+) */}
-                <TableHead className="hidden md:table-cell py-3 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[136px]">
+                {/* Column 4: Status Operacional (Visible on lg+) */}
+                <TableHead className="hidden lg:table-cell py-2 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[136px]">
                   Status
                 </TableHead>
 
                 {/* Column 5: Saldo Atual (Always Visible, Compact on Mobile) */}
-                <TableHead className="py-3 px-2 sm:px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[46%] sm:w-[160px] md:w-[184px]">
+                <TableHead className="py-2 px-2 sm:px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[46%] sm:w-[160px] md:w-[184px]">
                   Saldo
                 </TableHead>
 
                 {/* Column 6: Ações Rápidas (Desktop Only) */}
-                <TableHead className="hidden md:table-cell py-3 pr-4 sm:pr-6 pl-2 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[72px]">
+                <TableHead className="hidden md:table-cell py-2 pr-4 sm:pr-6 pl-2 text-xs uppercase tracking-wider font-bold text-muted-foreground text-right w-[72px]">
                   Ações
                 </TableHead>
               </TableRow>
@@ -188,7 +188,7 @@ export function VehicleTable({
                     )}
                   >
                     {/* Cell 1: Veículo & Identificação Principal (Clean & Compact on Mobile) */}
-                    <TableCell className="py-2.5 md:py-4 px-2 sm:px-4 sm:pl-6 relative max-w-[192px] sm:max-w-none">
+                    <TableCell className="py-2 md:py-4 px-2 sm:px-4 sm:pl-6 relative max-w-[192px] sm:max-w-none">
                       {/* Left Active Indicator Bar */}
                       <div className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
@@ -202,10 +202,10 @@ export function VehicleTable({
                                   variant="ghost"
                                   size="icon"
                                   className={cn(
-                                    'h-8 w-8 rounded-lg transition-all shrink-0 p-0',
+                                    'alvo-toque relative h-8 w-8 rounded-lg transition-all shrink-0 p-0',
                                     isFavorite
                                       ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20'
-                                      : 'text-muted-foreground/40 hover:text-amber-400 hover:bg-muted/60 opacity-0 group-hover:opacity-100 focus:opacity-100'
+                                      : 'text-muted-foreground/40 hover:text-amber-400 hover:bg-muted/60 opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100'
                                   )}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -257,14 +257,14 @@ export function VehicleTable({
 
                         {/* Text Stack: Placa, Modelo, Subtitle */}
                         <div className="min-w-0 flex-1 space-y-0.5 md:space-y-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="flex items-center gap-2 flex-wrap">
                             {/* Plate Copy Button with Interactive Feedback */}
                             <button
                               type="button"
                               onClick={(e) => handleCopyPlate(vehicle.plate, e)}
                               title="Clique para copiar a placa"
                               className={cn(
-                                'font-mono font-bold tracking-wider text-[11px] md:text-xs px-1.5 md:px-2 py-0.5 rounded border transition-all duration-200 inline-flex items-center gap-1 shrink-0 cursor-pointer',
+                                'alvo-toque relative font-mono font-bold tracking-wider text-[11px] md:text-xs px-2 py-0.5 rounded border transition-all duration-200 inline-flex items-center gap-1 shrink-0 cursor-pointer',
                                 isCopied
                                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                                   : 'bg-muted/60 border-border/70 text-foreground hover:border-primary/50 hover:bg-primary/10'
@@ -278,9 +278,9 @@ export function VehicleTable({
                               )}
                             </button>
 
-                            {/* Mobile Maintenance Tag (Only on Mobile) */}
+                            {/* Maintenance Tag (while the Status column is hidden) */}
                             {isInMaintenance && (
-                              <span className="md:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                              <span className="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                 <Wrench className="w-2.5 h-2.5" />
                                 <span>Manut.</span>
                               </span>
@@ -327,10 +327,10 @@ export function VehicleTable({
                       )}
                     </TableCell>
 
-                    {/* Cell 3: Combustível & Frota (Hidden on Mobile & Tablet) */}
-                    <TableCell className="hidden lg:table-cell py-4 px-4">
+                    {/* Cell 3: Combustível & Frota (Visible on xl+) */}
+                    <TableCell className="hidden xl:table-cell py-4 px-4">
                       <div className="space-y-1 min-w-0">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground truncate">
+                        <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground truncate">
                           <Fuel className="w-3.5 h-3.5 text-accent-fuel shrink-0" />
                           <span className="truncate">{simplifyFuelType(vehicle.fuel_type)}</span>
                         </span>
@@ -340,13 +340,13 @@ export function VehicleTable({
                       </div>
                     </TableCell>
 
-                    {/* Cell 4: Status Operacional (Hidden on Mobile) */}
-                    <TableCell className="hidden md:table-cell py-4 px-4">
+                    {/* Cell 4: Status Operacional (Visible on lg+) */}
+                    <TableCell className="hidden lg:table-cell py-4 px-4">
                       {isInMaintenance ? (
                         <TooltipProvider delayDuration={150}>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+                              <span className="inline-flex items-center gap-2 px-2 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
                                 <Wrench className="w-3 h-3 text-amber-400 shrink-0" />
                                 <span>Manutenção</span>
                               </span>
@@ -360,7 +360,7 @@ export function VehicleTable({
                           </Tooltip>
                         </TooltipProvider>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-2 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           <span>Em Operação</span>
                         </span>
@@ -368,9 +368,9 @@ export function VehicleTable({
                     </TableCell>
 
                     {/* Cell 5: Saldo Atual (Always Visible, Compact on Mobile) */}
-                    <TableCell className="py-2.5 md:py-4 px-2 sm:px-4 text-right">
+                    <TableCell className="py-2 md:py-4 px-2 sm:px-4 text-right">
                       <div className="inline-flex flex-col items-end">
-                        <div className="flex items-center justify-end gap-1.5">
+                        <div className="flex items-center justify-end gap-2">
                           <span
                             className={cn(
                               'font-mono font-black text-xs md:text-sm tracking-tight',
@@ -398,7 +398,7 @@ export function VehicleTable({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent hover:border-border/60 transition-all shrink-0"
+                              className="alvo-toque relative h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent hover:border-border/60 transition-all shrink-0"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedVehicle(vehicle);

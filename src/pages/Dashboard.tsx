@@ -96,7 +96,7 @@ function DashboardPage() {
   if (dashboard.isLoading) {
     return (
       <div className="min-h-screen bg-background mesh-bg p-4 pt-20 space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-24 rounded-2xl" />
           ))}
@@ -139,26 +139,27 @@ function DashboardPage() {
       </div>
 
       {/* Fixed Header */}
-      <header className="fixed top-0 left-0 right-0 h-16 z-50 px-3 md:px-6 flex items-center justify-between glass-panel border-b border-border/60">
-        <div className="flex items-center gap-3">
+      <header className="fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top,0px))] pt-safe z-50 px-2 md:px-6 flex items-center justify-between gap-2 glass-panel border-b border-border/60">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <Link
             to="/"
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
+            aria-label="Voltar para a frota"
+            className="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
           >
             <ArrowLeft className="w-5 h-5 text-primary-foreground" />
           </Link>
           <div className="flex flex-col">
-            <h1 className="text-lg font-bold tracking-tight leading-none text-foreground">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight leading-none text-foreground">
               Dashboard
             </h1>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-mono">
+            <span className="text-[10px] text-muted-foreground uppercase sm:tracking-wider font-mono whitespace-nowrap">
               Painel de Inteligência
             </span>
           </div>
         </div>
 
         {/* Export + Theme + Sync Status */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Theme Selector */}
           <ThemeToggleButton showLabel={true} />
 
@@ -169,7 +170,7 @@ function DashboardPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 gap-1.5 border-border/40 bg-surface-overlay/50 hover:bg-surface-interactive text-foreground text-xs"
+                  className="h-10 gap-2 border-border/40 bg-surface-overlay/50 hover:bg-surface-interactive text-foreground text-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Exportar</span>
@@ -198,7 +199,7 @@ function DashboardPage() {
 
       {/* Smooth Scroll Content Area */}
       <SmoothScrollContainer contentKey={selectedCoordinations.join(',')} className="relative z-10">
-        <main className="pt-20 pb-10 px-3 md:px-6 lg:px-8 max-w-[1400px] mx-auto space-y-6 w-full">
+        <main className="pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-10 px-2 md:px-6 lg:px-8 max-w-[1400px] mx-auto space-y-4 md:space-y-6 w-full">
           {/* End of month alert */}
           <EndOfMonthAlert />
           {/* Filters + Export (mobile) */}
@@ -217,7 +218,7 @@ function DashboardPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-10 gap-1.5 border-white/10 bg-black/40 backdrop-blur-md text-muted-foreground hover:bg-white/5 text-sm"
+                    className="h-11 gap-2 px-2 sm:px-4 border-white/10 bg-black/40 backdrop-blur-md text-muted-foreground hover:bg-white/5 text-xs sm:text-sm"
                   >
                     <Download className="w-4 h-4" />
                     Exportar
@@ -250,7 +251,7 @@ function DashboardPage() {
 
           {/* Stat Cards */}
           <RevealOnScroll delay={0.05} yOffset={16}>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 md:gap-4">
               <StatCard label="Total de Veículos" value={dashboard.totalVehicles} icon={Car} delay={0} tooltip="Quantidade total de veículos cadastrados na frota." />
               <StatCard label="Próprios" value={dashboard.ownedCount} icon={Truck} accentColor="hsl(207, 100%, 35%)" delay={50} tooltip="Veículos que são patrimônio próprio da empresa." />
               <StatCard label="Locados" value={dashboard.rentedCount} icon={Truck} accentColor="hsl(190, 100%, 50%)" delay={100} tooltip="Veículos alugados de terceiros para uso da frota." />

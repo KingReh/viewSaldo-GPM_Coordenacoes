@@ -61,16 +61,16 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[760px] max-h-[90vh] flex flex-col p-0 overflow-hidden bg-card border-border shadow-2xl rounded-2xl">
+      <DialogContent className="w-[calc(100%-1rem)] sm:max-w-[760px] gap-0 max-h-[90vh] flex flex-col p-0 overflow-hidden bg-card border-border shadow-2xl rounded-2xl">
         {/* Header */}
-        <DialogHeader className="p-4 sm:p-6 pb-3 border-b border-border/60 bg-muted/20">
+        <DialogHeader className="p-4 pr-12 sm:p-6 text-left border-b border-border/60 bg-muted/20">
           <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-inner">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-inner">
                 <Palette className="w-5 h-5" />
               </div>
-              <div>
-                <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+              <div className="min-w-0">
+                <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex flex-wrap items-center gap-2">
                   Temas do Sistema
                   <Badge variant="outline" className="text-[10px] font-mono border-primary/30 text-primary bg-primary/5">
                     {availableThemes.length} opções
@@ -85,11 +85,11 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
 
           {/* Filter Bar */}
           {hasLightThemes && (
-            <div className="flex items-center gap-1.5 pt-3">
+            <div className="flex items-center gap-2 pt-2">
               <button
                 onClick={() => setActiveFilter('all')}
                 className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-lg transition-colors',
+                  'px-2 py-1 text-xs font-medium rounded-lg transition-colors',
                   activeFilter === 'all'
                     ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -100,7 +100,7 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
               <button
                 onClick={() => setActiveFilter('dark')}
                 className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors',
+                  'px-2 py-1 text-xs font-medium rounded-lg flex items-center gap-2 transition-colors',
                   activeFilter === 'dark'
                     ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -112,7 +112,7 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
               <button
                 onClick={() => setActiveFilter('light')}
                 className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors',
+                  'px-2 py-1 text-xs font-medium rounded-lg flex items-center gap-2 transition-colors',
                   activeFilter === 'light'
                     ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -126,8 +126,8 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
         </DialogHeader>
 
         {/* Theme Grid */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5 custom-scrollbar-thin">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 custom-scrollbar-thin">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredThemes.map((themeItem) => {
               const isSelected = themeItem.id === currentTheme;
               const { primary, secondary, background, card, text, border } = themeItem.previewColors;
@@ -153,12 +153,12 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
                   )}
 
                   {/* Header info */}
-                  <div className="pr-14 mb-2">
+                  <div className="pr-16 mb-2">
                     <div className="flex items-center gap-2">
-                      <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
+                      <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors flex flex-wrap items-center gap-x-2 gap-y-1">
                         {themeItem.name}
                         {themeItem.isDefault && (
-                          <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-mono">
+                          <span className="text-[10px] uppercase tracking-wider px-2 py-0.2 rounded bg-muted text-muted-foreground font-mono">
                             Padrão
                           </span>
                         )}
@@ -169,13 +169,13 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
                     </p>
                   </div>
 
-                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3.5">
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-4">
                     {themeItem.description}
                   </p>
 
                   {/* Mini Preview Box */}
                   <div
-                    className="rounded-lg p-2.5 mb-3 border transition-transform duration-200 group-hover:scale-[1.01]"
+                    className="rounded-lg p-2 mb-2 border transition-transform duration-200 group-hover:scale-[1.01]"
                     style={{
                       backgroundColor: background,
                       borderColor: border,
@@ -183,7 +183,7 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
                     }}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <div
                           className="w-2.5 h-2.5 rounded-full"
                           style={{ backgroundColor: primary }}
@@ -193,7 +193,7 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
                         </span>
                       </div>
                       <span
-                        className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold"
+                        className="text-[10px] px-2 py-0.2 rounded font-mono font-bold"
                         style={{
                           backgroundColor: primary,
                           color: themeItem.type === 'light' ? '#FFFFFF' : '#FFFFFF',
@@ -222,7 +222,7 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
                     <span className="text-[10px] uppercase font-mono text-muted-foreground/80 tracking-wider">
                       Paleta
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <div
                         className="w-4 h-4 rounded-full border border-black/20 shadow-sm"
                         style={{ backgroundColor: primary }}
@@ -252,21 +252,21 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:px-6 border-t border-border/60 bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="p-4 sm:px-6 border-t border-border/60 bg-muted/20 flex items-center justify-between gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handleReset}
-            className="w-full sm:w-auto text-xs h-9 rounded-xl border-border hover:bg-muted flex items-center gap-2"
+            className="text-xs h-10 px-4 rounded-xl border-border hover:bg-muted flex items-center gap-2"
           >
             <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
-            Restaurar Padrão COMPESA
+            Restaurar padrão
           </Button>
 
           <Button
             size="sm"
             onClick={() => handleOpenChange(false)}
-            className="w-full sm:w-auto text-xs h-9 px-5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 shadow-md shadow-primary/20"
+            className="text-xs h-10 px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 shadow-md shadow-primary/20"
           >
             Concluído
           </Button>

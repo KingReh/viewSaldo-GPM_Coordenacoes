@@ -60,7 +60,7 @@ export function CoordinationFilters({
             variant="outline"
             size="sm"
             className={cn(
-              "h-10 sm:h-10 min-h-[44px] gap-1 sm:gap-2 px-2.5 sm:px-4 text-[11px] sm:text-sm font-medium transition-all duration-300 border-white/10 hover:bg-white/5 max-w-[200px] sm:max-w-none",
+              "h-10 sm:h-10 min-h-[44px] gap-1 sm:gap-2 px-2 sm:px-4 text-[11px] sm:text-sm font-medium transition-all duration-300 border-white/10 hover:bg-white/5 max-w-[200px] sm:max-w-none",
               hasSelection
                 ? "bg-primary/20 text-primary border-primary/30 hover:bg-primary/30"
                 : "bg-black/40 text-muted-foreground backdrop-blur-md"
@@ -118,7 +118,7 @@ export function CoordinationFilters({
             variant="ghost"
             size="sm"
             onClick={onClear}
-            className="h-10 min-h-[44px] gap-1 px-3 text-xs text-muted-foreground hover:text-white hover:bg-white/10 rounded-full"
+            className="h-10 min-h-[44px] gap-1 px-2 text-xs text-muted-foreground hover:text-white hover:bg-white/10 rounded-full"
           >
             <X className="h-3 w-3" />
             Limpar filtros

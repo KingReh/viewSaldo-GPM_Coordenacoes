@@ -67,7 +67,7 @@ export function EditableProblemsInfo({ text, onSave }: EditableProblemsInfoProps
         side="top"
         align="start"
         sideOffset={6}
-        className="w-[260px] p-3 rounded-xl bg-popover border border-border shadow-xl z-[200]"
+        className="w-[260px] p-2 rounded-xl bg-popover border border-border shadow-xl z-[200]"
         onClick={(e) => e.stopPropagation()}
       >
         {editing ? (
@@ -81,7 +81,7 @@ export function EditableProblemsInfo({ text, onSave }: EditableProblemsInfoProps
               className="min-h-[80px] text-xs bg-background resize-none"
               autoFocus
             />
-            <div className="flex justify-end gap-1.5">
+            <div className="flex justify-end gap-2">
               <Button
                 size="sm"
                 variant="ghost"

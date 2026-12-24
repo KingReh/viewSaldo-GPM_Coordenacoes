@@ -67,9 +67,9 @@ export const DashboardLayout = ({
 
             {/* GSAP Smooth Scroll Content Area */}
             <SmoothScrollContainer contentKey={viewMode} className="relative z-10">
-                <main className="pt-[calc(60px+env(safe-area-inset-top,0px))] sm:pt-20 pb-12 max-w-[1920px] mx-auto w-full">
-                    <EndOfMonthAlert />
-                    <div className="px-1 sm:px-2 md:px-4 lg:px-8">
+                <main className="pt-[calc(4rem+env(safe-area-inset-top,0px))] sm:pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-12 max-w-[1920px] mx-auto w-full">
+                    <div className="px-2 md:px-4 lg:px-8">
+                        <EndOfMonthAlert />
                         {children}
                     </div>
                 </main>

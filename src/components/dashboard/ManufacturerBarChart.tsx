@@ -6,7 +6,7 @@ interface ManufacturerBarChartProps {
 
 export function ManufacturerBarChart({ data }: ManufacturerBarChartProps) {
   return (
-    <div data-chart-export className="glass-panel rounded-2xl p-5 animate-in fade-in slide-in-from-bottom-3" style={{ animationDelay: '600ms', animationFillMode: 'backwards' }}>
+    <div data-chart-export className="glass-panel rounded-2xl p-4 animate-in fade-in slide-in-from-bottom-3" style={{ animationDelay: '600ms', animationFillMode: 'backwards' }}>
       <h3 className="text-xs uppercase tracking-[0.15em] text-muted-foreground font-medium mb-4">Fabricantes</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data} margin={{ left: 0, right: 10, top: 5, bottom: 5 }}>

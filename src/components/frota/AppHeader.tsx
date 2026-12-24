@@ -24,7 +24,7 @@ export function AppHeader({ isSynced, lastUpdated, recentlyUpdated }: AppHeaderP
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center justify-between px-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
             <span className="text-sm font-bold text-primary-foreground">GPM</span>
             {recentlyUpdated && (
@@ -42,7 +42,7 @@ export function AppHeader({ isSynced, lastUpdated, recentlyUpdated }: AppHeaderP
         
         <div className="flex flex-col items-end gap-0.5">
           {/* Sync status */}
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <RefreshCw 
               className={cn(
                 "h-3 w-3",

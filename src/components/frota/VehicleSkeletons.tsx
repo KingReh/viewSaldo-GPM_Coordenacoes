@@ -2,11 +2,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function VehicleGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-3 md:gap-4 lg:gap-5 pb-8">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-4 lg:gap-6 pb-8">
       {Array.from({ length: 8 }).map((_, i) => (
         <div
           key={i}
-          className="glass-panel overflow-hidden rounded-xl sm:rounded-2xl h-[230px] sm:h-[260px] border border-white/5 animate-pulse flex flex-col justify-between p-2.5 sm:p-3"
+          className="glass-panel overflow-hidden rounded-xl sm:rounded-2xl h-[230px] sm:h-[260px] border border-white/5 animate-pulse flex flex-col justify-between p-2 sm:p-4"
         >
           <div className="w-full aspect-[16/10] bg-white/5 rounded-lg" />
           <div className="space-y-2 pt-2">
@@ -30,9 +30,9 @@ export function VehicleTableSkeleton() {
       <div className="p-4 space-y-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="flex items-center justify-between gap-4 py-2 border-b border-border/30 last:border-0">
-            <div className="flex items-center gap-3 sm:gap-4 flex-1">
+            <div className="flex items-center gap-2 sm:gap-4 flex-1">
               <Skeleton className="w-16 h-10 rounded-lg bg-muted/60 shrink-0" />
-              <div className="space-y-1.5 flex-1 max-w-[240px]">
+              <div className="space-y-2 flex-1 max-w-[240px]">
                 <Skeleton className="h-4 w-20 bg-muted/60 rounded" />
                 <Skeleton className="h-3.5 w-40 bg-muted/50 rounded" />
               </div>

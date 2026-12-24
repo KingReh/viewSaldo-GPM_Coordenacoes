@@ -254,7 +254,7 @@ export const DrivingTipsToast = () => {
               bottom: hasPwaPrompt ? (isIOS ? 200 : 195) : 0,
             }}
             className={cn(
-              "fixed left-0 right-0 z-[55] transition-[bottom] duration-300",
+              "fixed left-0 right-0 z-40 transition-[bottom] duration-300",
               "bg-card/95 backdrop-blur-md border-t border-border",
               "shadow-[0_-4px_24px_rgba(0,0,0,0.2)]"
             )}
@@ -263,7 +263,7 @@ export const DrivingTipsToast = () => {
             <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-primary/80 via-primary/30 to-transparent pointer-events-none" />
 
             {/* Target element: Compact High-Density Ticker Bar */}
-            <div className="relative flex items-center gap-1.5 h-9 px-2 overflow-hidden select-none">
+            <div className="relative flex items-center gap-2 h-9 px-2 overflow-hidden select-none">
               {/* Tooltip 'Dica do Dia' Button / Badge (fixed on left) */}
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -271,7 +271,7 @@ export const DrivingTipsToast = () => {
                     type="button"
                     onClick={() => setIsExpanded((prev) => !prev)}
                     className={cn(
-                      "flex items-center gap-1.5 shrink-0 px-2 py-1 rounded-md transition-all z-20 cursor-pointer",
+                      "alvo-toque relative flex items-center gap-2 shrink-0 px-2 py-1 rounded-md transition-all z-20 cursor-pointer",
                       "bg-primary/10 hover:bg-primary/20 active:scale-95 border border-primary/20",
                       isExpanded && "bg-primary/20 border-primary/40 ring-1 ring-primary/40"
                     )}
@@ -338,7 +338,7 @@ export const DrivingTipsToast = () => {
                     e.stopPropagation();
                     setIsPaused((prev) => !prev);
                   }}
-                  className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 active:scale-95 transition-all cursor-pointer"
+                  className="alvo-toque relative w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 active:scale-95 transition-all cursor-pointer"
                   aria-label={isPaused ? "Retomar rolagem da dica" : "Pausar rolagem da dica"}
                   title={isPaused ? "Retomar" : "Pausar"}
                 >
@@ -354,7 +354,7 @@ export const DrivingTipsToast = () => {
       {typeof document !== "undefined" && createPortal(
         <AnimatePresence>
           {isExpanded && (
-            <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-3 pb-[calc(56px+env(safe-area-inset-bottom,0px))]">
+            <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-2 pb-[calc(56px+env(safe-area-inset-bottom,0px))]">
               {/* Backdrop overlay: softened opacity allowing ambient context without harsh darkening */}
               <motion.div
                 initial={{ opacity: 0 }}
@@ -379,9 +379,9 @@ export const DrivingTipsToast = () => {
                 <div className="absolute top-0 left-6 right-6 h-[1.5px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 
                 {/* Card Header */}
-                <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-border/80">
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-lg bg-primary/20 text-primary border border-primary/30">
+                <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border/80">
+                  <div className="flex items-center gap-2">
+                    <div className="p-2 rounded-lg bg-primary/20 text-primary border border-primary/30">
                       <Zap className="w-4 h-4" />
                     </div>
                     <div className="flex items-center gap-2">
@@ -391,11 +391,11 @@ export const DrivingTipsToast = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleShare}
-                      className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                      className="p-2 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                       aria-label="Compartilhar dica"
                       title="Compartilhar dica"
                     >
@@ -404,7 +404,7 @@ export const DrivingTipsToast = () => {
                     <button
                       type="button"
                       onClick={handleNextTip}
-                      className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md text-primary bg-primary/10 hover:bg-primary/20 border border-primary/20 active:scale-95 transition-all cursor-pointer"
+                      className="flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md text-primary bg-primary/10 hover:bg-primary/20 border border-primary/20 active:scale-95 transition-all cursor-pointer"
                       title="Alternar para a próxima dica"
                     >
                       <RefreshCw className={cn("w-3 h-3", isSpinning && "animate-spin")} />
@@ -413,7 +413,7 @@ export const DrivingTipsToast = () => {
                     <button
                       type="button"
                       onClick={() => setIsExpanded(false)}
-                      className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                      className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                       aria-label="Minimizar dica"
                     >
                       <X className="w-4 h-4" />
@@ -427,11 +427,11 @@ export const DrivingTipsToast = () => {
                 </p>
 
                 {/* Card Footer Actions */}
-                <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-border/60">
+                <div className="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-border/60">
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg bg-muted/50 hover:bg-muted transition-all active:scale-95 border border-border/40 cursor-pointer"
+                    className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-2 rounded-lg bg-muted/50 hover:bg-muted transition-all active:scale-95 border border-border/40 cursor-pointer"
                   >
                     {isCopied ? (
                       <>
@@ -449,7 +449,7 @@ export const DrivingTipsToast = () => {
                   <button
                     type="button"
                     onClick={() => setIsExpanded(false)}
-                    className="text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/70 px-3.5 py-1.5 rounded-lg border border-border/40 transition-all active:scale-95 cursor-pointer"
+                    className="text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/70 px-4 py-2 rounded-lg border border-border/40 transition-all active:scale-95 cursor-pointer"
                   >
                     Entendido
                   </button>
@@ -470,7 +470,7 @@ return (
     {isVisible && (
       <div
         className={cn(
-          "fixed left-8 z-[60] w-full max-w-lg px-4 pointer-events-none transition-all duration-500 ease-in-out",
+          "fixed left-8 z-40 w-full max-w-lg px-4 pointer-events-none transition-all duration-500 ease-in-out",
           hasPwaPrompt ? "bottom-[205px]" : "bottom-8"
         )}
       >
@@ -515,6 +515,15 @@ return (
                     aria-label="Próxima dica"
                   >
                     <RefreshCw className={cn("w-3.5 h-3.5", isSpinning && "animate-spin")} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDismiss}
+                    className="alvo-toque relative text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted cursor-pointer"
+                    title="Fechar dica"
+                    aria-label="Fechar dica"
+                  >
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

@@ -265,8 +265,8 @@ export function MaintenanceModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="flex flex-row items-center justify-between gap-2">
+      <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto grid-cols-[minmax(0,1fr)] p-4 sm:p-6">
+          <DialogHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pr-8 text-left">
             <DialogTitle className="flex items-center gap-2">
               <Wrench className="w-5 h-5 text-primary" />
               GPM Manutenção
@@ -276,7 +276,7 @@ export function MaintenanceModal({
             </DialogDescription>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs" disabled={coordinationFilteredRecords.length === 0}>
+                <Button variant="outline" size="sm" className="gap-2 h-10 text-xs" disabled={coordinationFilteredRecords.length === 0}>
                   <Download className="w-3.5 h-3.5" />
                   Exportar
                 </Button>
@@ -296,12 +296,12 @@ export function MaintenanceModal({
           </DialogHeader>
 
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'request' | 'panel')} className="w-full">
-            <TabsList className="w-full grid grid-cols-2">
-              <TabsTrigger value="request" className="text-xs gap-1.5">
+            <TabsList className="w-full h-12 grid grid-cols-2">
+              <TabsTrigger value="request" className="h-10 text-xs gap-2">
                 <ClipboardList className="w-3.5 h-3.5" />
                 Solicitação
               </TabsTrigger>
-              <TabsTrigger value="panel" className="text-xs gap-1.5">
+              <TabsTrigger value="panel" className="h-10 text-xs gap-2">
                 <Wrench className="w-3.5 h-3.5" />
                 Painel Geral
               </TabsTrigger>
@@ -309,7 +309,7 @@ export function MaintenanceModal({
 
             {/* Tab 1 - Solicitação */}
             <TabsContent value="request" className="space-y-4 mt-4">
-              <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent">
+              <div className="flex items-center justify-between gap-2 px-4 py-2 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/15 shrink-0">
                     <Wrench className="w-4 h-4 text-primary" />
@@ -334,9 +334,9 @@ export function MaintenanceModal({
                   </span>
                 </div>
               </div>
-              <div className="space-y-3 p-4 rounded-xl border border-border bg-muted/30">
+              <div className="space-y-2 p-4 rounded-xl border border-border bg-muted/30">
                 {/* Vehicle select */}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label className="text-xs text-muted-foreground">Veículo</Label>
                   {isMobile ? (
                     <NativePlateSelect
@@ -347,7 +347,7 @@ export function MaintenanceModal({
                     />
                   ) : (
                     <Select value={selectedPlate} onValueChange={setSelectedPlate}>
-                      <SelectTrigger className="h-9 text-xs bg-background">
+                      <SelectTrigger className="h-10 text-base sm:text-xs bg-background">
                         <SelectValue placeholder="Selecione o veículo..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -383,27 +383,27 @@ export function MaintenanceModal({
 
                 {/* OS Number - only for PROPRIO */}
                 {isProprio && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <Label className="text-xs text-muted-foreground">OS (Ordem de Serviço gerada no Alpha)</Label>
                     <Input
                       type="number"
                       value={osNumber}
                       onChange={(e) => setOsNumber(e.target.value)}
                       placeholder="Número da OS"
-                      className="h-9 text-xs bg-background"
+                      className="h-10 text-base sm:text-xs bg-background"
                     />
                   </div>
                 )}
 
                 {/* Requested Date */}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label className="text-xs text-muted-foreground">Data Solicitada à GAD</Label>
                   <Popover open={requestedDateOpen} onOpenChange={setRequestedDateOpen}>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
                         className={cn(
-                          'w-full h-9 justify-start text-left text-xs font-normal bg-background',
+                          'w-full h-10 justify-start text-left text-xs font-normal bg-background',
                           !requestedDate && 'text-muted-foreground'
                         )}
                       >
@@ -423,20 +423,20 @@ export function MaintenanceModal({
                       }}
                       locale={ptBR}
                       initialFocus
-                        className="p-3 pointer-events-auto"
+                        className="p-2 pointer-events-auto"
                       />
                     </PopoverContent>
                   </Popover>
                 </div>
 
                 {/* Identified Problems */}
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label className="text-xs text-muted-foreground">Problemas Identificados *</Label>
                   <Textarea
                     value={identifiedProblems}
                     onChange={(e) => setIdentifiedProblems(e.target.value)}
                     placeholder="Descreva os problemas encontrados no veículo..."
-                    className="min-h-[70px] text-xs bg-background resize-none"
+                    className="min-h-[72px] text-base sm:text-xs bg-background resize-none"
                   />
                 </div>
 
@@ -453,8 +453,8 @@ export function MaintenanceModal({
             </TabsContent>
 
             {/* Tab 2 - Painel Geral */}
-            <TabsContent value="panel" className="mt-4 space-y-3">
-              <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent">
+            <TabsContent value="panel" className="mt-4 space-y-2">
+              <div className="flex items-center justify-between gap-2 px-4 py-2 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/15 shrink-0">
                     <Wrench className="w-4 h-4 text-primary" />
@@ -497,14 +497,14 @@ export function MaintenanceModal({
                       Nenhum veículo encontrado para "{searchQuery}".
                     </p>
                   ) : (
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {filteredRecords.map((rec) => {
                     const workshopLabel = getWorkshopDurationLabel(rec.workshop_entry_date);
                     const coordColor = coordColorMap[rec.plate];
                     return (
                       <div
                         key={rec.id}
-                        className="p-4 rounded-xl border space-y-3 transition-all"
+                        className="p-4 rounded-xl border space-y-2 transition-all"
                         style={
                           coordColor
                             ? {
@@ -516,9 +516,9 @@ export function MaintenanceModal({
                         }
                       >
                         {/* Header */}
-                        <div className="space-y-1.5">
+                        <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-1.5 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                               <p className="text-sm font-bold text-foreground">{rec.plate}</p>
                               {rec.identified_problems && (
                                 <EditableProblemsInfo
@@ -543,7 +543,7 @@ export function MaintenanceModal({
                         </div>
 
                         {/* Date fields - always side by side */}
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-2">
                           <DateField
                             label="Data Atendimento GAD"
                             value={rec.gad_service_date}
@@ -635,11 +635,11 @@ function DateField({
           <Button
             variant="outline"
             className={cn(
-              'w-full h-8 justify-start text-left text-[11px] font-normal bg-background',
+              'w-full h-10 px-2 justify-start text-left text-[11px] font-normal bg-background',
               !parsed && 'text-muted-foreground'
             )}
           >
-            <CalendarIcon className="mr-1.5 h-3 w-3" />
+            <CalendarIcon className="mr-2 h-3 w-3" />
             {parsed ? format(parsed, 'dd/MM/yyyy') : 'Selecionar'}
           </Button>
         </PopoverTrigger>
@@ -653,7 +653,7 @@ function DateField({
             }}
             locale={ptBR}
             initialFocus
-            className="p-3 pointer-events-auto"
+            className="p-2 pointer-events-auto"
           />
         </PopoverContent>
       </Popover>

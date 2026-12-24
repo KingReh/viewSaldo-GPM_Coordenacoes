@@ -24,7 +24,7 @@ export function VehicleGrid({ vehicles, maintenancePlates, maintenanceEntryDates
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-3 md:gap-4 lg:gap-5 pb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-4 lg:gap-6 pb-8">
         {vehicles.map((vehicle) => (
           <div key={vehicle.plate} className="h-full">
             <VehicleCard

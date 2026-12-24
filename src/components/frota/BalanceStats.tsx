@@ -40,7 +40,7 @@ export function BalanceStats({ vehicles }: BalanceStatsProps) {
 
   return (
     <div className="border-b bg-background">
-      <div className="flex flex-wrap items-center gap-4 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-4 px-4 py-2">
         {/* Total Balance */}
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
@@ -63,7 +63,7 @@ export function BalanceStats({ vehicles }: BalanceStatsProps) {
         <div className="h-8 w-px bg-border" />
 
         {/* Status Breakdown */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="flex items-center gap-1" title="Saldo alto (> R$200)">
             <TrendingUp className="h-4 w-4 text-[hsl(var(--balance-high))]" />
             <span className="text-sm font-medium text-[hsl(var(--balance-high))]">{stats.high}</span>

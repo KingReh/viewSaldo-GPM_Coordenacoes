@@ -16,4 +16,11 @@ describe('SyncStatus', () => {
     expect(screen.getByText('SALDOS DESATUALIZADOS')).toBeInTheDocument();
     expect(screen.queryByText('VOCÊ ESTÁ ONLINE')).not.toBeInTheDocument();
   });
+
+  it('no celular mostra só o horário, ou a data quando não é de hoje', () => {
+    const antiga = new Date(2026, 0, 5, 14, 30);
+    render(<SyncStatus isSynced isOutdated lastUpdated={antiga} />);
+    expect(screen.getByText('05/01 às 14:30')).toBeInTheDocument();
+    expect(screen.getByText('DESATUALIZADO')).toBeInTheDocument();
+  });
 });

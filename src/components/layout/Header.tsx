@@ -14,10 +14,10 @@ interface HeaderProps {
 
 export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, isOutdated }: HeaderProps) => {
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 px-1.5 sm:px-3 md:px-6 lg:px-8 flex items-center justify-between glass-panel border-b border-border/60 h-14 sm:h-16 pt-safe">
+        <header className="fixed top-0 left-0 right-0 z-50 px-2 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between glass-panel border-b border-border/60 gap-2 h-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:h-[calc(4rem+env(safe-area-inset-top,0px))] pt-safe">
             {/* Brand Identity */}
-            <div className="flex items-center gap-2 sm:gap-3">
-                <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 transition-transform duration-300">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                <div className="relative shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 transition-transform duration-300">
                     <Car className="w-5 h-5 sm:w-6 sm:h-6 text-primary-foreground" />
                     {recentlyUpdated && (
                         <span className="absolute -top-1 -right-1 flex h-3 w-3">
@@ -37,15 +37,16 @@ export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, isOutdat
                 </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3">
+            <div className="flex items-center gap-2 md:gap-4 shrink-0">
                 {/* Theme Selector Button */}
                 <ThemeToggleButton showLabel={true} />
 
                 {/* Dashboard Link - hidden on mobile */}
                 <Link
                     to="/dashboard"
-                    className="hidden md:flex w-9 h-9 rounded-xl bg-muted/40 border border-border/70 items-center justify-center hover:bg-primary/20 hover:border-primary/30 transition-all duration-300"
+                    className="hidden md:flex w-10 h-10 rounded-xl bg-muted/40 border border-border/70 items-center justify-center hover:bg-primary/20 hover:border-primary/30 transition-all duration-300"
                     title="Dashboard"
+                    aria-label="Dashboard"
                 >
                     <BarChart3 className="w-4 h-4 text-muted-foreground" />
                 </Link>

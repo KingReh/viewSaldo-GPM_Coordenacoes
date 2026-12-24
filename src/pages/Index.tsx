@@ -306,7 +306,7 @@ const Index = () => {
     >
       <div className="space-y-4 sm:space-y-6 md:space-y-8">
         {/* 1. Global Filters (Centered at Top) */}
-        <div className="flex justify-center items-center gap-2 w-full px-1 sm:px-2 md:px-0">
+        <div className="flex justify-center items-center gap-2 w-full md:px-0">
           <CoordinationFilters
             coordinations={coordinations}
             selectedIds={preferences.selectedCoordinations}
@@ -320,6 +320,7 @@ const Index = () => {
             to="/dashboard"
             className="md:hidden flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 items-center justify-center hover:bg-primary/20 hover:border-primary/30 transition-all duration-300 shrink-0"
             title="Dashboard"
+            aria-label="Dashboard"
           >
             <BarChart3 className="w-4 h-4 text-muted-foreground" />
           </Link>
@@ -341,30 +342,30 @@ const Index = () => {
           className={cn(
             "transition-all duration-300",
             preferences.viewMode === 'carousel'
-              ? "space-y-2 sm:space-y-3"
-              : "space-y-5 sm:space-y-6 md:space-y-8"
+              ? "space-y-2 sm:space-y-4"
+              : "space-y-4 sm:space-y-6 md:space-y-8"
           )}
         >
           {/* 3. Main Control Bar: Tabs + View Selection + Search */}
           <div
             id="fleet-control-bar"
-            className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 sm:gap-3 md:gap-6 lg:gap-8 glass-panel p-2 sm:p-3 md:p-4 rounded-xl md:rounded-[24px] relative md:sticky md:top-20 z-20 md:z-40 bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] transition-all duration-300"
+            className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-between gap-2 md:gap-4 glass-panel p-2 md:p-4 rounded-xl md:rounded-[24px] relative md:sticky md:top-20 z-20 md:z-40 bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] transition-all duration-300"
           >
-            <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5 sm:gap-3 md:gap-8">
-              <TabsList className="bg-transparent p-0 gap-1 sm:gap-2 shrink-0 w-full md:w-auto flex overflow-x-auto scrollbar-hide">
+            <div className="flex flex-col items-stretch gap-2 md:contents">
+              <TabsList className="bg-transparent p-0 gap-1 sm:gap-2 w-full md:w-auto md:grow xl:grow-0 flex">
                 <TabsTrigger
                   value="fleet"
-                  className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white px-2 sm:px-3 md:px-8 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] text-[10px] sm:text-xs md:text-sm transition-all duration-300 font-bold flex-1 md:flex-none whitespace-nowrap"
+                  className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white px-2 sm:px-4 md:px-8 py-2 min-h-10 text-[11px] sm:text-xs md:text-sm transition-all duration-300 font-bold flex-1 xl:flex-none whitespace-nowrap"
                 >
                   Frota
                 </TabsTrigger>
                 <TabsTrigger
                   value="undefined"
-                  className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white px-2 sm:px-3 md:px-8 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] text-[10px] sm:text-xs md:text-sm gap-1 sm:gap-2 transition-all duration-300 font-bold flex-1 md:flex-none whitespace-nowrap"
+                  className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white px-2 sm:px-4 md:px-8 py-2 min-h-10 text-[11px] sm:text-xs md:text-sm gap-1 sm:gap-2 transition-all duration-300 font-bold flex-1 xl:flex-none whitespace-nowrap"
                 >
                   Indefinidos
                   {!isLoading && undefinedVehicles.length > 0 && (
-                    <Badge variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-0 px-1.5 py-0.5 text-[9px] md:text-xs">
+                    <Badge variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-0 px-2 py-0.5 text-[10px] md:text-xs">
                       {undefinedVehicles.length}
                     </Badge>
                   )}
@@ -372,24 +373,24 @@ const Index = () => {
 
                 <TabsTrigger
                   value="favorites"
-                  className="rounded-lg md:rounded-xl data-[state=active]:bg-yellow-500/20 data-[state=active]:text-yellow-400 px-2 sm:px-3 md:px-8 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] text-[10px] sm:text-xs md:text-sm transition-all duration-300 font-bold flex-1 md:flex-none whitespace-nowrap gap-1 sm:gap-2"
+                  className="rounded-lg md:rounded-xl data-[state=active]:bg-yellow-500/20 data-[state=active]:text-yellow-400 px-2 sm:px-4 md:px-8 py-2 min-h-10 text-[11px] sm:text-xs md:text-sm transition-all duration-300 font-bold flex-1 xl:flex-none whitespace-nowrap gap-1 sm:gap-2"
                 >
                   <Star className="w-3 h-3 md:w-3.5 md:h-3.5" fill={preferences.activeTab === 'favorites' ? 'currentColor' : 'none'} />
                   <span className="hidden md:inline">Favoritos</span>
                   <span className="md:hidden">Fav</span>
                   {!isLoading && favorites.length > 0 && (
-                    <Badge variant="secondary" className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 px-1.5 py-0.5 text-[9px] md:text-xs">
+                    <Badge variant="secondary" className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 px-2 py-0.5 text-[10px] md:text-xs">
                       {favorites.length}
                     </Badge>
                   )}
                 </TabsTrigger>
               </TabsList>
 
-              <div className="hidden md:block w-px h-8 bg-white/10" />
+              <div className="hidden min-[1400px]:block w-px h-8 bg-white/10" />
 
               {/* View Selection & Sort */}
-              <div className="flex flex-row items-center gap-1.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-                <div className="flex items-center justify-center md:justify-start gap-2 bg-white/5 p-1 rounded-xl border border-white/10 shadow-inner w-auto shrink-0">
+              <div className="flex flex-row items-center gap-2 min-w-0">
+                <div className="flex items-center justify-center md:justify-start sm:gap-2 bg-white/5 p-1 rounded-xl border border-white/10 shadow-inner w-auto shrink-0">
                   {[
                     { mode: 'table', icon: LayoutList, title: 'Visualização em tabela' },
                     { mode: 'card', icon: Grid, title: 'Visualização em cards' },
@@ -399,7 +400,7 @@ const Index = () => {
                       key={item.mode}
                       onClick={() => setViewMode(item.mode as any)}
                       className={cn(
-                        "p-2 rounded-lg transition-all duration-300 flex items-center justify-center min-h-[40px] min-w-[40px]",
+                        "p-2 rounded-lg transition-all duration-300 flex items-center justify-center min-h-10 min-w-9 min-[360px]:min-w-10",
                         preferences.viewMode === item.mode
                           ? "bg-primary text-white shadow-lg shadow-primary/20"
                           : "text-zinc-400 hover:text-white hover:bg-white/5"
@@ -415,22 +416,23 @@ const Index = () => {
                 <SortControl
                   currentSort={preferences.sortOption}
                   onSortChange={setSortOption}
-                  className="w-auto shrink-0"
+                  className="flex-1 min-w-0 sm:flex-none"
                 />
 
                 {/* Export Button */}
                 <button
                   onClick={handleExportBalance}
-                  className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] md:min-h-[44px] rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/80 hover:text-white transition-all border border-white/5 hover:border-white/10 group w-auto shrink-0 ml-auto sm:ml-0"
+                  className="flex items-center justify-center gap-2 px-2 sm:px-4 py-2 min-h-10 min-w-10 rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/80 hover:text-white transition-all border border-white/5 hover:border-white/10 group w-auto shrink-0"
                   title="Compartilhar ou copiar saldo"
+                  aria-label="Compartilhar ou copiar saldo"
                 >
                   <Share className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:scale-110 transition-transform shrink-0" />
-                  <span className="text-xs sm:text-sm font-medium hidden xs:inline sm:inline">Enviar/Copiar</span>
+                  <span className="text-xs sm:text-sm font-medium hidden sm:inline">Enviar/Copiar</span>
                 </button>
               </div>
             </div>
 
-            <div className="w-full lg:w-auto min-w-0 lg:min-w-[300px]">
+            <div className="w-full md:w-auto md:flex-1 md:min-w-[200px]">
               <SearchBar value={searchQuery} onChange={setSearchQuery} />
             </div>
           </div>

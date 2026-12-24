@@ -21,7 +21,7 @@ interface InfoTooltipProps {
 export function InfoTooltip({ text, className }: InfoTooltipProps) {
   const isMobile = useIsMobile();
 
-  const contentClass = "max-w-[220px] px-3 py-2.5 rounded-xl bg-popover border border-border text-popover-foreground text-[11px] leading-relaxed shadow-xl z-[200] w-auto";
+  const contentClass = "max-w-[220px] px-2 py-2 rounded-xl bg-popover border border-border text-popover-foreground text-[11px] leading-relaxed shadow-xl z-[200] w-auto";
 
   // Always render both, show the right one via CSS media query approach
   // Mobile: Popover (click/tap), Desktop: Tooltip (hover)
@@ -33,7 +33,7 @@ export function InfoTooltip({ text, className }: InfoTooltipProps) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="inline-flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5 rounded-full text-muted-foreground/60 hover:text-primary hover:bg-primary/10 transition-colors duration-200 cursor-help touch-manipulation"
+              className="inline-flex items-center justify-center w-10 h-10 -m-2 rounded-full text-muted-foreground/60 hover:text-primary hover:bg-primary/10 transition-colors duration-200 cursor-help touch-manipulation"
               aria-label={text}
               onClick={(e) => e.stopPropagation()}
             >

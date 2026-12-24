@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Car, Info, Fuel, Zap, Star, Wrench, Copy, Check } from 'lucide-react';
+import { Car, Info, Fuel, Star, Wrench, Copy, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +17,6 @@ interface VehicleCardProps {
   vehicle: VehicleWithDetails;
   size?: 'normal' | 'large';
   compact?: boolean;
-  hideTelemetry?: boolean;
   isInMaintenance?: boolean;
   maintenanceEntryDate?: string | null;
   showDescription?: boolean;
@@ -28,7 +27,6 @@ export function VehicleCard({
   vehicle,
   size = 'normal',
   compact = false,
-  hideTelemetry = false,
   isInMaintenance = false,
   maintenanceEntryDate = null,
   showDescription = false,
@@ -120,16 +118,17 @@ export function VehicleCard({
             )}
 
             {/* Action Slot */}
-            <div className="absolute right-3 sm:right-6 top-3 sm:top-6 z-30 flex gap-1.5 sm:gap-2">
+            <div className="absolute right-3 sm:right-6 top-3 sm:top-6 z-30 flex gap-2">
               <Button
                 size="icon"
                 variant="ghost"
                 className={cn(
-                  "h-10 w-10 rounded-xl bg-surface-elevated border transition-all duration-300",
+                  "h-10 w-10 shrink-0 rounded-xl bg-surface-elevated border transition-all duration-300",
                   isFavorite
                     ? "border-accent-favorite/50 text-accent-favorite hover:bg-accent-favorite/20"
                     : "border-border/40 text-muted-foreground hover:text-accent-favorite hover:bg-muted/30 hover:border-accent-favorite/30"
                 )}
+                aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleFavorite(vehicle.plate);
@@ -143,6 +142,7 @@ export function VehicleCard({
                   size="icon"
                   variant="ghost"
                   className="h-10 w-10 rounded-xl bg-surface-elevated border border-border/40 text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)] transition-all duration-300"
+                  aria-label="Ver detalhes do veículo"
                   onClick={(e) => {
                     e.stopPropagation();
                     onClick();
@@ -196,10 +196,10 @@ export function VehicleCard({
                     className="absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 animate-in fade-in zoom-in-95 duration-200"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center gap-2.5 rounded-full border border-yellow-400/60 bg-yellow-400/15 backdrop-blur-md px-4 py-2 shadow-[0_8px_32px_-4px_hsl(48_96%_50%/0.5)]">
+                    <div className="flex items-center gap-2 rounded-full border border-yellow-400/60 bg-yellow-400/15 backdrop-blur-md px-4 py-2 shadow-[0_8px_32px_-4px_hsl(48_96%_50%/0.5)]">
                       <Wrench className="w-4 h-4 text-yellow-300 shrink-0" />
                       <div className="flex flex-col leading-tight">
-                        <span className="text-[9px] font-black uppercase tracking-widest text-yellow-200/90">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-yellow-200/90">
                           Inoperante
                         </span>
                         <span className="text-xs font-bold text-yellow-50">
@@ -216,16 +216,16 @@ export function VehicleCard({
           </div>
 
           {/* Content Section */}
-          <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 md:space-y-8 relative z-20">
+          <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 relative z-20">
             <div className="flex flex-col gap-4 sm:gap-6">
-              <div className="flex items-end justify-between gap-3 sm:gap-4">
-                <div className="space-y-1.5 sm:space-y-2 min-w-0 flex-1">
+              <div className="flex items-end justify-between gap-2 sm:gap-4">
+                <div className="space-y-2 min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="h-1 w-4 bg-primary rounded-full" />
                     <span className="text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">Identificação</span>
                   </div>
                   <button
-                    className="bg-surface-overlay border border-border/40 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-foreground font-mono font-bold tracking-[0.15em] sm:tracking-[0.2em] text-lg sm:text-xl md:text-2xl shadow-inner group-hover:border-primary/40 transition-colors cursor-pointer hover:bg-primary/10 active:scale-95"
+                    className="bg-surface-overlay border border-border/40 px-2 sm:px-4 py-2 rounded-lg text-foreground font-mono font-bold tracking-[0.15em] sm:tracking-[0.2em] text-lg sm:text-xl md:text-2xl shadow-inner group-hover:border-primary/40 transition-colors cursor-pointer hover:bg-primary/10 active:scale-95"
                     title="Clique para copiar a placa"
                     onClick={handleCopyPlate}
                   >
@@ -236,10 +236,10 @@ export function VehicleCard({
                   </h3>
                 </div>
 
-                <div className="flex flex-col items-end gap-2 sm:gap-3 shrink-0">
+                <div className="flex flex-col items-end gap-2 sm:gap-4 shrink-0">
                   <div className="flex flex-col items-end">
-                    <span className="text-[8px] text-muted-foreground uppercase font-black tracking-widest mb-1">Combustível</span>
-                    <div className="flex items-center gap-2 text-foreground/80 bg-muted/20 px-3 py-1 rounded-md border border-border/20">
+                    <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-1">Combustível</span>
+                    <div className="flex items-center gap-2 text-foreground/80 bg-muted/20 px-2 py-1 rounded-md border border-border/20">
                       <Fuel className="w-3 h-3 text-accent-fuel" />
                       <span className="text-[10px] uppercase font-bold tracking-wider truncate max-w-[120px]">
                         {simplifyFuelType(vehicle.fuel_type)}
@@ -247,8 +247,8 @@ export function VehicleCard({
                     </div>
                   </div>
                   <div className="flex flex-col items-end">
-                    <span className="text-[8px] text-muted-foreground uppercase font-black tracking-widest mb-1">Tipo de Frota</span>
-                    <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary text-[9px] uppercase tracking-wider py-0.5 px-3 rounded-md">
+                    <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-1">Tipo de Frota</span>
+                    <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary text-[10px] uppercase tracking-wider py-0.5 px-2 rounded-md">
                       {vehicle.fleet_type || 'Geral'}
                     </Badge>
                   </div>
@@ -257,7 +257,7 @@ export function VehicleCard({
 
               {showDescription && (
                 <div className={cn(
-                  "flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 shadow-sm min-h-[1.75rem]",
+                  "flex items-center justify-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 shadow-sm min-h-[1.75rem]",
                   vehicle.description ? "bg-primary/10" : "bg-transparent border-transparent shadow-none"
                 )}>
                   {vehicle.description ? (
@@ -275,44 +275,13 @@ export function VehicleCard({
             </div>
 
             {/* Saldo */}
-            <div className={cn(
-              "grid gap-8 items-center pt-8 border-t border-border/20",
-              hideTelemetry ? "grid-cols-1" : "grid-cols-2"
-            )}>
-              {!hideTelemetry && (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-lg bg-accent-fuel/10 border border-accent-fuel/20">
-                      <Fuel className="w-4 h-4 text-accent-fuel" />
-                    </div>
-                    <div>
-                      <div className="text-[9px] text-muted-foreground uppercase font-black tracking-widest leading-tight">Consumo</div>
-                      <div className="text-xs text-foreground font-mono font-bold">4.2 km/l</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-lg bg-accent-status/10 border border-accent-status/20">
-                      <Zap className="w-4 h-4 text-accent-status" />
-                    </div>
-                    <div>
-                      <div className="text-[9px] text-muted-foreground uppercase font-black tracking-widest leading-tight">Status</div>
-                      <div className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'hsl(var(--balance-high))' }}>Em Operação</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className={cn(
-                "flex relative transition-all duration-500",
-                hideTelemetry ? "justify-center" : "justify-end"
-              )}>
-                <div className={cn("flex flex-col gap-1", hideTelemetry ? "items-center" : "items-end")}>
+            <div className="flex justify-center pt-4 sm:pt-6 border-t border-border/20">
+                <div className="flex flex-col gap-1 items-center">
                   <span className="text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">Saldo Atual</span>
                   <span className={cn("font-mono font-black tracking-tighter text-3xl sm:text-4xl", getBalanceColor())}>
                     {balanceText}
                   </span>
                 </div>
-              </div>
             </div>
           </div>
 
@@ -337,7 +306,7 @@ export function VehicleCard({
       )}
     >
       {/* Visual Media Header */}
-      <div className="relative w-full aspect-[16/10] bg-gradient-to-b from-white/[0.04] via-black/10 to-transparent flex items-center justify-center p-2 sm:p-2.5 overflow-hidden border-b border-white/5 shrink-0">
+      <div className="relative w-full aspect-[16/10] bg-gradient-to-b from-white/[0.04] via-black/10 to-transparent flex items-center justify-center p-2 overflow-hidden border-b border-white/5 shrink-0">
         {/* Ambient Subtle Vignette & Themed Contrast Aura */}
         <div className="absolute inset-0 bg-radial from-white/[0.03] to-transparent pointer-events-none" />
         <div
@@ -347,21 +316,22 @@ export function VehicleCard({
 
         {/* Coordination Badge (Top-Left) */}
         {vehicle.coordination && (
-          <div className="absolute left-2 top-2 z-20 max-w-[calc(100%-4.25rem)]">
+          <div className="absolute left-2 top-2 z-20 max-w-[calc(100%-4.75rem)] sm:max-w-[calc(100%-5.5rem)]">
             <CoordinationBadge
               coordination={vehicle.coordination}
               compact
+              className="max-w-full px-1 sm:px-2 tracking-normal sm:tracking-wider"
             />
           </div>
         )}
 
         {/* Action Controls (Top-Right) */}
-        <div className="absolute right-2 top-2 z-20 flex items-center gap-1">
+        <div className="absolute right-2 top-2 z-20 flex items-center gap-2">
           <button
             type="button"
             aria-label="Favoritar veículo"
             className={cn(
-              "w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center transition-all duration-200 backdrop-blur-md border",
+              "alvo-toque relative w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center transition-all duration-200 backdrop-blur-md border",
               isFavorite
                 ? "bg-amber-400/15 border-amber-400/50 text-amber-400"
                 : "bg-black/40 border-white/10 text-muted-foreground hover:text-amber-400 hover:border-amber-400/30 hover:bg-black/60"
@@ -378,7 +348,7 @@ export function VehicleCard({
             <button
               type="button"
               aria-label="Ver detalhes do veículo"
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center transition-all duration-200 backdrop-blur-md border bg-black/40 border-white/10 text-muted-foreground hover:text-white hover:bg-black/60 hover:border-white/20"
+              className="alvo-toque relative w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center transition-all duration-200 backdrop-blur-md border bg-black/40 border-white/10 text-muted-foreground hover:text-white hover:bg-black/60 hover:border-white/20"
               onClick={(e) => {
                 e.stopPropagation();
                 onClick();
@@ -390,7 +360,7 @@ export function VehicleCard({
         </div>
 
         {/* Main Vehicle Image */}
-        <div className="relative z-10 w-full h-full flex items-center justify-center p-1 sm:p-1.5">
+        <div className="relative z-10 w-full h-full flex items-center justify-center p-1 sm:p-2">
           {vehicle.image_url ? (
             <img
               src={vehicle.image_url}
@@ -402,7 +372,7 @@ export function VehicleCard({
           ) : (
             <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground/30">
               <Car className="w-8 h-8 sm:w-10 sm:h-10" />
-              <span className="text-[8px] uppercase tracking-widest font-bold">Sem imagem</span>
+              <span className="text-[10px] uppercase tracking-widest font-bold">Sem imagem</span>
             </div>
           )}
         </div>
@@ -412,7 +382,7 @@ export function VehicleCard({
           <button
             ref={maintenanceButtonRef}
             type="button"
-            className="absolute bottom-1.5 left-2 z-20 flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500 text-black font-bold text-[8px] sm:text-[9px] shadow-md tracking-wider uppercase cursor-pointer hover:bg-amber-400 transition-colors"
+            className="alvo-toque absolute bottom-2 left-2 z-20 flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-black font-bold text-[10px] shadow-md tracking-wider uppercase cursor-pointer hover:bg-amber-400 transition-colors"
             onClick={(e) => {
               e.stopPropagation();
               setShowMaintenanceBadge((v) => !v);
@@ -431,8 +401,8 @@ export function VehicleCard({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="font-bold text-[9px] uppercase text-amber-400">Inoperante</span>
-              <span className="text-[9px] text-zinc-300">
+              <span className="font-bold text-[10px] uppercase text-amber-400">Inoperante</span>
+              <span className="text-[10px] text-zinc-300">
                 Há {formatDaysSince(maintenanceEntryDate)}
               </span>
             </div>
@@ -441,13 +411,13 @@ export function VehicleCard({
       </div>
 
       {/* Information Content Section */}
-      <div className="p-2 sm:p-2.5 md:p-3 flex flex-col flex-1 justify-between gap-2">
+      <div className="p-2 md:p-4 flex flex-col flex-1 justify-between gap-2">
         {/* Identifier Row: Plate Button & Fuel Pill */}
-        <div className="flex items-center justify-between gap-1.5 min-w-0">
+        <div className="flex items-center justify-between gap-2 min-w-0">
           <button
             type="button"
             className={cn(
-              "inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md",
+              "alvo-toque relative inline-flex items-center gap-1 px-1 sm:px-2 py-0.5 rounded-md",
               "bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/10",
               "text-foreground font-mono font-bold tracking-wider text-xs sm:text-[13px] transition-all shrink-0",
               copied && "border-emerald-400/50 bg-emerald-400/10 text-emerald-300"
@@ -459,12 +429,12 @@ export function VehicleCard({
             {copied ? (
               <Check className="w-2.5 h-2.5 text-emerald-400" />
             ) : (
-              <Copy className="w-2.5 h-2.5 opacity-40 group-hover:opacity-70" />
+              <Copy className="hidden min-[360px]:block w-2.5 h-2.5 opacity-40 group-hover:opacity-70" />
             )}
           </button>
 
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-medium bg-white/5 border border-white/10 text-muted-foreground truncate">
-            <Fuel className="w-2.5 h-2.5 text-accent-fuel shrink-0" />
+          <span className="inline-flex items-center gap-1 px-1 sm:px-2 py-0.5 rounded text-[10px] font-medium bg-white/5 border border-white/10 text-muted-foreground min-w-0">
+            <Fuel className="hidden min-[360px]:block w-2.5 h-2.5 text-accent-fuel shrink-0" />
             <span className="truncate">{simplifyFuelType(vehicle.fuel_type)}</span>
           </span>
         </div>
@@ -474,14 +444,14 @@ export function VehicleCard({
           <h3 className="font-bold text-xs sm:text-sm text-foreground tracking-tight truncate group-hover:text-primary transition-colors">
             {vehicle.model || 'Modelo não informado'}
           </h3>
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground truncate uppercase font-medium tracking-wide">
+          <p className="text-[10px] text-muted-foreground truncate uppercase font-medium tracking-wide">
             {vehicle.manufacturer ? `${vehicle.manufacturer} • ` : ''}{vehicle.fleet_type || 'Geral'}
           </p>
         </div>
 
         {/* Financial Section: Saldo */}
         <div className="pt-2 border-t border-white/5 flex flex-col gap-1 min-w-0">
-          <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Saldo Atual
           </span>
           <span className={cn("font-mono font-bold text-xs sm:text-sm md:text-base tracking-tight truncate", getBalanceColor())}>

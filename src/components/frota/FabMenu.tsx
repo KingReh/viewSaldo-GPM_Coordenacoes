@@ -82,14 +82,14 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
 
   return (
     <>
-      <div ref={fabRef} className={cn("fixed bottom-16 md:bottom-6 right-6 z-50 flex flex-col-reverse items-end gap-3 mb-safe transition-opacity duration-300", isOverFooter && !isOpen && "opacity-30")}>
+      <div ref={fabRef} className={cn("fixed bottom-16 md:bottom-6 right-4 md:right-6 z-50 flex flex-col-reverse items-end gap-2 mb-safe transition-opacity duration-300", isOverFooter && !isOpen && "opacity-30")}>
         {/* FAB Toggle */}
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => setIsOpen((prev) => !prev)}
           className={cn(
             "w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-primary/30",
-            "bg-primary text-primary-foreground",
+            "shrink-0 bg-primary text-primary-foreground",
             "border border-border/50 transition-colors duration-300",
             isOpen && "bg-muted text-foreground shadow-black/20",
           )}
@@ -128,7 +128,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: 20 }}
               transition={{ type: "spring", stiffness: 400, damping: 26 }}
-              className="flex flex-col gap-2 p-3 rounded-2xl bg-card/90 backdrop-blur-xl border border-border shadow-2xl shadow-black/50 min-w-[220px]"
+              className="flex flex-col gap-2 p-2 rounded-2xl bg-card/90 backdrop-blur-xl border border-border shadow-2xl shadow-black/50 w-[calc(100vw-2rem)] max-w-xs max-h-[calc(100dvh-10rem)] overflow-y-auto custom-scrollbar-thin"
             >
               <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-2 pb-1">
                 Acesso Rápido
@@ -144,7 +144,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl",
+                    "flex items-center shrink-0 gap-2 p-2 rounded-xl",
                     "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
                     "border border-transparent transition-all duration-200 group",
                   )}
@@ -170,7 +170,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                   setMaintenanceModalOpen(true);
                 }}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-left",
+                  "flex items-center shrink-0 gap-2 p-2 rounded-xl text-left",
                   "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
                   "border border-transparent transition-all duration-200 group",
                 )}
@@ -193,7 +193,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                 transition={{ delay: (links.length + 1) * 0.05 }}
                 onClick={handleTransferClick}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-left",
+                  "flex items-center shrink-0 gap-2 p-2 rounded-xl text-left",
                   "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
                   "border border-transparent transition-all duration-200 group",
                 )}
@@ -220,7 +220,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                   openThemeSelector();
                 }}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-left",
+                  "flex items-center shrink-0 gap-2 p-2 rounded-xl text-left",
                   "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
                   "border border-transparent transition-all duration-200 group",
                 )}
@@ -229,7 +229,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                   <Palette className="w-4 h-4 text-primary" />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-foreground leading-tight truncate">
                       Personalizar Tema
                     </span>
@@ -255,7 +255,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                   transition={{ delay: (links.length + 3) * 0.05 }}
                   onClick={() => setIsOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl",
+                    "flex items-center shrink-0 gap-2 p-2 rounded-xl",
                     "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
                     "border border-transparent transition-all duration-200 group",
                   )}
