@@ -1,14 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 import type { Atencao } from '@/lib/consumo';
-import { dataHoraCurta, reais } from '@/lib/formato';
+import { dataHoraCurta, previsaoSaldo, reais } from '@/lib/formato';
 import { Bloco } from './Bloco';
-
-function previsao({ saldo, diasRestantes }: Atencao): string {
-  if (saldo <= 0) return 'Sem saldo';
-  if (diasRestantes === null) return 'Sem estimativa';
-  if (diasRestantes === 0) return 'Acaba hoje';
-  return `≈ ${diasRestantes} ${diasRestantes === 1 ? 'dia' : 'dias'}`;
-}
 
 export function VeiculosAtencao({ itens }: { itens: Atencao[] }) {
   return (
@@ -27,7 +20,7 @@ export function VeiculosAtencao({ itens }: { itens: Atencao[] }) {
             </div>
             <div className="text-right whitespace-nowrap">
               <p className="text-sm font-mono text-foreground">{reais(v.saldo)}</p>
-              <p className="text-xs text-muted-foreground">{previsao(v)}</p>
+              <p className="text-xs text-muted-foreground">{previsaoSaldo(v.saldo, v.diasRestantes)}</p>
             </div>
           </li>
         ))}

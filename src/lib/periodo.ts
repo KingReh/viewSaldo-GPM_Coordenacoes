@@ -3,6 +3,9 @@
 const DIA_MS = 86_400_000;
 const FUSO_MS = -3 * 60 * 60 * 1000;
 
+/** O registro das mudanças de saldo começou neste dia (Recife). */
+export const INICIO_SALDOS = Date.parse('2026-11-26T00:00:00-03:00');
+
 export type PeriodoId = '7d' | '30d' | 'mes' | 'mes-anterior';
 
 /** De `inicio` (inclusive) a `fim` (exclusive). */

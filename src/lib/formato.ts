@@ -19,3 +19,10 @@ export const dataHoraCurta = (instante: string) => dataHora.format(new Date(inst
 export const dataHoraCompleta = (instante: string) => dataHoraCheia.format(new Date(instante)).replace(',', '');
 /** 'AAAA-MM-DD' vira 'dd/mm'. */
 export const diaCurto = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
+
+export function previsaoSaldo(saldo: number, diasRestantes: number | null): string {
+  if (saldo <= 0) return 'Sem saldo';
+  if (diasRestantes === null) return 'Sem estimativa';
+  if (diasRestantes === 0) return 'Acaba hoje';
+  return `≈ ${diasRestantes} ${diasRestantes === 1 ? 'dia' : 'dias'}`;
+}

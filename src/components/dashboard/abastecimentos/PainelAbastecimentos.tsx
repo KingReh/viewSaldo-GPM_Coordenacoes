@@ -1,11 +1,11 @@
-import { AlertTriangle, CircleDollarSign, Droplets, Fuel, Info, Receipt, Wallet } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { AlertTriangle, CircleDollarSign, Droplets, Fuel, Receipt, Wallet } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PainelAbastecimentos as Painel } from '@/hooks/useAbastecimentos';
 import { decimal, reais, reaisCurto } from '@/lib/formato';
 import type { GrupoPreco } from '@/lib/consumo';
-import type { PeriodoId } from '@/lib/periodo';
+import { INICIO_SALDOS, type PeriodoId } from '@/lib/periodo';
+import { Aviso } from './Aviso';
 import { ConsumoDiarioChart } from './ConsumoDiarioChart';
 import { ListaAbastecimentos } from './ListaAbastecimentos';
 import { ListaAjustes } from './ListaAjustes';
@@ -22,22 +22,8 @@ interface PainelAbastecimentosProps {
   onPeriodo: (id: PeriodoId) => void;
 }
 
-/** O registro das mudanças de saldo começou neste dia (Recife). */
-const INICIO_SALDOS = Date.parse('2026-11-26T00:00:00-03:00');
-
 const compras = (n: number) => `${n} ${n === 1 ? 'compra' : 'compras'}`;
 const preco = (g: GrupoPreco) => (g.precoMedio === null ? 'sem preço' : `${reais(g.precoMedio)}/L`);
-
-function Aviso({ alerta, children }: { alerta?: boolean; children: ReactNode }) {
-  const Icone = alerta ? AlertTriangle : Info;
-  return (
-    <div role={alerta ? 'alert' : 'status'} className="glass-panel rounded-xl p-4 flex items-start gap-2 text-sm text-foreground">
-      <Icone aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground"
-        style={alerta ? { color: 'hsl(var(--balance-low))' } : undefined} />
-      <span>{children}</span>
-    </div>
-  );
-}
 
 function Conteudo({ painel, porAno }: { painel: Painel; porAno: PainelAbastecimentosProps['porAno'] }) {
   const { totais } = painel;
