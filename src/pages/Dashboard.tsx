@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Car, Truck, Fuel, Wrench, Factory, LayoutGrid, ArrowLeft, AlertTriangle, CircleDollarSign, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDashboardData } from '@/hooks/useDashboardData';
+import { useAbastecimentos } from '@/hooks/useAbastecimentos';
+import type { PeriodoId } from '@/lib/periodo';
 import { useCoordinations } from '@/hooks/useCoordinations';
 import { useVehicles } from '@/hooks/useVehicles';
 import { FabMenu } from '@/components/frota/FabMenu';
@@ -16,6 +18,7 @@ import { CoordinationBarChart } from '@/components/dashboard/CoordinationBarChar
 import { ModelBarChart } from '@/components/dashboard/ModelBarChart';
 import { ManufacturerBarChart } from '@/components/dashboard/ManufacturerBarChart';
 import { CoordinationBalanceLineChart } from '@/components/dashboard/CoordinationBalanceLineChart';
+import { PainelAbastecimentos } from '@/components/dashboard/abastecimentos/PainelAbastecimentos';
 import { DetailTable } from '@/components/dashboard/DetailTable';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -34,6 +37,8 @@ function DashboardPage() {
   const { data: coordinations = [] } = useCoordinations();
   const { data: vehicles = [], lastUpdated, isOutdated, isLoading: vehiclesLoading, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
   const dashboard = useDashboardData(selectedCoordinations);
+  const [periodoId, setPeriodoId] = useState<PeriodoId>('mes');
+  const abastecimentos = useAbastecimentos(selectedCoordinations, periodoId);
   const { records: maintenanceRecords } = useVehicleMaintenance();
 
   const handleToggle = (id: string) => {
@@ -232,6 +237,13 @@ function DashboardPage() {
               </DropdownMenu>
             </div>
           </div>
+
+          <PainelAbastecimentos
+            {...abastecimentos}
+            porAno={dashboard.byYear}
+            periodoId={periodoId}
+            onPeriodo={setPeriodoId}
+          />
 
           {/* Stat Cards */}
           <RevealOnScroll delay={0.05} yOffset={16}>

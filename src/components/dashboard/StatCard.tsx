@@ -9,9 +9,11 @@ interface StatCardProps {
   accentColor?: string;
   delay?: number;
   tooltip?: string;
+  /** Valor menor, para quantias em reais caberem em telas estreitas. */
+  compact?: boolean;
 }
 
-export function StatCard({ label, value, icon: Icon, accentColor, delay = 0, tooltip }: StatCardProps) {
+export function StatCard({ label, value, icon: Icon, accentColor, delay = 0, tooltip, compact }: StatCardProps) {
   return (
     <div
       className="glass-panel rounded-2xl p-4 md:p-5 relative overflow-hidden animate-in fade-in slide-in-from-bottom-2"
@@ -32,7 +34,7 @@ export function StatCard({ label, value, icon: Icon, accentColor, delay = 0, too
         </p>
         {tooltip && <InfoTooltip text={tooltip} />}
       </div>
-      <p className="text-2xl md:text-3xl font-mono font-bold text-foreground leading-none">
+      <p className={cn('font-mono font-bold text-foreground leading-none', compact ? 'text-lg sm:text-xl' : 'text-2xl md:text-3xl')}>
         {typeof value === 'number' ? value.toLocaleString('pt-BR') : value}
       </p>
     </div>
