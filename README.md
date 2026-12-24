@@ -72,10 +72,7 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 
 ### 7. FAB Menu (Floating Action Button)
 - Acesso rápido a:
-  - Instruções de iButtons (como ligar o veículo).
-  - Mapa de postos credenciados.
   - GAD Manutenção (dashboard Power BI).
-  - CRLVs digitais.
   - Solicitação de transferência de saldo.
 
 ### 8. Notificações Push
@@ -178,7 +175,7 @@ graph TB
 | **Roteamento** | React Router v6 |
 | **Estado Servidor** | TanStack React Query |
 | **Exportação** | jsPDF, jspdf-autotable, xlsx |
-| **Deploy** | Lovable Cloud / Vercel |
+| **Deploy** | Vercel |
 
 ### Estrutura de Diretórios
 
@@ -348,10 +345,10 @@ supabase/
 
 | Componente | Especificação |
 |---|---|
-| **Hosting** | Lovable Cloud ou Vercel (static site / SPA) |
-| **CDN** | Incluso no Vercel/Lovable (edge caching global) |
+| **Hosting** | Vercel (static site / SPA) |
+| **CDN** | Incluso no Vercel (edge caching global) |
 | **SSL/TLS** | Certificado HTTPS automático (Let's Encrypt) |
-| **Domínio** | `frotagpm.lovable.app` (produção) |
+| **Domínio** | `frotagpm.vercel.app` (produção) |
 
 ### Supabase
 

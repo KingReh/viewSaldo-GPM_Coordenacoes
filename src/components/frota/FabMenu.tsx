@@ -1,6 +1,6 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, FileText, MapPin, Key, Wrench, ArrowLeftRight, Map, Settings, Tractor, Palette } from "lucide-react";
+import { Menu, X, Wrench, ArrowLeftRight, Map, Settings, Tractor, Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TransferRequestModal } from "./TransferRequestModal";
 import { MaintenanceModal } from "./MaintenanceModal";
@@ -11,28 +11,10 @@ import type { VehicleWithDetails, Coordination } from "@/types/vehicle";
 
 const links = [
   {
-    label: "Instruções iButtons",
-    href: "http://bi-frota.lovable.app/procedimento-ligar-veiculo",
-    icon: Key,
-    description: "Como ligar o veículo corretamente",
-  },
-  {
-    label: "Postos Credenciados",
-    href: "https://bi-frota.lovable.app/postos",
-    icon: MapPin,
-    description: "Rede de postos de combustíveis",
-  },
-  {
     label: "Ordens de Manutenção GAD",
     href: "https://app.powerbi.com/view?r=eyJrIjoiNDlmYTYzYTEtOGM3Mi00M2VjLWFkZTgtZWViM2I3NzBkZDhhIiwidCI6IjU3YTY2OThkLTA5M2QtNDIxOC05OTA0LWVkMDRmOWNiNDI1MiJ9",
     icon: Wrench,
     description: "Gerenciamento de OS da GAD veículos",
-  },
-  {
-    label: "CRLV's",
-    href: "https://bi-frota.lovable.app/regularizacao-documentos",
-    icon: FileText,
-    description: "Documentos de veículos",
   },
   {
     label: "AutoVision",
