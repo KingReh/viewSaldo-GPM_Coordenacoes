@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ajustes, atencao, porChave, porCombustivel, porDia, porPosto, recarregado, rendimento, totais,
+  ajustes, atencao, diasDeSaldo, porChave, porCombustivel, porDia, porPosto, recarregado, rendimento, totais, ultimaRecarga,
   type Abastecimento, type EventoSaldo,
 } from '@/lib/consumo';
 import { criarPeriodo } from '@/lib/periodo';
@@ -141,5 +141,33 @@ describe('atencao', () => {
   it('mostra a última recarga', () => {
     const e = [evento(0, 50, '2026-12-01T10:00:00Z'), evento(0, 50, '2026-12-10T10:00:00Z'), evento(50, 0, '2026-12-15T10:00:00Z')];
     expect(atencao([{ placa: 'AAA1A11', saldo: 0 }], [], e, agora)[0].ultimaRecarga).toBe('2026-12-10T10:00:00Z');
+  });
+});
+
+describe('diasDeSaldo', () => {
+  const tres = [compra(), compra(), compra()];
+
+  it('estima também com saldo alto', () => {
+    expect(diasDeSaldo(3000, tres, agora)).toBe(100);
+  });
+
+  it('não estima com menos de 3 compras em 30 dias', () => {
+    expect(diasDeSaldo(3000, tres.slice(1), agora)).toBeNull();
+    expect(diasDeSaldo(3000, [...tres.slice(1), compra({ data_hora: '2026-11-22T11:00:00Z' })], agora)).toBeNull();
+  });
+
+  it('saldo zerado acabou, mesmo sem compras', () => {
+    expect(diasDeSaldo(0, [], agora)).toBe(0);
+  });
+});
+
+describe('ultimaRecarga', () => {
+  it('traz data e valor da mais recente e ignora quedas', () => {
+    const e = [evento(10, 60, '2026-12-10T10:00:00Z'), evento(0, 90, '2026-12-01T10:00:00Z'), evento(60, 0, '2026-12-15T10:00:00Z')];
+    expect(ultimaRecarga(e)).toEqual({ em: '2026-12-10T10:00:00Z', valor: 50 });
+  });
+
+  it('sem recarga não inventa uma', () => {
+    expect(ultimaRecarga([evento(60, 0)])).toBeNull();
   });
 });

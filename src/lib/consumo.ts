@@ -104,7 +104,7 @@ export const porPosto = (compras: Abastecimento[]) => comPreco(compras, (c) => c
 export const porCombustivel = (compras: Abastecimento[]) => comPreco(compras, (c) => c.combustivel ?? NAO_INFORMADO);
 
 /** Máquinas e geradores usam horímetro, não hodômetro. */
-const ehEquipamento = (placa: string) => /^(MAQ|GER)/.test(placa);
+export const ehEquipamento = (placa: string) => /^(MAQ|GER)/.test(placa);
 
 export function rendimento(compras: Abastecimento[]): Rendimento[] {
   const validas = compras.filter((c) => {
@@ -157,28 +157,34 @@ export function ajustes(eventos: EventoSaldo[], compras: Abastecimento[], reviso
     .sort((a, b) => Date.parse(b.em) - Date.parse(a.em));
 }
 
+/** Dias até o saldo acabar, pelo consumo dos últimos 30 dias. Nulo quando há poucas compras para estimar. */
+export function diasDeSaldo(saldo: number, compras: Abastecimento[], agora: Date): number | null {
+  if (saldo <= 0) return 0;
+  const desde = agora.getTime() - DIAS_ESTIMATIVA * DIA_MS;
+  const recentes = compras.filter((c) => Date.parse(c.data_hora) >= desde);
+  const { consumo } = totais(recentes);
+  if (recentes.length < MIN_COMPRAS_ESTIMATIVA || consumo <= 0) return null;
+  return Math.floor(saldo / (consumo / DIAS_ESTIMATIVA));
+}
+
+export function ultimaRecarga(eventos: EventoSaldo[]): { em: string; valor: number } | null {
+  const ultima = eventos.filter((e) => e.saldo > e.saldo_anterior)
+    .reduce<EventoSaldo | null>((u, e) => (u === null || Date.parse(e.em) > Date.parse(u.em) ? e : u), null);
+  return ultima && { em: ultima.em, valor: centavos(ultima.saldo - ultima.saldo_anterior) };
+}
+
 export function atencao(
   saldos: { placa: string; saldo: number }[], compras: Abastecimento[], eventos: EventoSaldo[], agora: Date,
 ): Atencao[] {
-  const desde = agora.getTime() - DIAS_ESTIMATIVA * DIA_MS;
-  const recentes = agrupar(compras.filter((c) => Date.parse(c.data_hora) >= desde), (c) => c.placa);
-  const recargas = agrupar(eventos.filter((e) => e.saldo > e.saldo_anterior), (e) => e.placa);
-
-  const dias = (placa: string, saldo: number) => {
-    if (saldo <= 0) return 0;
-    const doVeiculo = recentes.get(placa) ?? [];
-    const { consumo } = totais(doVeiculo);
-    if (doVeiculo.length < MIN_COMPRAS_ESTIMATIVA || consumo <= 0) return null;
-    return Math.floor(saldo / (consumo / DIAS_ESTIMATIVA));
-  };
+  const comprasDaPlaca = agrupar(compras, (c) => c.placa);
+  const eventosDaPlaca = agrupar(eventos, (e) => e.placa);
 
   return saldos.filter((s) => s.saldo < SALDO_BAIXO)
     .map(({ placa, saldo }) => ({
       placa,
       saldo,
-      ultimaRecarga: (recargas.get(placa) ?? [])
-        .reduce<string | null>((u, e) => (u === null || Date.parse(e.em) > Date.parse(u) ? e.em : u), null),
-      diasRestantes: dias(placa, saldo),
+      ultimaRecarga: ultimaRecarga(eventosDaPlaca.get(placa) ?? [])?.em ?? null,
+      diasRestantes: diasDeSaldo(saldo, comprasDaPlaca.get(placa) ?? [], agora),
     }))
     .sort((a, b) => a.saldo - b.saldo || a.placa.localeCompare(b.placa));
 }

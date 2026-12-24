@@ -32,18 +32,20 @@ export async function lerTudo<T>(pagina: (de: number, ate: number) => Pagina<T>,
   }
 }
 
-export async function buscarAbastecimentos(desde: Date): Promise<DadosAbastecimento> {
+/** Com `placa`, lê só aquele veículo. */
+export async function buscarAbastecimentos(desde: Date, placa?: string): Promise<DadosAbastecimento> {
   if (!isSupabaseConfigured) return VAZIO;
   const inicio = desde.toISOString();
+  const daPlaca = placa ? { placa } : {};
 
   const [compras, eventos, cadastro, revisoes, coleta] = await Promise.all([
     lerTudo<Abastecimento>((de, ate) => supabase.from('gpm_abastecimentos')
       .select('id, placa, data_hora, posto, cidade, combustivel, litros, valor, preco_litro, km, km_anterior, condutor, cartao_numero')
-      .gte('data_hora', inicio).order('data_hora', { ascending: false }).order('id', { ascending: false }).range(de, ate)),
+      .match(daPlaca).gte('data_hora', inicio).order('data_hora', { ascending: false }).order('id', { ascending: false }).range(de, ate)),
     lerTudo<EventoSaldo>((de, ate) => supabase.from('gpm_saldo_eventos')
-      .select('id, placa, em, saldo_anterior, saldo').gte('em', inicio).order('id').range(de, ate)),
-    supabase.from('vehicles').select('plate, coordinations (id, name, color)'),
-    supabase.from('gpm_abastecimento_placas').select('placa, revisado_em').not('revisado_em', 'is', null),
+      .select('id, placa, em, saldo_anterior, saldo').match(daPlaca).gte('em', inicio).order('id').range(de, ate)),
+    supabase.from('vehicles').select('plate, coordinations (id, name, color)').match(placa ? { plate: placa } : {}),
+    supabase.from('gpm_abastecimento_placas').select('placa, revisado_em').match(daPlaca).not('revisado_em', 'is', null),
     supabase.from('gpm_abastecimento_coleta').select('ultimo_sucesso_em, placas_pendentes').eq('id', 1).maybeSingle(),
   ]);
   if (cadastro.error) throw cadastro.error;
