@@ -33,7 +33,7 @@
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `supabase/migrations/20261224120000_gpm_abastecimentos.sql` | Tabelas, permissões, segredo e função de acionamento |
+| `supabase/migrations/20261224012600_gpm_abastecimentos.sql` | Tabelas, permissões, segredo e função de acionamento |
 | `supabase/migrations/20261224130000_gpm_abastecimentos_agendar.sql` | Agendamento |
 | `supabase/functions/gpm-coletar-abastecimentos/{tipos,normalizar,regras,neo,coleta,repositorio,index}.ts` | Coletor |
 | `src/lib/periodo.ts` | Períodos e dias em Recife |
@@ -44,9 +44,9 @@
 
 ---
 
-### Tarefa 1: Tabelas e segredo
+### Task 1: Tabelas e segredo
 
-**Files:** Create: `supabase/migrations/20261224120000_gpm_abastecimentos.sql`
+**Files:** Create: `supabase/migrations/20261224012600_gpm_abastecimentos.sql`
 
 **Interfaces — Produces:** as tabelas abaixo, `gpm_conferir_segredo(p_segredo text) → boolean` e `gpm_acionar_abastecimentos() → bigint`.
 
@@ -110,7 +110,7 @@ Esperado: `true, false, false, false, false`.
 
 ---
 
-### Tarefa 2: Regras e coleta
+### Task 2: Regras e coleta
 
 **Files:**
 - Create: `supabase/functions/gpm-coletar-abastecimentos/{tipos,normalizar,regras,neo,coleta}.ts`
@@ -203,7 +203,7 @@ export function executar(d: { repo: Repositorio; cliente: Cliente; chave: string
 
 ---
 
-### Tarefa 3: Publicar o coletor
+### Task 3: Publicar o coletor
 
 **Files:**
 - Create: `supabase/functions/gpm-coletar-abastecimentos/{repositorio,index}.ts`, `supabase/migrations/20261224130000_gpm_abastecimentos_agendar.sql`
@@ -232,7 +232,7 @@ Esperado: `0, 0`.
 
 ---
 
-### Tarefa 4: Períodos e cálculos
+### Task 4: Períodos e cálculos
 
 **Files:** Create: `src/lib/periodo.ts`, `src/lib/consumo.ts` · Test: `src/test/periodo.test.ts`, `src/test/consumo.test.ts`
 
@@ -305,7 +305,7 @@ expect(inicioDaLeitura(new Date('2027-03-01T12:00:00Z')).toISOString()).toBe('20
 
 ---
 
-### Tarefa 5: Leitura e hook
+### Task 5: Leitura e hook
 
 **Files:**
 - Create: `src/lib/abastecimentos.ts`, `src/hooks/useAbastecimentos.ts`
@@ -350,7 +350,7 @@ export function useAbastecimentos(selectedCoordinations: string[], periodoId: Pe
 
 ---
 
-### Tarefa 6: Blocos do Dashboard
+### Task 6: Blocos do Dashboard
 
 Usar as skills `dataviz`, `resposividade-premium` e `8px` antes de escrever os componentes.
 
@@ -385,7 +385,7 @@ export function RankingChart(p: { titulo: string; dados: { nome: string; valor: 
 
 ---
 
-### Tarefa 7: Exportação e documentação
+### Task 7: Exportação e documentação
 
 **Files:** Modify: `src/lib/dashboardExport.ts`, `src/pages/Dashboard.tsx`, `README.md` · Test: `src/test/dashboardExport.test.ts`
 
