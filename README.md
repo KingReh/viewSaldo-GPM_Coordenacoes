@@ -50,7 +50,7 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 ### Detalhe do Veículo
 - Aberto ao tocar em um veículo, em qualquer modo de visualização.
 - Consumo, litros, preço médio e rendimento por período, com previsão de quando o saldo acaba e última recarga.
-- Consumo e recargas por dia, abastecimentos (posto, km, condutor e cartão) e ajustes de crédito do veículo.
+- Consumo e recargas por dia, abastecimentos (posto, km, condutor e cartão) e ajustes de crédito do veículo. Tocar em um abastecimento mostra o endereço e o mapa do posto.
 - **CRLV** — visualização e compartilhamento do documento, buscado pela placa na planilha da CGF que alimenta o Nexus Frota BI. Veículo novo ou link trocado na planilha aparece sozinho, em geral em até 10 minutos.
   - `GET /api/crlv?placa=` informa se há documento; `GET /api/crlv/arquivo?placa=` entrega o PDF. São Vercel Functions, em `api/`.
   - A planilha fica 5 minutos em cache no Runtime Cache da Vercel. Se ela falhar, vale a última cópia válida, enquanto a Vercel não a descartar: esse cache é regional e não é permanente.
@@ -58,7 +58,7 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 ### 5. Dashboard — Central de Inteligência (`/dashboard`)
 - Abastecimentos de toda a frota por período (7 dias, 30 dias, mês atual ou anterior): consumo, litros, preço médio, valor recarregado e veículos com saldo baixo.
 - Consumo e recargas por dia, consumo por coordenação e por veículo, postos, preço por combustível, rendimento (km/l) e frota por ano.
-- Últimos abastecimentos, com posto, condutor e cartão, e ajustes de crédito (quedas de saldo sem compra correspondente).
+- Últimos abastecimentos, com posto, condutor, cartão e, ao tocar na linha, o mapa do posto, e ajustes de crédito (quedas de saldo sem compra correspondente).
 - 8 cards de resumo: total de veículos, saldo total, veículos com saldo zero, veículos com saldo positivo, entre outros.
 - Gráficos interativos (Recharts): distribuição por tipo de frota, tipo de combustível, coordenação, modelo e fabricante.
 - Gráfico de linhas de saldo por coordenação.

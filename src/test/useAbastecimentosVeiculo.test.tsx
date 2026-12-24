@@ -15,7 +15,7 @@ import { useAbastecimentosVeiculo } from '@/hooks/useAbastecimentosVeiculo';
 
 const horasAtras = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const compra = (id: number) => ({
-  id, placa: 'ABC1D23', data_hora: horasAtras(24 * id), posto: 'X', cidade: null, combustivel: 'DIESEL', litros: 50, valor: 300,
+  id, placa: 'ABC1D23', data_hora: horasAtras(24 * id), posto: 'X', cidade: null, endereco: null, bairro: null, uf: null, lat: null, lng: null, combustivel: 'DIESEL', litros: 50, valor: 300,
   preco_litro: 6, km: null, km_anterior: null, condutor: null, cartao_numero: null,
 });
 const dados = (extra: Partial<DadosAbastecimento> = {}): DadosAbastecimento => ({

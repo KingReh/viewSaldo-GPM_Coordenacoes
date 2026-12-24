@@ -8,7 +8,12 @@ export interface Abastecimento {
   placa: string;
   data_hora: string;
   posto: string | null;
+  endereco: string | null;
+  bairro: string | null;
   cidade: string | null;
+  uf: string | null;
+  lat: number | null;
+  lng: number | null;
   combustivel: string | null;
   litros: number | null;
   valor: number | null;

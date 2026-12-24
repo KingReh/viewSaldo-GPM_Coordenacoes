@@ -7,7 +7,7 @@ import { criarPeriodo } from '@/lib/periodo';
 
 let id = 0;
 const compra = (extra: Partial<Abastecimento> = {}): Abastecimento => ({
-  id: ++id, placa: 'AAA1A11', data_hora: '2026-12-20T12:00:00Z', posto: 'POSTO X', cidade: 'RECIFE', combustivel: 'DIESEL S10',
+  id: ++id, placa: 'AAA1A11', data_hora: '2026-12-20T12:00:00Z', posto: 'POSTO X', cidade: 'RECIFE', endereco: null, bairro: null, uf: null, lat: null, lng: null, combustivel: 'DIESEL S10',
   litros: 50, valor: 300, preco_litro: 6, km: null, km_anterior: null, condutor: null, cartao_numero: null, ...extra,
 });
 const evento = (saldo_anterior: number, saldo: number, em = '2026-12-20T12:02:00Z', placa = 'AAA1A11'): EventoSaldo =>

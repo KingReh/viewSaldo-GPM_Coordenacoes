@@ -21,7 +21,7 @@ beforeAll(() => {
 const horasAtras = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const RECARGA = horasAtras(50);
 const compra = (id: number, extra: Partial<Abastecimento> = {}): Abastecimento => ({
-  id, placa: 'ABC1D23', data_hora: horasAtras(24 * id), posto: `POSTO ${id}`, cidade: null, combustivel: 'DIESEL', litros: 50, valor: 300,
+  id, placa: 'ABC1D23', data_hora: horasAtras(24 * id), posto: `POSTO ${id}`, cidade: null, endereco: null, bairro: null, uf: null, lat: null, lng: null, combustivel: 'DIESEL', litros: 50, valor: 300,
   preco_litro: 6.25, km: 10500, km_anterior: 10000, condutor: 'Jose da Silva', cartao_numero: '6035', ...extra,
 });
 const dados = (extra: Partial<DadosAbastecimento> = {}, placa = 'ABC1D23'): DadosAbastecimento => ({

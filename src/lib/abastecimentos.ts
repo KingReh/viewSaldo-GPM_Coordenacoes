@@ -40,7 +40,7 @@ export async function buscarAbastecimentos(desde: Date, placa?: string): Promise
 
   const [compras, eventos, cadastro, revisoes, coleta] = await Promise.all([
     lerTudo<Abastecimento>((de, ate) => supabase.from('gpm_abastecimentos')
-      .select('id, placa, data_hora, posto, cidade, combustivel, litros, valor, preco_litro, km, km_anterior, condutor, cartao_numero')
+      .select('id, placa, data_hora, posto, endereco, bairro, cidade, uf, lat, lng, combustivel, litros, valor, preco_litro, km, km_anterior, condutor, cartao_numero')
       .match(daPlaca).gte('data_hora', inicio).order('data_hora', { ascending: false }).order('id', { ascending: false }).range(de, ate)),
     lerTudo<EventoSaldo>((de, ate) => supabase.from('gpm_saldo_eventos')
       .select('id, placa, em, saldo_anterior, saldo').match(daPlaca).gte('em', inicio).order('id').range(de, ate)),

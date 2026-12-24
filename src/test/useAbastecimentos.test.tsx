@@ -22,7 +22,7 @@ import { lerTudo } from '@/lib/abastecimentos';
 
 const AGORA = new Date('2026-12-23T12:00:00Z');
 const compra = (id: number, placa: string, extra: Partial<Abastecimento> = {}): Abastecimento => ({
-  id, placa, data_hora: '2026-12-20T12:00:00Z', posto: 'X', cidade: null, combustivel: 'GASOLINA', litros: 50, valor: 300,
+  id, placa, data_hora: '2026-12-20T12:00:00Z', posto: 'X', cidade: null, endereco: null, bairro: null, uf: null, lat: null, lng: null, combustivel: 'GASOLINA', litros: 50, valor: 300,
   preco_litro: 6, km: null, km_anterior: null, condutor: null, cartao_numero: null, ...extra,
 });
 const sul = { id: 'c1', nome: 'CMA SUL', cor: '#111' };

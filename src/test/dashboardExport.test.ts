@@ -12,7 +12,7 @@ const dashboard: Omit<DashboardData, 'isLoading'> = {
 };
 const painel = (pendentes = 0) => montarPainel({
   compras: [{
-    id: 1, placa: 'ABC1D23', data_hora: '2026-12-22T01:00:00Z', posto: 'POSTO X', cidade: 'RECIFE', combustivel: 'GASOLINA', litros: 50,
+    id: 1, placa: 'ABC1D23', data_hora: '2026-12-22T01:00:00Z', posto: 'POSTO X', cidade: 'RECIFE', endereco: null, bairro: null, uf: null, lat: null, lng: null, combustivel: 'GASOLINA', litros: 50,
     valor: 1300.5, preco_litro: 6, km: 1500, km_anterior: 1000, condutor: 'Jose da Silva', cartao_numero: '6035000011112222',
   }],
   eventos: [{ id: 1, placa: 'ABC1D23', em: '2026-12-20T12:00:00Z', saldo_anterior: 500, saldo: 100 }],

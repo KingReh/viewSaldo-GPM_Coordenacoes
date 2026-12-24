@@ -12,7 +12,7 @@ beforeAll(() => {
 
 const AGORA = new Date('2026-12-23T12:00:00Z');
 const compra = (id: number, extra: Partial<Abastecimento> = {}): Abastecimento => ({
-  id, placa: 'ABC1D23', data_hora: '2026-12-22T01:00:00Z', posto: 'POSTO BOA VIAGEM', cidade: 'RECIFE', combustivel: 'GASOLINA',
+  id, placa: 'ABC1D23', data_hora: '2026-12-22T01:00:00Z', posto: 'POSTO BOA VIAGEM', cidade: 'RECIFE', endereco: null, bairro: null, uf: null, lat: null, lng: null, combustivel: 'GASOLINA',
   litros: 50, valor: 300, preco_litro: 6, km: null, km_anterior: null, condutor: 'Jose da Silva', cartao_numero: '6035000011112222', ...extra,
 });
 const painel = (d: Partial<DadosAbastecimento> = {}, periodo: PeriodoId = 'mes') => montarPainel({
