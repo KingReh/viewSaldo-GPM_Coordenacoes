@@ -1,10 +1,11 @@
 // Acesso ao banco com a chave de serviço. Grava só em gpm_push_aparelhos e gpm_notificac*.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import type { Aparelho, Config, Envio, Estado, Notificacao, Repositorio } from './tipos.ts';
+import type { Aparelho, Compra, Config, Envio, Estado, Notificacao, Repositorio } from './tipos.ts';
 
 /** O Supabase devolve no máximo 1.000 linhas por consulta. */
 const PAGINA = 1000;
-const ENVIOS_POR_VEZ = 20;
+/** Folgado: os que esperam o teto por aparelho não podem esconder os que já podem sair. */
+const ENVIOS_POR_VEZ = 500;
 /** Uma compra só é conferida como estorno por até 7 dias. */
 const ESTORNOS_MS = 7 * 24 * 60 * 60_000;
 
@@ -34,19 +35,27 @@ export function criarRepositorio(sb: SupabaseClient): Repositorio {
     async lerEstado(agora) {
       const pendentes = conferir<Notificacao[]>('ler a fila', await sb.from('gpm_notificacoes')
         .select('id, tipo, chave, payload, criado_em').is('resolvida_em', null).order('id').limit(PAGINA));
-      const estado: Estado = { pendentes, estornadas: [], revisoes: {}, coordenacoes: {}, aparelhos: [] };
+      const estado: Estado = { pendentes, estornos: [], revisoes: {}, coordenacoes: {}, aparelhos: [] };
       if (pendentes.length === 0) return estado;
 
-      const [estornos, placas, veiculos, aparelhos] = await Promise.all([
-        sb.from('gpm_notificacoes').select('chave').eq('tipo', 'estorno')
+      // As revisões antes dos estornos: o coletor grava o estorno e depois a revisão. Uma revisão nova lida sem o estorno
+      // liberaria a devolução como recarga.
+      estado.revisoes = Object.fromEntries(conferir<{ placa: string; revisado_em: string }[]>('ler revisões',
+        await sb.from('gpm_abastecimento_placas').select('placa, revisado_em').not('revisado_em', 'is', null).limit(PAGINA))
+        .map((p) => [p.placa, p.revisado_em]));
+
+      const [estornos, usados, veiculos, aparelhos] = await Promise.all([
+        sb.from('gpm_notificacoes').select('id, chave, payload, criado_em').eq('tipo', 'estorno')
           .gte('criado_em', new Date(agora.getTime() - ESTORNOS_MS).toISOString()).order('id', { ascending: false }).limit(PAGINA),
-        sb.from('gpm_abastecimento_placas').select('placa, revisado_em').not('revisado_em', 'is', null).limit(PAGINA),
+        sb.from('gpm_notificacoes').select('estorno_id').not('estorno_id', 'is', null)
+          .order('estorno_id', { ascending: false }).limit(PAGINA),
         sb.from('vehicles').select('plate, coordination_id').not('coordination_id', 'is', null).limit(PAGINA),
         sb.from('gpm_push_aparelhos').select('inscricao_id, coordenacoes').eq('ativo', true).order('inscricao_id').limit(PAGINA),
       ]);
-      estado.estornadas = conferir<{ chave: string }[]>('ler estornos', estornos).map((e) => e.chave);
-      estado.revisoes = Object.fromEntries(conferir<{ placa: string; revisado_em: string }[]>('ler revisões', placas)
-        .map((p) => [p.placa, p.revisado_em]));
+      const jaUsados = new Set(conferir<{ estorno_id: number }[]>('ler estornos usados', usados).map((u) => u.estorno_id));
+      estado.estornos = conferir<{ id: number; chave: string; payload: Compra; criado_em: string }[]>('ler estornos', estornos)
+        .map(({ id, chave, payload: { placa, valor, data_hora }, criado_em }) =>
+          ({ id, chave, placa, valor, data_hora, criado_em, usado: jaUsados.has(id) }));
       estado.coordenacoes = Object.fromEntries(conferir<{ plate: string; coordination_id: string }[]>('ler veículos', veiculos)
         .map((v) => [v.plate, v.coordination_id]));
       estado.aparelhos = conferir<Aparelho[]>('ler aparelhos', aparelhos);

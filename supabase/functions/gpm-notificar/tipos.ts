@@ -16,8 +16,8 @@ export type Recarga = {
   valor: number;
   saldo: number;
   em: string;
-  /** Compra recente de mesmo valor: o aumento pode ser a devolução dela. */
-  compra_id: number | null;
+  /** Há compra de mesmo valor nas 24 horas anteriores: o aumento pode ser a devolução dela. */
+  conferir: boolean;
 };
 
 type Base = {
@@ -31,6 +31,18 @@ export type Notificacao = Base & (
   | { tipo: 'abastecimento' | 'estorno'; payload: Compra }
   | { tipo: 'recarga'; payload: Recarga }
 );
+
+export type Estorno = {
+  id: number;
+  /** O id da compra cancelada. */
+  chave: string;
+  placa: string;
+  valor: number | null;
+  data_hora: string;
+  criado_em: string;
+  /** Já explicou uma recarga. */
+  usado: boolean;
+};
 
 export type Mensagem = { titulo: string; corpo: string; url: string; topico: string };
 
@@ -54,8 +66,7 @@ export type Aparelho = {
 export type Estado = {
   /** Da mais antiga para a mais nova. */
   pendentes: Notificacao[];
-  /** Chaves das compras com estorno registrado. */
-  estornadas: string[];
+  estornos: Estorno[];
   /** Placa → última consulta bem-sucedida à Neo. */
   revisoes: Record<string, string>;
   /** Placa → coordenação do cadastro. */
@@ -74,7 +85,7 @@ export type NovoEnvio = {
 export type Plano = {
   envios: NovoEnvio[];
   /** Saem da fila. Sem motivo: entraram em algum envio. */
-  resolvidas: { id: number; motivo: string | null }[];
+  resolvidas: { id: number; motivo: string | null; estorno_id?: number }[];
 };
 
 export type Envio = NovoEnvio & { id: number; chave_idempotencia: string; tentativas: number };

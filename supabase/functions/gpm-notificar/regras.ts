@@ -6,6 +6,8 @@ import type { Aparelho, Config, Estado, Notificacao, NovoEnvio, Plano, Recarga }
 type NotificacaoDeRecarga = Extract<Notificacao, { tipo: 'recarga' }>;
 type NotificacaoDeCompra = Exclude<Notificacao, NotificacaoDeRecarga>;
 
+const centavos = (valor: number) => Math.round(valor * 100);
+
 /** A janela é no horário de Recife e pode atravessar a meia-noite. O silêncio adia, não descarta. */
 export function emSilencio(agora: Date, { silencio_de, silencio_ate }: Config): boolean {
   const hora = new Date(agora.getTime() + FUSO_MS).toISOString().slice(11, 16);
@@ -28,9 +30,16 @@ function porCartao(recargas: NotificacaoDeRecarga[]): { ids: number[]; recarga: 
 
 export function planejar(estado: Estado, config: Config, agora: Date): Plano {
   const { revisoes, coordenacoes } = estado;
-  const estornadas = new Set(estado.estornadas);
+  const estornadas = new Set(estado.estornos.map((e) => e.chave));
   /** Um estorno devolve o valor uma vez: explica uma recarga só. */
-  const explicadas = new Set<number>();
+  const usados = new Set(estado.estornos.filter((e) => e.usado).map((e) => e.id));
+  // Pela placa e pelo valor: com compras iguais, não há como saber qual delas o aumento devolveu.
+  const estornoQueExplica = ({ placa, valor, em }: Recarga) => {
+    const ate = Date.parse(em);
+    return estado.estornos.find((e) => !usados.has(e.id) && e.placa === placa && e.valor !== null
+      && centavos(e.valor) === centavos(valor) && Date.parse(e.data_hora) <= ate
+      && Math.max(Date.parse(e.data_hora), Date.parse(e.criado_em)) >= ate - VALIDADE_MS);
+  };
   const aparelhos = config.modo === 'teste'
     ? estado.aparelhos.filter((a) => config.aparelhos_teste.includes(a.inscricao_id))
     : estado.aparelhos;
@@ -44,20 +53,18 @@ export function planejar(estado: Estado, config: Config, agora: Date): Plano {
   const recargas: NotificacaoDeRecarga[] = [];
 
   for (const n of estado.pendentes) {
-    if (Date.parse(n.criado_em) < Date.parse(config.modo_desde)) {
+    // A recarga vale pela hora do aumento: ela pode ser colhida bem depois.
+    if (Date.parse(n.tipo === 'recarga' ? n.payload.em : n.criado_em) < Date.parse(config.modo_desde)) {
       resolver(n.id, 'anterior à ativação');
     } else if (n.tipo === 'recarga') {
-      const { compra_id, em, placa } = n.payload;
-      if (compra_id === null) {
+      const { conferir, em, placa } = n.payload;
+      const estorno = estornoQueExplica(n.payload);
+      const conferida = revisoes[placa] && Date.parse(revisoes[placa]) >= Date.parse(em) + CONFERIR_MS;
+      if (estorno) {
+        usados.add(estorno.id);
+        plano.resolvidas.push({ id: n.id, motivo: 'explicada por estorno', estorno_id: estorno.id });
+      } else if (!conferir || conferida || idade(em) >= RETER_MAX_MS) {
         recargas.push(n);
-      } else if (estornadas.has(String(compra_id)) && !explicadas.has(compra_id)) {
-        explicadas.add(compra_id);
-        resolver(n.id, 'explicada por estorno');
-      } else if (estornadas.has(String(compra_id))) {
-        recargas.push(n);
-      } else {
-        const conferida = revisoes[placa] && Date.parse(revisoes[placa]) >= Date.parse(em) + CONFERIR_MS;
-        if (conferida || idade(em) >= RETER_MAX_MS) recargas.push(n);
       }
     } else if (n.tipo === 'abastecimento' && estornadas.has(n.chave)) {
       resolver(n.id, 'cancelado antes do aviso');

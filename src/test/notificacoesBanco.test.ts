@@ -142,28 +142,18 @@ describe('banco das notificações', () => {
       await saldo(150, 50);
       await colher();
       await colher();
-      expect(await fila('recarga')).toMatchObject([{ payload: { placa: 'AAA1A11', valor: 150, saldo: 150, compra_id: null } }]);
+      expect(await fila('recarga')).toMatchObject([{ payload: { placa: 'AAA1A11', valor: 150, saldo: 150, conferir: false } }]);
     });
 
-    it('aponta a compra de mesmo valor nas últimas 24 horas', async () => {
-      await comprar(1, { ha: '25 hours' });
-      await comprar(2, { valor: 200 });
-      await comprar(3, { ha: '3 hours' });
-      await comprar(4, { ha: '2 hours' });
+    it('manda conferir quando há compra de mesmo valor nas últimas 24 horas', async () => {
+      await comprar(1, { ha: '25 hours', valor: 70 });
+      await comprar(2, { ha: '3 hours' });
+      await comprar(3, { ha: '2 hours' });
       await saldo(0, 300);
-      await saldo(0, 50);
+      await saldo(0, 70);
+      await saldo(0, 300, 'NOVA000');
       await colher();
-      expect((await fila('recarga')).map((n) => n.payload.compra_id)).toEqual([4, null]);
-    });
-
-    it('aponta o estorno que chegou antes do saldo, uma única vez', async () => {
-      await comprar(1);
-      await db.exec('delete from gpm_abastecimentos');
-      await saldo(0, 300);
-      await colher();
-      await saldo(300, 600);
-      await colher();
-      expect((await fila('recarga')).map((n) => n.payload.compra_id)).toEqual([1, null]);
+      expect((await fila('recarga')).map((n) => n.payload.conferir)).toEqual([true, false, false]);
     });
   });
 
@@ -186,6 +176,20 @@ describe('banco das notificações', () => {
       expect(await linhas('select situacao, notificacoes, destinatarios, tentativas from gpm_notificacao_envios'))
         .toEqual([{ situacao: 'pendente', notificacoes: [id], destinatarios: [A], tentativas: 0 }]);
       expect(await linhas('select 1 from gpm_notificacoes where resolvida_em is null')).toEqual([]);
+    });
+
+    it('guarda qual estorno explicou a recarga, e só uma vez', async () => {
+      await comprar(1);
+      await db.exec('delete from gpm_abastecimentos');
+      const [[r], [e]] = [await fila('recarga'), await fila('estorno')];
+      const explicar = (id: number) => db.query('select gpm_gravar_plano($1::jsonb, false)',
+        [JSON.stringify({ envios: [], resolvidas: [{ id, motivo: 'explicada por estorno', estorno_id: e.id }] })]);
+      await explicar(r.id);
+      expect(await linhas('select motivo, estorno_id from gpm_notificacoes where id = $1', [r.id]))
+        .toEqual([{ motivo: 'explicada por estorno', estorno_id: e.id }]);
+      await saldo(0, 2);
+      await db.exec('select gpm_colher_recargas()');
+      await expect(explicar((await fila('recarga'))[1].id)).rejects.toThrow(/unique/);
     });
 
     it('simulado não fica pendente', async () => {

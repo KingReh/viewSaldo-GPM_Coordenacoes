@@ -102,4 +102,34 @@ describe('useRegistroPush', () => {
     expect(servidor.registrar).toHaveBeenCalledTimes(2);
     aviso.mockRestore();
   });
+
+  it('depois de uma falha, tenta de novo quando o painel volta à tela', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    servidor.registrar.mockRejectedValueOnce(new Error('HTTP 503'));
+    renderHook(() => useRegistroPush(criarSdk('id-1').sdk));
+    await passar();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await passar();
+    expect(servidor.registrar).toHaveBeenCalledTimes(2);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await passar();
+    expect(servidor.registrar).toHaveBeenCalledTimes(2);
+    aviso.mockRestore();
+  });
+
+  it('uma chamada por vez: a troca feita durante o registro sai depois dele, com a última seleção', async () => {
+    let responder = () => {};
+    servidor.registrar.mockImplementationOnce(() => new Promise<void>((r) => { responder = r; }));
+    const { sdk } = criarSdk('id-1');
+    const { result } = renderHook(() => { useRegistroPush(sdk); return useUserPreferences(); });
+    await passar();
+    act(() => result.current.toggleCoordination('sul'));
+    await passar();
+    act(() => result.current.toggleCoordination('gpm'));
+    await passar();
+    expect(servidor.registrar).toHaveBeenCalledTimes(1);
+    await act(async () => { responder(); });
+    await passar();
+    expect(servidor.registrar.mock.calls).toEqual([['id-1', [], true], ['id-1', ['sul', 'gpm'], true]]);
+  });
 });

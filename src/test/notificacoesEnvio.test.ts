@@ -69,7 +69,7 @@ describe('cliente da OneSignal', () => {
 });
 
 describe('executar', () => {
-  const VAZIO: Estado = { pendentes: [], estornadas: [], revisoes: {}, coordenacoes: {}, aparelhos: [] };
+  const VAZIO: Estado = { pendentes: [], estornos: [], revisoes: {}, coordenacoes: {}, aparelhos: [] };
 
   function montar(o: {
     config?: Partial<Config> | null; estado?: Partial<Estado>; envios?: Envio[]; recentes?: Record<string, number>;
@@ -103,7 +103,7 @@ describe('executar', () => {
   }
   const comPendente: Partial<Estado> = {
     pendentes: [{ id: 7, tipo: 'recarga', chave: '7', criado_em: daqui(-5 * MIN),
-      payload: { placa: 'A', valor: 1, saldo: 1, em: daqui(-5 * MIN), compra_id: null } }],
+      payload: { placa: 'A', valor: 1, saldo: 1, em: daqui(-5 * MIN), conferir: false } }],
     aparelhos: [{ inscricao_id: 'a', coordenacoes: [] }],
   };
 

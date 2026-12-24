@@ -25,6 +25,8 @@ create table public.gpm_notificacoes (
   criado_em timestamptz not null default now(),
   resolvida_em timestamptz,
   motivo text,                    -- por que saiu da fila sem envio
+  -- Na recarga descartada, o estorno que a explicou. Único: um estorno devolve o valor uma vez.
+  estorno_id bigint unique references public.gpm_notificacoes (id) on delete set null,
   unique (tipo, chave)
 );
 create index gpm_notificacoes_pendentes_idx on public.gpm_notificacoes (id) where resolvida_em is null;
@@ -146,8 +148,7 @@ create trigger gpm_abastecimentos_aviso after insert on public.gpm_abastecimento
 create trigger gpm_abastecimentos_estorno after delete on public.gpm_abastecimentos
   referencing old table as removidas for each statement execute function public.gpm_avisar_estorno();
 
--- Leva os aumentos de saldo à fila. compra_id: a compra de mesmo valor que o aumento pode estar devolvendo, ainda na
--- lista ou já estornada.
+-- Leva os aumentos de saldo à fila. conferir: há compra de mesmo valor que o aumento pode estar devolvendo.
 create function public.gpm_colher_recargas() returns void
 language plpgsql security definer
 set search_path = ''
@@ -162,17 +163,10 @@ begin
 
   insert into public.gpm_notificacoes (tipo, chave, payload)
   select 'recarga', e.id::text, jsonb_build_object('placa', e.placa, 'valor', e.saldo - e.saldo_anterior, 'saldo', e.saldo,
-    'em', e.em, 'compra_id', coalesce(
-      (select a.id from public.gpm_abastecimentos a
-        where a.placa = e.placa and a.valor = e.saldo - e.saldo_anterior
-          and a.data_hora between e.em - interval '24 hours' and e.em
-        order by a.data_hora desc limit 1),
-      (select n.chave::bigint from public.gpm_notificacoes n
-        where n.tipo = 'estorno' and n.criado_em >= e.em - interval '24 hours'
-          and n.payload ->> 'placa' = e.placa and (n.payload ->> 'valor')::numeric = e.saldo - e.saldo_anterior
-          and not exists (select 1 from public.gpm_notificacoes r
-            where r.tipo = 'recarga' and r.payload ->> 'compra_id' = n.chave)
-        order by n.id desc limit 1)))
+    'em', e.em, 'conferir', exists (
+      select 1 from public.gpm_abastecimentos a
+       where a.placa = e.placa and a.valor = e.saldo - e.saldo_anterior
+         and a.data_hora between e.em - interval '24 hours' and e.em))
   from public.gpm_saldo_eventos e
   where e.id > v_de and e.id <= v_ate and e.saldo > e.saldo_anterior
   order by e.id
@@ -184,7 +178,7 @@ $$;
 revoke execute on function public.gpm_colher_recargas() from public, anon, authenticated;
 grant execute on function public.gpm_colher_recargas() to service_role;
 
--- p_plano: { envios: [...], resolvidas: [{ id, motivo }] }. Tudo ou nada.
+-- p_plano: { envios: [...], resolvidas: [{ id, motivo, estorno_id? }] }. Tudo ou nada.
 create function public.gpm_gravar_plano(p_plano jsonb, p_simulado boolean) returns void
 language plpgsql security definer
 set search_path = ''
@@ -197,8 +191,8 @@ begin
   where not exists (select 1 from public.gpm_notificacoes n where n.id = any (e.notificacoes) and n.resolvida_em is not null);
 
   update public.gpm_notificacoes n
-     set resolvida_em = now(), motivo = r.motivo
-    from jsonb_to_recordset(p_plano -> 'resolvidas') as r(id bigint, motivo text)
+     set resolvida_em = now(), motivo = r.motivo, estorno_id = r.estorno_id
+    from jsonb_to_recordset(p_plano -> 'resolvidas') as r(id bigint, motivo text, estorno_id bigint)
    where n.id = r.id and n.resolvida_em is null;
 end
 $$;

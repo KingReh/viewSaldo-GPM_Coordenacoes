@@ -61,7 +61,7 @@ export function criarRepositorio(sb: SupabaseClient): Repositorio {
 
     async lerRetidas() {
       const linhas = conferir('ler recargas retidas', await sb.from('gpm_notificacoes').select('payload')
-        .eq('tipo', 'recarga').is('resolvida_em', null).not('payload->>compra_id', 'is', null).order('id').limit(PAGINA));
+        .eq('tipo', 'recarga').is('resolvida_em', null).eq('payload->>conferir', 'true').order('id').limit(PAGINA));
       return ((linhas ?? []) as { payload: Queda }[]).map(({ payload }) => ({ placa: payload.placa, em: payload.em }));
     },
 

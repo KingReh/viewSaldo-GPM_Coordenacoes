@@ -382,6 +382,7 @@ A função `gpm-notificar` tem três modos: `silencioso` (só registra o que env
 - **Trocar de modo:** `select gpm_definir_modo_avisos('ativo');` ou `select gpm_definir_modo_avisos('teste', array['<ID da inscrição>']::uuid[]);`
 - **Situação dos envios:** `select situacao, count(*) from gpm_notificacao_envios group by 1;`. Aceito pela OneSignal não quer dizer entregue no aparelho.
 - **Descartados:** `select tipo, motivo, count(*) from gpm_notificacoes where motivo is not null group by 1, 2;`
+- **Aparelhos registrados:** `select ativo, count(*), max(registrado_em) from gpm_push_aparelhos group by 1;`. O registro é público, como o painel, e para em 500 linhas. Se encher, `delete from gpm_push_aparelhos where registrado_em < now() - interval '180 days';` libera espaço sem tocar nas inscrições da OneSignal: quem abrir o painel de novo volta a ser registrado.
 
 ### Edge Functions — Variáveis de Ambiente (Secrets)
 

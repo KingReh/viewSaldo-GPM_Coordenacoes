@@ -8,7 +8,7 @@ const compra: Compra = {
   cidade: 'CABO DE SANTO AGOSTINHO', data_hora: '2026-10-20T15:00:00Z',
 };
 const recarga = (placa: string, valor: number, saldo = valor): Recarga =>
-  ({ placa, valor, saldo, em: '2026-12-23T12:00:00Z', compra_id: null });
+  ({ placa, valor, saldo, em: '2026-12-23T12:00:00Z', conferir: false });
 
 describe('deAbastecimento', () => {
   it('leva placa e valor no título; quantidade, combustível, posto e cidade no corpo', () => {
