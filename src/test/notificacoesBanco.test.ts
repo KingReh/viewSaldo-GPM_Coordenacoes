@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-const MIGRATION = readFileSync('supabase/migrations/20261224120000_gpm_notificacoes.sql', 'utf8');
+const MIGRATION = readFileSync('supabase/migrations/20261224024719_gpm_notificacoes.sql', 'utf8');
 // O mínimo do banco de produção de que a migration depende, com as permissões padrão do Supabase.
 const BASE = `
   create role anon; create role authenticated; create role service_role bypassrls;

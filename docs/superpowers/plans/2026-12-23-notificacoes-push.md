@@ -38,8 +38,8 @@
 | `…/onesignal.ts` | Uma chamada de envio e a leitura da resposta |
 | `…/envio.ts` | Uma passada: colher, planejar, gravar, enviar |
 | `…/repositorio.ts`, `index.ts` | Banco e entrada HTTP |
-| `supabase/migrations/20261224120000_gpm_notificacoes.sql` | Tabelas, gatilhos e funções |
-| `supabase/migrations/20261224121000_gpm_notificacoes_agendar.sql` | Agendamentos |
+| `supabase/migrations/20261224024719_gpm_notificacoes.sql` | Tabelas, gatilhos e funções |
+| `supabase/migrations/20261224025416_gpm_notificacoes_agendar.sql` | Agendamentos |
 | `supabase/migrations/20261224122000_gpm_desligar_aviso_antigo.sql` | Só na ativação |
 | `src/lib/push.ts`, `src/hooks/useRegistroPush.ts` | Registro do aparelho |
 | `src/lib/linkAviso.ts`, `src/components/frota/VeiculoDoAviso.tsx` | Abertura pelo toque |
@@ -183,7 +183,7 @@ executar(d: { repo: Repositorio; cliente: { enviar(e: Envio): Promise<Entrega> }
 
 ### Tarefa 4: banco
 
-**Files:** Create `supabase/migrations/20261224120000_gpm_notificacoes.sql`, `…121000_gpm_notificacoes_agendar.sql` · Modify `package.json` (`@electric-sql/pglite` em devDependencies), `src/integrations/supabase/types.ts` (`gpm_registrar_aparelho` em `Functions`) · Test `src/test/notificacoesBanco.test.ts` (`// @vitest-environment node`)
+**Files:** Create `supabase/migrations/20261224024719_gpm_notificacoes.sql`, `20261224025416_gpm_notificacoes_agendar.sql` · Modify `package.json` (`@electric-sql/pglite` em devDependencies), `src/integrations/supabase/types.ts` (`gpm_registrar_aparelho` em `Functions`) · Test `src/test/notificacoesBanco.test.ts` (`// @vitest-environment node`)
 
 **Interfaces — Produces:**
 
