@@ -1,6 +1,6 @@
 # Notificações push por coordenação
 
-Data: 23/12/2026 · Situação: abordagem aprovada pelo usuário em 23/12/2026; documento aguardando revisão
+Data: 23/12/2026 · Situação: aprovado pelo usuário em 23/12/2026
 
 ## Intenção
 
@@ -59,6 +59,7 @@ Trocar o aviso genérico "saldo atualizado", enviado a todos, por avisos de abas
 | Recargas em lote | `5 cartões recarregados:` | `RZO3G50 — R$ 150,00`, uma linha por cartão, até 8, e `e mais N` | Visão Geral |
 | Estorno | `Abastecimento cancelado — RZO3G50` | `R$ 300,00 de 20/10 · o saldo foi devolvido ao cartão` | Abastecimentos do veículo, com aviso de que a compra foi cancelada |
 
+- GNV é medido em m³; os demais combustíveis, em litros.
 - Campo ausente some do texto, junto com o separador. Nada é presumido.
 - Condutor e número do cartão não entram: o aviso aparece na tela bloqueada.
 - No lote, a ordem é a da placa. O mesmo cartão recarregado duas vezes aparece em uma linha, com a soma, e conta como um cartão.
