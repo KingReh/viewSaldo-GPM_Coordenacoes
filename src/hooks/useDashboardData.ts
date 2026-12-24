@@ -1,8 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import type { Coordination } from '@/types/vehicle';
-import { MOCK_ALL_VEHICLES } from '@/lib/mockData';
+import { useVehicles } from '@/hooks/useVehicles';
+import { parseBalance } from '@/lib/balance';
 
 interface CoordinationAgg {
   name: string;
@@ -41,82 +39,12 @@ export interface DashboardData {
 }
 
 export function useDashboardData(selectedCoordinations: string[]) {
-  // Fetch all vehicle_data
-  const vehicleDataQuery = useQuery({
-    queryKey: ['dashboard-vehicle-data'],
-    queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('vehicle_data')
-          .select('plate, fleet_type, model, manufacturer, balance');
-        if (!error && data && data.length > 0) return data;
-      } catch (err) {
-        console.warn('Using local vehicle data for dashboard:', err);
-      }
-      return MOCK_ALL_VEHICLES.map(v => ({
-        plate: v.plate,
-        fleet_type: v.fleet_type,
-        model: v.model,
-        manufacturer: v.manufacturer,
-        balance: v.balance,
-      }));
-    },
-    staleTime: 30_000,
-  });
-
-  // Fetch vehicles with coordination join
-  const vehiclesQuery = useQuery({
-    queryKey: ['dashboard-vehicles'],
-    queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('vehicles')
-          .select('plate, fuel_type, coordination_id, coordinations:coordination_id(id, name, color)');
-        if (!error && data && data.length > 0) return data;
-      } catch (err) {
-        console.warn('Using local vehicles with coordination for dashboard:', err);
-      }
-      return MOCK_ALL_VEHICLES.map(v => ({
-        plate: v.plate,
-        fuel_type: v.fuel_type,
-        coordination_id: v.coordination?.id || null,
-        coordinations: v.coordination ? {
-          id: v.coordination.id,
-          name: v.coordination.name,
-          color: v.coordination.color,
-        } : null,
-      }));
-    },
-    staleTime: 30_000,
-  });
+  const { allVehicles, isLoading } = useVehicles();
 
   const result = useMemo((): Omit<DashboardData, 'isLoading'> => {
-    const vdRaw = vehicleDataQuery.data || [];
-    const vRaw = vehiclesQuery.data || [];
-
-    // Build plate -> vehicle lookup
-    const vehicleMap = new Map<string, { fuel_type: string | null; coordination_id: string | null; coord_name: string | null; coord_color: string | null }>();
-    for (const v of vRaw) {
-      const coord = v.coordinations as unknown as { id: string; name: string; color: string } | null;
-      vehicleMap.set(v.plate, {
-        fuel_type: v.fuel_type,
-        coordination_id: v.coordination_id,
-        coord_name: coord?.name || null,
-        coord_color: coord?.color || null,
-      });
-    }
-
-    // Filter by coordination if selected
-    let filteredVD = vdRaw;
-    if (selectedCoordinations.length > 0) {
-      const allowedPlates = new Set<string>();
-      for (const v of vRaw) {
-        if (v.coordination_id && selectedCoordinations.includes(v.coordination_id)) {
-          allowedPlates.add(v.plate);
-        }
-      }
-      filteredVD = vdRaw.filter(d => allowedPlates.has(d.plate));
-    }
+    const filtered = selectedCoordinations.length > 0
+      ? allVehicles.filter(v => v.coordination && selectedCoordinations.includes(v.coordination.id))
+      : allVehicles;
 
     // Aggregations
     let ownedCount = 0;
@@ -130,10 +58,9 @@ export function useDashboardData(selectedCoordinations: string[]) {
     const fleetTypeMap = new Map<string, number>();
     const vehicleBalances: { coordination: string; plate: string; balance: number }[] = [];
 
-    for (const d of filteredVD) {
+    for (const d of filtered) {
       // Balance classification
-      const bal = parseFloat((d.balance || '0').replace(/[^\d.,-]/g, '').replace(',', '.'));
-      const balNum = isNaN(bal) ? 0 : bal;
+      const balNum = parseBalance(d.balance);
       if (balNum === 0) zeroBalanceCount++;
       else if (balNum > 0) positiveBalanceCount++;
 
@@ -151,24 +78,22 @@ export function useDashboardData(selectedCoordinations: string[]) {
       const mfr = d.manufacturer?.trim();
       if (mfr) manufacturerMap.set(mfr, (manufacturerMap.get(mfr) || 0) + 1);
 
-      // Fuel type from vehicles table
-      const vInfo = vehicleMap.get(d.plate);
-      const fuelType = vInfo?.fuel_type?.trim();
+      // Fuel type
+      const fuelType = d.fuel_type?.trim();
       if (fuelType) fuelTypeMap.set(fuelType, (fuelTypeMap.get(fuelType) || 0) + 1);
 
       // Coordination
-      if (vInfo?.coord_name && vInfo?.coord_color) {
-        const key = vInfo.coord_name;
-        const existing = coordMap.get(key) || { name: key, color: vInfo.coord_color, count: 0, totalBalance: 0 };
+      if (d.coordination?.name && d.coordination.color) {
+        const key = d.coordination.name;
+        const existing = coordMap.get(key) || { name: key, color: d.coordination.color, count: 0, totalBalance: 0 };
         existing.count++;
-      const coordBal = parseFloat((d.balance || '0').replace(/[^\d.,-]/g, '').replace(',', '.'));
-        existing.totalBalance += isNaN(coordBal) ? 0 : coordBal;
+        existing.totalBalance += balNum;
         coordMap.set(key, existing);
       }
 
       // Collect vehicle balance row
       vehicleBalances.push({
-        coordination: vInfo?.coord_name || 'Sem coordenação',
+        coordination: d.coordination?.name || 'Sem coordenação',
         plate: d.plate,
         balance: balNum,
       });
@@ -180,7 +105,7 @@ export function useDashboardData(selectedCoordinations: string[]) {
         .sort((a, b) => b.count - a.count);
 
     return {
-      totalVehicles: filteredVD.length,
+      totalVehicles: filtered.length,
       ownedCount,
       rentedCount,
       distinctModels: modelMap.size,
@@ -195,10 +120,10 @@ export function useDashboardData(selectedCoordinations: string[]) {
       byManufacturer: toSorted(manufacturerMap),
       vehicleBalances: vehicleBalances.sort((a, b) => a.coordination.localeCompare(b.coordination) || a.plate.localeCompare(b.plate)),
     };
-  }, [vehicleDataQuery.data, vehiclesQuery.data, selectedCoordinations]);
+  }, [allVehicles, selectedCoordinations]);
 
   return {
     ...result,
-    isLoading: vehicleDataQuery.isLoading || vehiclesQuery.isLoading,
+    isLoading,
   };
 }

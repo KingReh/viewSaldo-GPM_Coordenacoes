@@ -33,7 +33,7 @@ import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 function DashboardPage() {
   const [selectedCoordinations, setSelectedCoordinations] = useState<string[]>([]);
   const { data: coordinations = [] } = useCoordinations();
-  const { data: vehicles = [], lastUpdated, isLoading: vehiclesLoading, isSuccess: isSynced } = useVehicles({ selectedCoordinations });
+  const { data: vehicles = [], lastUpdated, isLoading: vehiclesLoading, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
   const dashboard = useDashboardData(selectedCoordinations);
   const { records: maintenanceRecords } = useVehicleMaintenance();
 

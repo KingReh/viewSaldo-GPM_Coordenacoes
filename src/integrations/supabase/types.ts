@@ -92,6 +92,81 @@ export type Database = {
         }
         Relationships: []
       }
+      neo_coleta: {
+        Row: {
+          dados_alterados_em: string | null
+          erro: string | null
+          executando_ate: string | null
+          id: number
+          ok: boolean | null
+          ultimo_sucesso_em: string | null
+          varredura_em: string | null
+          verificado_em: string | null
+        }
+        Insert: {
+          dados_alterados_em?: string | null
+          erro?: string | null
+          executando_ate?: string | null
+          id?: number
+          ok?: boolean | null
+          ultimo_sucesso_em?: string | null
+          varredura_em?: string | null
+          verificado_em?: string | null
+        }
+        Update: {
+          dados_alterados_em?: string | null
+          erro?: string | null
+          executando_ate?: string | null
+          id?: number
+          ok?: boolean | null
+          ultimo_sucesso_em?: string | null
+          varredura_em?: string | null
+          verificado_em?: string | null
+        }
+        Relationships: []
+      }
+      neo_disponiveis: {
+        Row: {
+          ano: string | null
+          ativo: boolean
+          combustivel: string | null
+          frota: string | null
+          marca: string | null
+          modelo: string | null
+          placa: string
+          saldo: number | null
+          subunidade: string | null
+          tipo: string | null
+          unidade: string | null
+        }
+        Insert: {
+          ano?: string | null
+          ativo: boolean
+          combustivel?: string | null
+          frota?: string | null
+          marca?: string | null
+          modelo?: string | null
+          placa: string
+          saldo?: number | null
+          subunidade?: string | null
+          tipo?: string | null
+          unidade?: string | null
+        }
+        Update: {
+          ano?: string | null
+          ativo?: boolean
+          combustivel?: string | null
+          frota?: string | null
+          marca?: string | null
+          modelo?: string | null
+          placa?: string
+          saldo?: number | null
+          subunidade?: string | null
+          tipo?: string | null
+          unidade?: string | null
+        }
+        Relationships: []
+      }
       push_notifications_log: {
         Row: {
           affected_rows: number | null

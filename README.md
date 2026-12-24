@@ -20,7 +20,7 @@ Sistema PWA mobile-first de consulta de saldo de combustível e gestão de abast
 
 ## Visão Geral
 
-O **Frota GPM** é uma aplicação web progressiva (PWA) desenvolvida para atender condutores e gestores de frota da COMPESA. O sistema consome dados do banco de dados Supabase — alimentado periodicamente a partir de planilhas internas — e apresenta informações como saldo de combustível, limites de período, valores utilizados/reservados, modelo, fabricante e tipo de frota para cada veículo.
+O **Frota GPM** é uma aplicação web progressiva (PWA) desenvolvida para atender condutores e gestores de frota da COMPESA. O sistema consome dados do banco de dados Supabase — alimentado automaticamente, a cada minuto, pela API da Neo Frota — e apresenta informações como saldo de combustível, limites de período, valores utilizados/reservados, modelo, fabricante e tipo de frota para cada veículo.
 
 O app funciona 100% no navegador, pode ser instalado na tela inicial de smartphones (iOS/Android) e envia **notificações push** via OneSignal sempre que o saldo da frota é atualizado.
 
@@ -73,7 +73,7 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 
 ### 8. Notificações Push
 - Integração com **OneSignal** para push notifications via web.
-- Trigger automático via database trigger no Supabase quando `vehicle_data` é atualizado.
+- Agendamento no Supabase (`gpm-notificar-saldos`) detecta recargas em `gpm_saldo_eventos` e envia um único aviso por leva, depois de 10 minutos sem novas recargas.
 - Edge Function (`send-push-notification`) envia notificação a todos os dispositivos inscritos.
 
 ### 9. Dica do Dia
@@ -109,15 +109,17 @@ graph TB
     end
 
     subgraph Supabase ["Supabase"]
-        DB["PostgreSQL\n(vehicle_data, vehicles,\ncoordinations, gestor_frota)"]
+        DB["PostgreSQL\n(neo_disponiveis, neo_coleta,\nvehicles, coordinations)"]
         RT["Realtime\n(WebSocket)"]
-        TRG["Database Trigger\n(on_vehicle_data_update)"]
+        COL["Edge Function\nneo-coletar (Frota Sul)"]
+        TRG["Agendamento\n(gpm-notificar-saldos)"]
         EF1["Edge Function\nsend-push-notification"]
         EF2["Edge Function\nget-driving-tips"]
     end
 
     subgraph Externos ["Servicos Externos"]
         OS["OneSignal\n(Web Push API)"]
+        NEO["API Neo Frota"]
         GS["Google Sheets\n(Dicas de Direcao)"]
     end
 
@@ -130,7 +132,9 @@ graph TB
     DB -- "Realtime changes" --> RT
     RT -- "Atualizacao automatica" --> APP
 
-    DB -- "UPDATE event" --> TRG
+    COL -- "Consulta a cada minuto" --> NEO
+    COL -- "Grava saldos" --> DB
+    DB -- "Recargas" --> TRG
     TRG -- "Invoca" --> EF1
     EF1 -- "POST /notifications" --> OS
     OS -- "Web Push" --> SW
@@ -220,7 +224,7 @@ supabase/
 ### CT-01 — Carregamento Inicial de Veículos
 | Item | Detalhe |
 |---|---|
-| **Pré-condição** | Banco de dados `vehicle_data` populado; Supabase acessível. |
+| **Pré-condição** | Tabela `neo_disponiveis` populada; Supabase acessível. |
 | **Passos** | 1. Acessar a URL raiz (`/`). |
 | **Resultado Esperado** | Lista de veículos é carregada com saldo, modelo e coordenação. Skeletons são exibidos durante o carregamento. Indicador de sincronização fica ativo e, ao concluir, muda para "sincronizado". |
 
@@ -284,7 +288,7 @@ supabase/
 | Item | Detalhe |
 |---|---|
 | **Pré-condição** | Dispositivo inscrito no OneSignal; Edge Function `send-push-notification` ativa. |
-| **Passos** | 1. Atualizar um registro em `vehicle_data` no Supabase. |
+| **Passos** | 1. Recarregar o cartão de um veículo na Neo Frota. 2. Aguardar cerca de 12 minutos. |
 | **Resultado Esperado** | Uma única notificação push é recebida no dispositivo com o título "COMPESA Frota GPM" e mensagem de atualização de saldo. |
 
 ### CT-11 — Instalação PWA (iOS)
@@ -305,7 +309,7 @@ supabase/
 | Item | Detalhe |
 |---|---|
 | **Pré-condição** | App aberto em um dispositivo; Supabase Realtime ativo. |
-| **Passos** | 1. Alterar o saldo de um veículo diretamente no banco de dados. |
+| **Passos** | 1. Abastecer ou recarregar um veículo na Neo Frota. 2. Aguardar a coleta seguinte (até 1 minuto). |
 | **Resultado Esperado** | O saldo é atualizado automaticamente na interface sem reload. Indicador de "atualizado recentemente" é exibido. |
 
 ### CT-14 — Dica do Dia
@@ -341,11 +345,11 @@ supabase/
 |---|---|
 | **Projeto** | `xsavrqjqiqohqxcnrjes` |
 | **Banco de Dados** | PostgreSQL 15+ gerenciado pelo Supabase |
-| **Tabelas Principais** | `vehicle_data`, `vehicles`, `coordinations`, `vehicle_images`, `gestor_frota`, `push_notifications_log`, `push_subscriptions`, `user_preferences`, `bd_ativo` |
-| **Realtime** | Habilitado para a tabela `vehicle_data` (canal de broadcast/presence) |
+| **Tabelas Principais** | `neo_disponiveis` e `neo_coleta` (somente leitura; gravadas pela função `neo-coletar`, do Frota Sul), `gpm_saldo_eventos` (do Gestão Frota), `vehicles`, `coordinations`, `vehicle_images`, `gestor_frota`, `push_notifications_log`, `push_subscriptions`, `user_preferences`, `bd_ativo` |
+| **Realtime** | Habilitado para `neo_disponiveis` e `neo_coleta` |
 | **Edge Functions** | 2 funções ativas: `send-push-notification`, `get-driving-tips` |
 | **Row Level Security** | RLS habilitado nas tabelas sensíveis |
-| **Database Triggers** | Trigger `on_vehicle_data_update` em `vehicle_data` para disparo de push notifications |
+| **Agendamentos** | `gpm-notificar-saldos` (a cada minuto) para disparo de push notifications |
 
 ### Edge Functions — Variáveis de Ambiente (Secrets)
 

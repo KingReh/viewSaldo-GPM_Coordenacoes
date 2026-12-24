@@ -1,25 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useMemo, useRef } from 'react';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import type { VehicleWithDetails, Coordination } from '@/types/vehicle';
+import type { VehicleWithDetails } from '@/types/vehicle';
 import { parseBalance } from '@/lib/balance';
+import { buscarFrota, buscarUltimaColeta, saldosMudaram } from '@/lib/neoFleet';
 import { MOCK_ALL_VEHICLES } from '@/lib/mockData';
-
-interface VehicleWithCoordination {
-  id: string;
-  plate: string;
-  coordination_id: string | null;
-  fuel_type: string | null;
-  description: string | null;
-  coordinations: {
-    id: string;
-    name: string;
-    color: string;
-    font_color: string;
-    order_index: number;
-  } | null;
-}
 
 interface UseVehiclesOptions {
   selectedCoordinations?: string[];
@@ -27,186 +13,113 @@ interface UseVehiclesOptions {
   enableRealtime?: boolean;
 }
 
+const FLEET_KEY = ['vehicles'];
+const COLLECTION_KEY = ['neo-coleta'];
+/** Uma coleta grava vários veículos: espera a rajada de eventos terminar para reler uma vez só. */
+const REALTIME_DEBOUNCE_MS = 1000;
+const EMPTY: VehicleWithDetails[] = [];
+
 export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enableRealtime = false }: UseVehiclesOptions = {}) {
   const queryClient = useQueryClient();
-  const hasLoadedRef = useRef(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previousFleetRef = useRef<VehicleWithDetails[] | null>(null);
 
   const query = useQuery({
-    queryKey: ['vehicles', selectedCoordinations],
-    queryFn: async (): Promise<{ vehicles: VehicleWithDetails[]; undefinedVehicles: VehicleWithDetails[]; lastUpdated: Date | null; totalFleetBalance: number }> => {
-      let allCombined: VehicleWithDetails[] = [];
-      let lastUpdated: Date | null = null;
-
-      try {
-        // Fetch vehicle_data with updated_at for tracking last update
-        const { data: vehicleData, error: vehicleError } = await supabase
-          .from('vehicle_data')
-          .select('plate, model, fleet_type, balance, manufacturer, fleet_number, card_number, current_limit, next_period_limit, used_value, reserved_value, updated_at');
-
-        if (vehicleError) throw vehicleError;
-
-        if (vehicleData && vehicleData.length > 0) {
-          const timestamps = vehicleData
-            .map(v => new Date(v.updated_at))
-            .filter(d => !isNaN(d.getTime()));
-          if (timestamps.length > 0) {
-            lastUpdated = new Date(Math.max(...timestamps.map(d => d.getTime())));
-          }
-
-          // Fetch vehicles with coordinations
-          const { data: vehicles, error: vehiclesError } = await supabase
-            .from('vehicles')
-            .select(`
-              id,
-              plate,
-              coordination_id,
-              fuel_type,
-              description,
-              coordinations (
-                id,
-                name,
-                color,
-                font_color,
-                order_index
-              )
-            `) as unknown as { data: VehicleWithCoordination[] | null; error: Error | null };
-
-          if (vehiclesError) throw vehiclesError;
-
-          // Fetch vehicle images
-          const { data: images } = await supabase
-            .from('vehicle_images')
-            .select('vehicle_id, image_url');
-
-          // Create lookup maps
-          const vehicleMap = new Map(
-            vehicles?.map(v => [v.plate, {
-              id: v.id,
-              coordination_id: v.coordination_id,
-              coordination: v.coordinations as Coordination | null,
-              fuel_type: v.fuel_type,
-              description: v.description,
-            }]) || []
-          );
-
-          const imageMap = new Map(
-            images?.map(img => [img.vehicle_id, img.image_url]) || []
-          );
-
-          // Combine data
-          allCombined = vehicleData.map(vd => {
-            const vehicle = vehicleMap.get(vd.plate);
-            return {
-              plate: vd.plate,
-              model: vd.model,
-              fleet_type: vd.fleet_type,
-              balance: vd.balance,
-              manufacturer: vd.manufacturer,
-              fleet_number: vd.fleet_number,
-              card_number: vd.card_number,
-              current_limit: vd.current_limit,
-              next_period_limit: vd.next_period_limit,
-              used_value: vd.used_value,
-              reserved_value: vd.reserved_value,
-              vehicle_id: vehicle?.id || null,
-              coordination: vehicle?.coordination || null,
-              image_url: vehicle?.id ? imageMap.get(vehicle.id) || null : null,
-              fuel_type: vehicle?.fuel_type || null,
-              description: vehicle?.description || null,
-            };
-          });
-        } else {
-          allCombined = MOCK_ALL_VEHICLES;
-          lastUpdated = new Date();
-        }
-      } catch (err) {
-        console.warn('Using local vehicle fleet data:', err);
-        allCombined = MOCK_ALL_VEHICLES;
-        lastUpdated = new Date();
-      }
-
-      // Separate: undefined = no coordination
-      const undefinedVehicles = allCombined.filter(v => !v.coordination);
-
-      // Fleet vehicles = have coordination, then apply filter
-      let fleetVehicles = allCombined.filter(v => !!v.coordination);
-      if (selectedCoordinations.length > 0) {
-        fleetVehicles = fleetVehicles.filter(v =>
-          v.coordination && selectedCoordinations.includes(v.coordination.id)
-        );
-      }
-
-      // Calculate total balance of ALL vehicles (General GPM Balance)
-      const totalFleetBalance = allCombined.reduce((acc, v) => acc + parseBalance(v.balance || '0'), 0);
-
-      return { vehicles: fleetVehicles, undefinedVehicles, lastUpdated, totalFleetBalance };
-    },
+    queryKey: FLEET_KEY,
+    // Dados de demonstração só quando não há banco configurado: numa falha, saldo fictício passaria por real.
+    queryFn: () => (isSupabaseConfigured ? buscarFrota() : MOCK_ALL_VEHICLES),
     staleTime: 30 * 1000, // 30 seconds
   });
 
+  const collection = useQuery({
+    queryKey: COLLECTION_KEY,
+    queryFn: () => (isSupabaseConfigured ? buscarUltimaColeta() : new Date().toISOString()),
+    staleTime: 30 * 1000,
+  });
+
+  const fleet = query.data ?? EMPTY;
+
+  // Avisa só quando um saldo mudou de fato: a coleta também grava outras mudanças do veículo.
   useEffect(() => {
-    if (!query.isLoading && query.data) {
-      hasLoadedRef.current = true;
-    }
-  }, [query.isLoading, query.data]);
+    if (!enableRealtime || !query.data) return;
+    const previous = previousFleetRef.current;
+    previousFleetRef.current = query.data;
+    if (!previous || !saldosMudaram(previous, query.data)) return;
 
-  // Debounced realtime handler – collapses multiple row events into a single toast/alert
+    toast.success('Saldos da frota atualizados', {
+      description: 'Novos dados recebidos via satélite.',
+      duration: 3000,
+      icon: '📡',
+    });
+    onRealtimeUpdate?.();
+  }, [enableRealtime, query.data, onRealtimeUpdate]);
 
-  const handleRealtimeChange = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+  useEffect(() => {
+    if (!enableRealtime || !query.isError) return;
+    toast.error('Não foi possível carregar os saldos', {
+      id: 'fleet-error',
+      description: 'Verifique a conexão e tente novamente.',
+    });
+  }, [enableRealtime, query.isError]);
 
-    if (!hasLoadedRef.current) return;
+  useEffect(() => {
+    if (!enableRealtime || !isSupabaseConfigured) return;
 
-    // Debounce: only fire toast once per batch (500ms window)
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      toast.success('Saldos da frota atualizados', {
-        description: 'Novos dados recebidos via satélite.',
-        duration: 3000,
-        icon: '📡',
+    let debounce: ReturnType<typeof setTimeout> | null = null;
+    const refreshAll = () => {
+      queryClient.invalidateQueries({ queryKey: FLEET_KEY });
+      queryClient.invalidateQueries({ queryKey: COLLECTION_KEY });
+    };
+
+    const channel = supabase
+      .channel(`neo_saldos_${Math.random().toString(36).substring(2, 9)}_${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'neo_disponiveis' }, () => {
+        if (debounce) clearTimeout(debounce);
+        debounce = setTimeout(() => queryClient.invalidateQueries({ queryKey: FLEET_KEY }), REALTIME_DEBOUNCE_MS);
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'neo_coleta' }, (payload) => {
+        const instant = (payload.new as { ultimo_sucesso_em?: string | null }).ultimo_sucesso_em;
+        if (instant) queryClient.setQueryData(COLLECTION_KEY, instant);
+      })
+      // Ao (re)conectar, relê o que pode ter mudado enquanto o canal esteve fora.
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') refreshAll();
       });
-      onRealtimeUpdate?.();
-    }, 500);
-  }, [queryClient, onRealtimeUpdate]);
 
-  // Realtime subscription for vehicle_data updates
-  useEffect(() => {
-    if (!enableRealtime) return;
+    // O celular suspende a conexão em segundo plano: ao voltar, os eventos do intervalo se perderam.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshAll();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', refreshAll);
 
-    try {
-      const channelName = `vehicle_data_${Math.random().toString(36).substring(2, 9)}_${Date.now()}`;
-      const channel = supabase
-        .channel(channelName)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'vehicle_data',
-          },
-          handleRealtimeChange
-        )
-        .subscribe();
+    return () => {
+      if (debounce) clearTimeout(debounce);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', refreshAll);
+      supabase.removeChannel(channel);
+    };
+  }, [enableRealtime, queryClient]);
 
-      return () => {
-        try {
-          supabase.removeChannel(channel);
-        } catch (e) {
-          console.warn('Error removing channel:', e);
-        }
-        if (debounceRef.current) clearTimeout(debounceRef.current);
-      };
-    } catch (err) {
-      console.warn('Realtime subscription error:', err);
-    }
-  }, [enableRealtime, handleRealtimeChange]);
+  const derived = useMemo(() => {
+    const withCoordination = fleet.filter(v => !!v.coordination);
+    return {
+      vehicles: selectedCoordinations.length > 0
+        ? withCoordination.filter(v => selectedCoordinations.includes(v.coordination!.id))
+        : withCoordination,
+      undefinedVehicles: fleet.filter(v => !v.coordination),
+      // Total balance of ALL vehicles (General GPM Balance)
+      totalFleetBalance: fleet.reduce((acc, v) => acc + parseBalance(v.balance), 0),
+    };
+  }, [fleet, selectedCoordinations]);
+
+  const lastUpdated = useMemo(() => (collection.data ? new Date(collection.data) : null), [collection.data]);
 
   return {
     ...query,
-    data: query.data?.vehicles ?? [],
-    undefinedVehicles: query.data?.undefinedVehicles ?? [],
-    lastUpdated: query.data?.lastUpdated ?? null,
-    totalFleetBalance: query.data?.totalFleetBalance ?? 0,
+    data: derived.vehicles,
+    allVehicles: fleet,
+    undefinedVehicles: derived.undefinedVehicles,
+    lastUpdated,
+    totalFleetBalance: derived.totalFleetBalance,
   };
 }

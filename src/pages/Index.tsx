@@ -10,7 +10,7 @@ import { TotalBalanceStats } from '@/components/frota/TotalBalanceStats';
 import { SearchBar } from '@/components/frota/SearchBar';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { LayoutList, Grid, MonitorPlay, Copy, Star, Share, BarChart3, Upload, RefreshCw } from 'lucide-react';
+import { LayoutList, Grid, MonitorPlay, Copy, Star, Share, BarChart3, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { parseBalance } from '@/lib/balance';
@@ -88,6 +88,7 @@ const Index = () => {
     undefinedVehicles = [],
     isLoading: loadingVehicles,
     isFetching,
+    refetch,
     lastUpdated,
     totalFleetBalance = 0,
   } = useVehicles({
@@ -114,6 +115,22 @@ const Index = () => {
   }, [maintenanceRecords]);
 
   const isSynced = !isFetching;
+
+  const handleRefreshBalance = async () => {
+    const { isError } = await refetch();
+    if (isError) {
+      toast({
+        title: "Não foi possível atualizar",
+        description: "Verifique a conexão e tente novamente.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({
+      title: "Saldos em dia",
+      description: "Os saldos são consultados na Neo Frota automaticamente, a cada minuto.",
+    });
+  };
   const isLoading = loadingCoordinations || loadingVehicles;
 
   const filteredVehicles = React.useMemo(
@@ -291,6 +308,7 @@ const Index = () => {
       isSynced={isSynced}
       lastUpdated={lastUpdated ? new Date(lastUpdated) : null}
       recentlyUpdated={recentlyUpdated}
+      onRefresh={handleRefreshBalance}
       vehicles={[...vehicles, ...undefinedVehicles]}
       coordinations={coordinations}
       selectedCoordinations={preferences.selectedCoordinations}
@@ -300,17 +318,11 @@ const Index = () => {
         <div className="flex justify-center items-center gap-2 w-full px-1 sm:px-2 md:px-0">
           {/* Atualizar Saldo - mobile only (left side) */}
           <button
-            onClick={() => {
-              toast({
-                title: "Atualização indisponível",
-                description: "Atualização de saldo indisponível. No momento, a atualização do saldo da frota é feita apenas para gestores de Frota GPM.",
-                variant: "destructive",
-              });
-            }}
-            className="md:hidden flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 items-center justify-center hover:bg-destructive/20 hover:border-destructive/30 transition-all duration-300 shrink-0"
+            onClick={handleRefreshBalance}
+            className="md:hidden flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 items-center justify-center hover:bg-primary/20 hover:border-primary/30 transition-all duration-300 shrink-0"
             title="Atualizar Saldo"
           >
-            <Upload className="w-4 h-4 text-muted-foreground" />
+            <RefreshCw className={cn("w-4 h-4 text-muted-foreground", isFetching && "animate-spin")} />
           </button>
 
           <CoordinationFilters

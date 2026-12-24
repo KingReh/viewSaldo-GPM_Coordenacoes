@@ -1,5 +1,4 @@
-import { Car, RefreshCw, Clock, BarChart3, Upload } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Car, RefreshCw, Clock, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { format, isToday } from "date-fns";
@@ -12,11 +11,10 @@ interface HeaderProps {
     isSynced?: boolean;
     lastUpdated?: Date | null;
     recentlyUpdated?: boolean;
+    onRefresh?: () => void;
 }
 
-export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated }: HeaderProps) => {
-    const { toast } = useToast();
-
+export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated, onRefresh }: HeaderProps) => {
     return (
         <header className="fixed top-0 left-0 right-0 z-50 px-1.5 sm:px-3 md:px-6 lg:px-8 flex items-center justify-between glass-panel border-b border-border/60 h-14 sm:h-16 pt-safe">
             {/* Brand Identity */}
@@ -47,18 +45,12 @@ export const Header = ({ isSynced = true, lastUpdated, recentlyUpdated }: Header
 
                 {/* Atualizar Saldo - desktop only */}
                 <button
-                    onClick={() => {
-                        toast({
-                            title: "Atualização indisponível",
-                            description: "Atualização de saldo indisponível. No momento, a atualização do saldo da frota é feita apenas para gestores de Frota GPM.",
-                            variant: "destructive",
-                        });
-                    }}
-                    className="hidden md:flex items-center gap-2 h-9 px-3 rounded-xl bg-muted/40 border border-border/70 hover:bg-destructive/20 hover:border-destructive/30 transition-all duration-300 group"
+                    onClick={onRefresh}
+                    className="hidden md:flex items-center gap-2 h-9 px-3 rounded-xl bg-muted/40 border border-border/70 hover:bg-primary/20 hover:border-primary/30 transition-all duration-300 group"
                     title="Atualizar Saldo"
                 >
-                    <Upload className="w-4 h-4 text-muted-foreground group-hover:text-destructive transition-colors" />
-                    <span className="text-xs font-medium text-muted-foreground group-hover:text-destructive transition-colors">Atualizar Saldo</span>
+                    <RefreshCw className={cn("w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors", !isSynced && "animate-spin")} />
+                    <span className="text-xs font-medium text-muted-foreground group-hover:text-primary transition-colors">Atualizar Saldo</span>
                 </button>
 
                 {/* Dashboard Link - hidden on mobile */}
