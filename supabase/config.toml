@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.gpm-coletar-abastecimentos]
 verify_jwt = false
+
+[functions.gpm-notificar]
+verify_jwt = false

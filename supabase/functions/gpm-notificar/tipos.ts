@@ -76,3 +76,51 @@ export type Plano = {
   /** Saem da fila. Sem motivo: entraram em algum envio. */
   resolvidas: { id: number; motivo: string | null }[];
 };
+
+export type Envio = NovoEnvio & { id: number; chave_idempotencia: string; tentativas: number };
+
+/** O que a OneSignal respondeu. Aceito não quer dizer entregue. */
+export type Entrega =
+  | { situacao: 'aceito'; id: string; invalidos: string[] }
+  | { situacao: 'rejeitado'; motivo: string; invalidos: string[] }
+  | { situacao: 'repetir'; motivo: string; espera_ms?: number };
+
+export type Desfecho = {
+  situacao: 'aceito' | 'rejeitado' | 'falha' | 'pendente';
+  /** Houve chamada à OneSignal: conta como tentativa. */
+  tentou: boolean;
+  onesignal_id?: string;
+  erro?: string;
+  proxima_tentativa_em?: string;
+};
+
+export type Cliente = { enviar(envio: Envio): Promise<Entrega> };
+
+export type Resultado = {
+  situacao: 'ok' | 'silencio' | 'ocupado' | 'erro';
+  planejados: number;
+  aceitos: number;
+  rejeitados: number;
+  falhas: number;
+  /** Esperam o teto por aparelho ou a próxima execução. */
+  adiados: number;
+  erro?: string;
+};
+
+export interface Repositorio {
+  /** Nulo quando outra execução está com a vez. */
+  reservar(agora: Date, ate: Date): Promise<Config | null>;
+  /** Traz para a fila os aumentos de saldo ainda não lidos. */
+  colherRecargas(): Promise<void>;
+  lerEstado(agora: Date): Promise<Estado>;
+  /** Grava os envios e tira as notificações da fila, em uma transação. */
+  gravarPlano(plano: Plano, simulado: boolean): Promise<void>;
+  /** Pendentes cuja espera já venceu, do mais antigo ao mais novo. */
+  lerEnvios(agora: Date): Promise<Envio[]>;
+  /** Inscrição → chamadas feitas a ela desde o instante. */
+  recentes(desde: Date): Promise<Record<string, number>>;
+  /** Só na nossa tabela: a inscrição na OneSignal não é tocada. */
+  desativar(inscricoes: string[]): Promise<void>;
+  registrar(envio: Envio, desfecho: Desfecho, agora: Date): Promise<void>;
+  concluir(): Promise<void>;
+}
