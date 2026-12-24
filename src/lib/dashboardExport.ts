@@ -30,6 +30,7 @@ function linhasConsumo(p: PainelAbastecimentos): Celula[][] {
   return [
     ['Período', `${p.periodo.rotulo}: ${dia(p.periodo.inicio)} a ${dia(new Date(p.periodo.fim.getTime() - 1))}`],
     ...(p.pendentes > 0 ? [['Atenção', `Histórico em carregamento: ${p.pendentes} veículo(s) pendente(s)`]] : []),
+    ...(p.atrasados > 0 ? [['Atenção', `${p.atrasados} veículo(s) sem atualização há mais de 2 horas`]] : []),
     ['Consumo (R$)', p.totais.consumo],
     ['Compras', p.totais.compras],
     ['Litros', Number(p.totais.litros.toFixed(2))],

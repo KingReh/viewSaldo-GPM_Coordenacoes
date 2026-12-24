@@ -16,7 +16,7 @@ const compra = (id: number, extra: Partial<Abastecimento> = {}): Abastecimento =
   litros: 50, valor: 300, preco_litro: 6, km: null, km_anterior: null, condutor: 'Jose da Silva', cartao_numero: '6035000011112222', ...extra,
 });
 const painel = (d: Partial<DadosAbastecimento> = {}, periodo: PeriodoId = 'mes') => montarPainel({
-  compras: [compra(1)], eventos: [], coordenacaoPorPlaca: {},
+  compras: [compra(1)], eventos: [], coordenacaoPorPlaca: {}, revisoes: {},
   coleta: { ultimoSucessoEm: AGORA.toISOString(), pendentes: 0 }, ...d,
 }, [], [], criarPeriodo(periodo, AGORA), AGORA);
 
@@ -52,6 +52,11 @@ describe('PainelAbastecimentos', () => {
   it('acusa dados desatualizados', () => {
     montar({ painel: painel({ coleta: { ultimoSucessoEm: '2026-12-23T10:00:00Z', pendentes: 0 } }) });
     expect(screen.getByText('Abastecimentos desatualizados')).toBeInTheDocument();
+  });
+
+  it('avisa quando há veículos sem atualização', () => {
+    montar({ painel: { ...painel(), atrasados: 2 } });
+    expect(screen.getByText('2 veículos sem atualização há mais de 2 horas: os números podem estar incompletos')).toBeInTheDocument();
   });
 
   it('a compra mostra data de Recife, placa, posto, condutor e cartão', () => {

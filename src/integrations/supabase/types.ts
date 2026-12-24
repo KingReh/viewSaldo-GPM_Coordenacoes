@@ -122,6 +122,24 @@ export type Database = {
         }
         Relationships: []
       }
+      gpm_abastecimento_placas: {
+        Row: {
+          carga_em: string | null
+          placa: string
+          revisado_em: string | null
+        }
+        Insert: {
+          carga_em?: string | null
+          placa: string
+          revisado_em?: string | null
+        }
+        Update: {
+          carga_em?: string | null
+          placa?: string
+          revisado_em?: string | null
+        }
+        Relationships: []
+      }
       gpm_abastecimentos: {
         Row: {
           bairro: string | null

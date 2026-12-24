@@ -10,11 +10,13 @@ export interface DadosAbastecimento {
   eventos: EventoSaldo[];
   /** Vem do cadastro, e não da frota atual: inclui veículos que já saíram. */
   coordenacaoPorPlaca: Record<string, { id: string; nome: string; cor: string }>;
+  /** Última consulta bem-sucedida de cada placa à Neo. */
+  revisoes: Record<string, string>;
   coleta: { ultimoSucessoEm: string | null; pendentes: number | null };
 }
 
 const VAZIO: DadosAbastecimento = {
-  compras: [], eventos: [], coordenacaoPorPlaca: {}, coleta: { ultimoSucessoEm: null, pendentes: null },
+  compras: [], eventos: [], coordenacaoPorPlaca: {}, revisoes: {}, coleta: { ultimoSucessoEm: null, pendentes: null },
 };
 
 type Pagina<T> = PromiseLike<{ data: T[] | null; error: unknown }>;
@@ -34,16 +36,18 @@ export async function buscarAbastecimentos(desde: Date): Promise<DadosAbastecime
   if (!isSupabaseConfigured) return VAZIO;
   const inicio = desde.toISOString();
 
-  const [compras, eventos, cadastro, coleta] = await Promise.all([
+  const [compras, eventos, cadastro, revisoes, coleta] = await Promise.all([
     lerTudo<Abastecimento>((de, ate) => supabase.from('gpm_abastecimentos')
       .select('id, placa, data_hora, posto, cidade, combustivel, litros, valor, preco_litro, km, km_anterior, condutor, cartao_numero')
       .gte('data_hora', inicio).order('data_hora', { ascending: false }).order('id', { ascending: false }).range(de, ate)),
     lerTudo<EventoSaldo>((de, ate) => supabase.from('gpm_saldo_eventos')
       .select('id, placa, em, saldo_anterior, saldo').gte('em', inicio).order('id').range(de, ate)),
     supabase.from('vehicles').select('plate, coordinations (id, name, color)'),
+    supabase.from('gpm_abastecimento_placas').select('placa, revisado_em').not('revisado_em', 'is', null),
     supabase.from('gpm_abastecimento_coleta').select('ultimo_sucesso_em, placas_pendentes').eq('id', 1).maybeSingle(),
   ]);
   if (cadastro.error) throw cadastro.error;
+  if (revisoes.error) throw revisoes.error;
   if (coleta.error) throw coleta.error;
 
   const linhas = (cadastro.data ?? []) as unknown as
@@ -53,6 +57,7 @@ export async function buscarAbastecimentos(desde: Date): Promise<DadosAbastecime
     eventos,
     coordenacaoPorPlaca: Object.fromEntries(linhas.filter((v) => v.coordinations)
       .map((v) => [v.plate, { id: v.coordinations!.id, nome: v.coordinations!.name, cor: v.coordinations!.color }])),
+    revisoes: Object.fromEntries((revisoes.data ?? []).map((r) => [r.placa, r.revisado_em!])),
     coleta: { ultimoSucessoEm: coleta.data?.ultimo_sucesso_em ?? null, pendentes: coleta.data?.placas_pendentes ?? null },
   };
 }

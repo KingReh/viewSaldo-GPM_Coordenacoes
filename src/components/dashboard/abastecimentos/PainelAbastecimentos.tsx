@@ -44,6 +44,11 @@ function Conteudo({ painel, porAno }: { painel: Painel; porAno: PainelAbastecime
   return (
     <>
       {painel.desatualizado && <Aviso alerta>Abastecimentos desatualizados</Aviso>}
+      {painel.atrasados > 0 && !painel.desatualizado && (
+        <Aviso alerta>
+          {`${painel.atrasados} ${painel.atrasados === 1 ? 'veículo' : 'veículos'} sem atualização há mais de 2 horas: os números podem estar incompletos`}
+        </Aviso>
+      )}
       {painel.pendentes > 0 && (
         <Aviso>
           {`Histórico em carregamento: ${painel.pendentes === 1 ? 'falta 1 veículo' : `faltam ${painel.pendentes} veículos`}`}

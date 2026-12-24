@@ -13,6 +13,8 @@ const INTERVALO_MS = 3_000;
 const LIMITE_ESPERA_MS = 35_000;
 const ESPERA_ERRO_MS = 10 * 60_000;
 const ESPERA_AUSENTE_MS = 60 * 60_000;
+/** O limite da Neo é dividido com neo-coletar, que atende outros sites: depois de um 429, este para um pouco. */
+const PAUSA_LIMITE_MS = 10 * 60_000;
 const QUEDAS_MS = 60 * 60_000;
 
 export type Resultado = {
@@ -46,6 +48,7 @@ export async function executar({ repo, cliente, chave, agora, dormir }: Dependen
 
   const errosDePlaca: string[] = [];
   let pendentes: number | undefined;
+  let pausar_ate: string | undefined;
   try {
     await dormir(ESPERA_INICIAL_MS);
     for (;;) {
@@ -70,11 +73,13 @@ export async function executar({ repo, cliente, chave, agora, dormir }: Dependen
       pendentes = contarPendentes();
     };
 
+    const placasNaApi = async () => new Map((await cliente.veiculos(UNIDADE))
+      .map((v) => [normalizar.placa(v.placa_veiculo), String(v.placa_veiculo).trim()]));
+
     // Veículo novo: descobre como a API escreve a placa dele.
     const semNome = placas.filter((p) => !controle.get(p)?.placa_api && !emEspera(controle.get(p), agora()));
     if (semNome.length > 0) {
-      const naApi = new Map((await cliente.veiculos(UNIDADE))
-        .map((v) => [normalizar.placa(v.placa_veiculo), String(v.placa_veiculo).trim()]));
+      const naApi = await placasNaApi();
       await guardar(semNome.map((p) => {
         const base = controle.get(p) ?? novoControle(p);
         const placa_api = naApi.get(p);
@@ -86,15 +91,25 @@ export async function executar({ repo, cliente, chave, agora, dormir }: Dependen
 
     const quedas = await repo.lerQuedas(new Date(inicio.getTime() - QUEDAS_MS));
     for (const placa of escolherPlacas(placas, [...controle.values()], quedas, agora())) {
-      const atual = controle.get(placa)!;
+      let atual = controle.get(placa)!;
       try {
         const momento = agora();
         const hoje = normalizar.dataRecife(momento);
         const desde = inicioDaJanela(atual, momento);
         // Tudo é lido antes de gravar: se uma página falhar, nada é tomado por cancelado.
-        const novos = (await cliente.abastecimentos(atual.placa_api!, desde, hoje))
+        const consultar = async () => (await cliente.abastecimentos(atual.placa_api!, desde, hoje))
           .filter((b) => normalizar.placa(b.placa) === placa).map(normalizar.abastecimento);
+        let novos = await consultar();
         const existentes = await repo.lerAbastecimentos(placa, `${desde}T00:00:00-03:00`, `${somarDias(hoje, 1)}T00:00:00-03:00`);
+        // Vazio pode ser cancelamento, ou a Neo ter mudado a escrita da placa: confere antes de apagar.
+        if (novos.length === 0 && existentes.length > 0) {
+          const placa_api = (await placasNaApi()).get(placa);
+          if (!placa_api) throw new Error('placa ausente na Neo');
+          if (placa_api !== atual.placa_api) {
+            atual = { ...atual, placa_api };
+            novos = await consultar();
+          }
+        }
         const { gravar, apagarIds } = diferencas(existentes, novos);
         if (gravar.length > 0 || apagarIds.length > 0) await repo.gravarAbastecimentos(gravar, apagarIds);
         // O instante anterior à consulta: uma queda durante ela ainda será conferida.
@@ -114,6 +129,7 @@ export async function executar({ repo, cliente, chave, agora, dormir }: Dependen
       }
     }
   } catch (e) {
+    if (e instanceof ErroNeo && e.limite) pausar_ate = daqui(PAUSA_LIMITE_MS);
     resultado.situacao = 'erro';
     resultado.erro = mensagemDeErro(e, chave);
   }
@@ -124,6 +140,7 @@ export async function executar({ repo, cliente, chave, agora, dormir }: Dependen
     ok: !resultado.erro, erro: resultado.erro ?? null, verificado_em: fim,
     ...(resultado.placas.length > 0 ? { ultimo_sucesso_em: fim } : {}),
     ...(pendentes !== undefined ? { placas_pendentes: pendentes } : {}),
+    ...(pausar_ate ? { pausar_ate } : {}),
   });
   return resultado;
 }

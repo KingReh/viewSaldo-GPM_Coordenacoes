@@ -45,6 +45,8 @@ export interface Conclusao {
   verificado_em: string;
   ultimo_sucesso_em?: string;
   placas_pendentes?: number;
+  /** Mantém a vez ocupada até este instante: nenhuma execução roda antes. */
+  pausar_ate?: string;
 }
 
 export interface Repositorio {
@@ -58,6 +60,6 @@ export interface Repositorio {
   lerAbastecimentos(placa: string, de: string, ate: string): Promise<Abastecimento[]>;
   gravarAbastecimentos(gravar: Abastecimento[], apagarIds: number[]): Promise<void>;
   gravarControle(linhas: Controle[]): Promise<void>;
-  /** Registra a situação e libera a vez. */
+  /** Registra a situação e libera a vez, a menos que haja pausa. */
   concluir(campos: Conclusao): Promise<void>;
 }

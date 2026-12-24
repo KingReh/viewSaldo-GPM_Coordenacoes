@@ -17,6 +17,7 @@ const painel = (pendentes = 0) => montarPainel({
   }],
   eventos: [{ id: 1, placa: 'ABC1D23', em: '2026-12-20T12:00:00Z', saldo_anterior: 500, saldo: 100 }],
   coordenacaoPorPlaca: { ABC1D23: { id: 'c1', nome: 'CMA SUL', cor: '#000' } },
+  revisoes: { ABC1D23: '2026-12-23T11:50:00Z' },
   coleta: { ultimoSucessoEm: AGORA.toISOString(), pendentes },
 }, [], [], criarPeriodo('mes', AGORA), AGORA);
 const montar = (abastecimentos: ReturnType<typeof painel> | null) =>
@@ -46,6 +47,7 @@ describe('exportação do Dashboard', () => {
     const texto = (n: number) => JSON.stringify(montar(painel(n)).Sheets['Consumo']);
     expect(texto(12)).toContain('Histórico em carregamento: 12 veículo(s) pendente(s)');
     expect(texto(0)).not.toContain('Histórico em carregamento');
+    expect(JSON.stringify(montar({ ...painel(), atrasados: 2 }).Sheets['Consumo'])).toContain('2 veículo(s) sem atualização há mais de 2 horas');
   });
 
   it('sem os abastecimentos mantém as abas atuais', () => {

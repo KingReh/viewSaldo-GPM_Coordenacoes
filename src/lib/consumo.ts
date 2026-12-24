@@ -121,11 +121,19 @@ export function rendimento(compras: Abastecimento[]): Rendimento[] {
     .sort((a, b) => b.kmPorLitro - a.kmPorLitro);
 }
 
-/** Quedas de saldo que nenhuma compra explica: retirada ou correção de crédito. */
-export function ajustes(eventos: EventoSaldo[], compras: Abastecimento[], placasCarregadas: Set<string>, agora: Date): Ajuste[] {
-  // A compra pode levar minutos para aparecer: queda recente ainda não é classificada.
+/** A Neo leva alguns minutos para listar uma compra: só uma revisão posterior a isso prova que ela não existe. */
+const ESPERA_COMPRA_MS = 6 * MINUTO_MS;
+
+/**
+ * Quedas de saldo que nenhuma compra explica: retirada ou correção de crédito. `revisoes` traz a última
+ * consulta bem-sucedida de cada placa; sem uma posterior à queda, a compra pode só não ter sido coletada.
+ */
+export function ajustes(eventos: EventoSaldo[], compras: Abastecimento[], revisoes: Record<string, string>, agora: Date): Ajuste[] {
   const limite = agora.getTime() - 10 * MINUTO_MS;
-  const quedas = eventos.filter((e) => e.saldo < e.saldo_anterior && placasCarregadas.has(e.placa) && Date.parse(e.em) <= limite);
+  const quedas = eventos.filter((e) => {
+    const em = Date.parse(e.em);
+    return e.saldo < e.saldo_anterior && em <= limite && Date.parse(revisoes[e.placa]) >= em + ESPERA_COMPRA_MS;
+  });
   const comprasDaPlaca = agrupar(compras, (c) => c.placa);
 
   const pares = quedas.flatMap((queda) => {

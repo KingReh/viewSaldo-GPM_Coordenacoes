@@ -26,13 +26,24 @@ function numero(v: unknown): number | null {
   return Number(s);
 }
 
-function arredondado(v: unknown, casas: number): number | null {
-  const n = numero(v);
-  return n === null ? null : Number(n.toFixed(casas));
+/** Campo que não identifica a compra: fora do formato vira null, para um registro ruim não prender a placa. */
+function opcional(v: unknown, casas: number): number | null {
+  try {
+    const n = numero(v);
+    return n === null ? null : Number(n.toFixed(casas));
+  } catch (e) {
+    if (e instanceof ErroDados) return null;
+    throw e;
+  }
 }
 
-// A API usa 0 para "não informado".
-const km = (v: unknown) => arredondado(v, 0) || null;
+const MAIOR_INTEIRO = 2_147_483_647;
+
+/** A API usa 0 para "não informado". Acima do limite da coluna, a leitura é absurda. */
+function km(v: unknown): number | null {
+  const n = opcional(v, 0);
+  return n !== null && n > 0 && n <= MAIOR_INTEIRO ? n : null;
+}
 
 export function placa(v: unknown): string {
   return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -79,12 +90,12 @@ export function abastecimento(bruto: Bruto): Abastecimento {
       bairro: texto(bruto.Bairro),
       cidade: texto(bruto.Cidade),
       uf: texto(bruto.estado),
-      lat: arredondado(bruto.latitude, 6),
-      lng: arredondado(bruto.longitude, 6),
+      lat: opcional(bruto.latitude, 6),
+      lng: opcional(bruto.longitude, 6),
       combustivel: texto(bruto.combustivel),
-      litros: numero(bruto.quantidadeLitros),
+      litros: opcional(bruto.quantidadeLitros, 4),
       valor: numero(bruto.valor),
-      preco_litro: arredondado(bruto.valorLitro, 3),
+      preco_litro: opcional(bruto.valorLitro, 3),
       km: km(bruto.kmAtual),
       km_anterior: km(bruto.kmAnterior),
       condutor: nomeCompleto(bruto.condutor),

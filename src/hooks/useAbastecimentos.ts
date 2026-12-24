@@ -28,16 +28,19 @@ export interface PainelAbastecimentos {
   coordenacaoPorPlaca: DadosAbastecimento['coordenacaoPorPlaca'];
   /** Veículos que ainda aguardam a primeira carga do histórico. */
   pendentes: number;
+  /** Veículos da frota sem consulta bem-sucedida há mais de 2 horas; o normal é pouco mais de 1. */
+  atrasados: number;
   desatualizado: boolean;
 }
 
 const MINUTO_MS = 60 * 1000;
 const ATRASO_MAXIMO_MS = 30 * MINUTO_MS;
+const ATRASO_VEICULO_MS = 120 * MINUTO_MS;
 
 export function montarPainel(
   dados: DadosAbastecimento, veiculos: VehicleWithDetails[], filtro: string[], periodo: Periodo, agora: Date,
 ): PainelAbastecimentos {
-  const { coordenacaoPorPlaca, coleta } = dados;
+  const { coordenacaoPorPlaca, coleta, revisoes } = dados;
   const incluida = (placa: string) => filtro.length === 0 || filtro.includes(coordenacaoPorPlaca[placa]?.id);
   const noPeriodo = (instante: string) => {
     const t = Date.parse(instante);
@@ -53,8 +56,6 @@ export function montarPainel(
     .filter((v) => filtro.length === 0 || (v.coordination && filtro.includes(v.coordination.id)))
     .map((v) => ({ placa: v.plate, saldo: parseBalance(v.balance) }));
 
-  // Durante a carga, só se sabe que o histórico chegou para quem já tem alguma compra.
-  const placasCarregadas = new Set((coleta.pendentes === 0 ? todosEventos : todasCompras).map((x) => x.placa));
   const emAtencao = atencao(saldos, todasCompras, todosEventos, agora);
 
   return {
@@ -73,16 +74,19 @@ export function montarPainel(
     porCombustivel: porCombustivel(compras),
     rendimento: rendimento(compras),
     atencao: emAtencao,
-    ajustes: ajustes(todosEventos, todasCompras, placasCarregadas, agora).filter((a) => noPeriodo(a.em)),
+    ajustes: ajustes(todosEventos, todasCompras, revisoes, agora).filter((a) => noPeriodo(a.em)),
     compras,
     coordenacaoPorPlaca,
     pendentes: coleta.pendentes ?? 0,
+    atrasados: saldos.filter((s) => agora.getTime() - Date.parse(revisoes[s.placa]) > ATRASO_VEICULO_MS).length,
     desatualizado: coleta.ultimoSucessoEm !== null && agora.getTime() - Date.parse(coleta.ultimoSucessoEm) > ATRASO_MAXIMO_MS,
   };
 }
 
 export function useAbastecimentos(selectedCoordinations: string[], periodoId: PeriodoId) {
-  const { allVehicles, isSuccess: frotaPronta, isError: frotaFalhou } = useVehicles();
+  const { allVehicles, isSuccess, isError: frotaFalhou } = useVehicles();
+  // Numa falha ao reler, os saldos anteriores continuam valendo.
+  const frotaPronta = isSuccess || allVehicles.length > 0;
   const query = useQuery({
     queryKey: ['gpm-abastecimentos'],
     queryFn: () => buscarAbastecimentos(inicioDaLeitura(new Date())),

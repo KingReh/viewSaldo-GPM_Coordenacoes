@@ -30,6 +30,7 @@ const dados = (extra: Partial<DadosAbastecimento> = {}): DadosAbastecimento => (
   compras: [compra(1, 'NAFROTA'), compra(2, 'SAIU'), compra(3, 'SEMCAD'), compra(4, 'OUTRA')],
   eventos: [],
   coordenacaoPorPlaca: { NAFROTA: sul, SAIU: sul, OUTRA: { id: 'c2', nome: 'CMA NORTE', cor: '#222' } },
+  revisoes: { NAFROTA: '2026-12-23T11:50:00Z', SJE0D77: '2026-12-23T11:50:00Z' },
   coleta: { ultimoSucessoEm: '2026-12-23T11:59:00Z', pendentes: 0 },
   ...extra,
 });
@@ -83,13 +84,18 @@ describe('montarPainel', () => {
     expect(p.ajustes).toEqual([]);
   });
 
-  it('queda de veículo sem compras só vira ajuste com a carga completa', () => {
+  it('queda sem compra só vira ajuste depois de a placa ser revisada', () => {
     const eventos = [{ id: 1, placa: 'SJE0D77', em: '2026-12-01T12:24:00Z', saldo_anterior: 41633.49, saldo: 0 }];
-    const com = (pendentes: number | null) =>
-      montar(dados({ eventos, coleta: { ultimoSucessoEm: null, pendentes } })).ajustes.map((a) => a.valor);
-    expect(com(0)).toEqual([41633.49]);
-    expect(com(3)).toEqual([]);
-    expect(com(null)).toEqual([]);
+    const com = (revisoes: Record<string, string>) => montar(dados({ eventos, revisoes })).ajustes.map((a) => a.valor);
+    expect(com({ SJE0D77: '2026-12-23T11:50:00Z' })).toEqual([41633.49]);
+    expect(com({ SJE0D77: '2026-12-01T12:20:00Z' })).toEqual([]);
+    expect(com({})).toEqual([]);
+  });
+
+  it('conta veículos da frota sem revisão há mais de 2 horas', () => {
+    const com = (revisoes: Record<string, string>) => montar(dados({ revisoes })).atrasados;
+    expect(com({ NAFROTA: '2026-12-23T09:59:00Z', SAIU: '2026-12-01T00:00:00Z' })).toBe(1);
+    expect(com({ NAFROTA: '2026-12-23T10:01:00Z' })).toBe(0);
   });
 
   it('acusa coleta parada há mais de 30 minutos', () => {
@@ -124,6 +130,13 @@ describe('useAbastecimentos', () => {
     const { result } = render();
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.painel).toBeNull();
+  });
+
+  it('falha passageira nos saldos não derruba o painel já carregado', async () => {
+    fonte.frota = { ...fonte.frota, isSuccess: false, isError: true };
+    const { result } = render();
+    await waitFor(() => expect(result.current.painel).not.toBeNull());
+    expect(result.current.isError).toBe(false);
   });
 
   it('sem os saldos da frota também não mostra painel', async () => {

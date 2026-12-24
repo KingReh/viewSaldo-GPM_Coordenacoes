@@ -85,31 +85,37 @@ describe('rendimento', () => {
 });
 
 describe('ajustes', () => {
-  const carregadas = new Set(['AAA1A11']);
+  const revisoes = { AAA1A11: '2026-12-23T11:59:00Z' };
 
   it('compra de mesmo valor explica a queda', () => {
-    expect(ajustes([evento(500, 200)], [compra()], carregadas, agora)).toEqual([]);
+    expect(ajustes([evento(500, 200)], [compra()], revisoes, agora)).toEqual([]);
   });
 
   it('cada compra explica uma só queda, a mais próxima', () => {
     const longe = evento(800, 500, '2026-12-20T14:00:00Z');
     const perto = evento(500, 200);
-    expect(ajustes([longe, perto], [compra()], carregadas, agora))
+    expect(ajustes([longe, perto], [compra()], revisoes, agora))
       .toEqual([{ id: longe.id, placa: 'AAA1A11', em: longe.em, valor: 300, saldo: 500 }]);
   });
 
   it('compra de outra placa ou de outro valor não explica', () => {
-    expect(ajustes([evento(500, 200)], [compra({ placa: 'B' }), compra({ valor: 299 })], carregadas, agora)).toHaveLength(1);
+    expect(ajustes([evento(500, 200)], [compra({ placa: 'B' }), compra({ valor: 299 })], revisoes, agora)).toHaveLength(1);
   });
 
   it('não classifica queda recente nem placa sem carga', () => {
-    expect(ajustes([evento(500, 200, '2026-12-23T11:55:00Z')], [], carregadas, agora)).toEqual([]);
-    expect(ajustes([evento(500, 200)], [], new Set(), agora)).toEqual([]);
+    expect(ajustes([evento(500, 200, '2026-12-23T11:55:00Z')], [], revisoes, agora)).toEqual([]);
+    expect(ajustes([evento(500, 200)], [], {}, agora)).toEqual([]);
+  });
+
+  it('espera a placa ser revisada 6 minutos depois da queda', () => {
+    const queda = [evento(500, 200)]; // 12:02
+    expect(ajustes(queda, [], { AAA1A11: '2026-12-20T12:07:00Z' }, agora)).toEqual([]);
+    expect(ajustes(queda, [], { AAA1A11: '2026-12-20T12:08:00Z' }, agora)).toHaveLength(1);
   });
 
   it('centavos de ponto flutuante não criam ajuste', () => {
-    expect(ajustes([evento(300.24, 0)], [compra({ valor: 300.24 })], carregadas, agora)).toEqual([]);
-    expect(ajustes([evento(1000.1, 700.09)], [compra({ valor: 300.01 })], carregadas, agora)).toEqual([]);
+    expect(ajustes([evento(300.24, 0)], [compra({ valor: 300.24 })], revisoes, agora)).toEqual([]);
+    expect(ajustes([evento(1000.1, 700.09)], [compra({ valor: 300.01 })], revisoes, agora)).toEqual([]);
   });
 });
 

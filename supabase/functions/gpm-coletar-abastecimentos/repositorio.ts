@@ -76,9 +76,9 @@ export function criarRepositorio(sb: SupabaseClient): Repositorio {
       conferir('gravar controle', await sb.from('gpm_abastecimento_placas').upsert(linhas, { onConflict: 'placa' }));
     },
 
-    async concluir(campos) {
+    async concluir({ pausar_ate, ...campos }) {
       conferir('registrar a situação', await sb.from('gpm_abastecimento_coleta')
-        .update({ ...campos, executando_ate: null }).eq('id', 1));
+        .update({ ...campos, executando_ate: pausar_ate ?? null }).eq('id', 1));
     },
   };
 }

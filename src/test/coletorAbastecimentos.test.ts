@@ -89,6 +89,12 @@ describe('abastecimento', () => {
       });
   });
 
+  it('campo opcional inválido não derruba a compra', () => {
+    expect(abastecimento(bruto(7, { latitude: 'abc', kmAtual: '99999999999', quantidadeLitros: '?', valorLitro: 'x' })))
+      .toMatchObject({ id: 7, valor: 300, lat: null, km: null, litros: null, preco_litro: null });
+    expect(() => abastecimento(bruto(7, { valor: 'abc' }))).toThrow(ErroDados);
+  });
+
   it('recusa data inexistente', () => {
     expect(() => abastecimento(bruto(7, { data: '31/02/2026' }))).toThrow(ErroDados);
   });
@@ -115,6 +121,12 @@ describe('cliente da Neo', () => {
     expect(linhas.map((l) => l.codAbastecimento)).toEqual(['1', '2']);
     expect(urls[1]).toMatch(/\/12-16-2026\/12-23-2026\/1\/KII-8770\/2$/);
     expect(dormir.mock.calls).toEqual([[3000]]);
+  });
+
+  it('página sem total não encerra a leitura antes da hora', async () => {
+    const semTotal = { status: 200, texto: JSON.stringify({ abastecimentos: [bruto(2)] }) };
+    const { cliente } = montar([pagina([1], 3), semTotal, pagina([3], 3)]);
+    expect(await cliente.abastecimentos('A', '2026-12-16', '2026-12-23')).toHaveLength(3);
   });
 
   it('não insiste no 429', async () => {
@@ -224,6 +236,35 @@ describe('executar', () => {
     expect(c.consultas).toEqual(['A']);
     expect(c.controles.get('A')!.proxima_tentativa_em).toBeNull();
     expect(c.concluir.mock.calls[0][0].ultimo_sucesso_em).toBeUndefined();
+    // Dá folga ao coletor de saldos, que divide o limite.
+    expect(Date.parse(c.concluir.mock.calls[0][0].pausar_ate!) - AGORA.getTime()).toBeGreaterThanOrEqual(600_000);
+  });
+
+  it('resposta vazia de placa renomeada na Neo não apaga as compras', async () => {
+    const c = cenario({
+      placas: ['A'], controles: [controle('A', haMin(60), { placa_api: 'A-' })], veiculos: ['A'],
+      banco: [{ ...abastecimento(bruto(9)), placa: 'A' }], neo: { A: () => [bruto(9, { placa: 'A' })] },
+    });
+    expect(await c.rodar()).toMatchObject({ situacao: 'ok', apagados: 0, gravados: 0 });
+    expect(c.consultas).toEqual(['A-', 'A']);
+    expect(c.controles.get('A')!.placa_api).toBe('A');
+  });
+
+  it('resposta vazia de placa que sumiu da Neo não apaga as compras', async () => {
+    const c = cenario({
+      placas: ['A'], controles: [controle('A', haMin(60))], veiculos: [], banco: [{ ...abastecimento(bruto(9)), placa: 'A' }],
+    });
+    await c.rodar();
+    expect(c.apagados).toEqual([]);
+    expect(c.controles.get('A')!.erro).toBe('placa ausente na Neo');
+  });
+
+  it('cancelamento da única compra é aceito quando a placa segue igual na Neo', async () => {
+    const c = cenario({
+      placas: ['A'], controles: [controle('A', haMin(60))], veiculos: ['A'], banco: [{ ...abastecimento(bruto(9)), placa: 'A' }],
+    });
+    await c.rodar();
+    expect(c.apagados).toEqual([9]);
   });
 
   it('carga que estoura o prazo dá a vez a outra placa', async () => {

@@ -103,7 +103,8 @@ export function criarCliente(o: OpcoesCliente): Cliente {
         if (!Array.isArray(lista) || !lista.every(ehObjeto)) throw erro(oQue, 'lista de abastecimentos inválida');
         const informado = String(dados.total_paginas || '1').trim();
         if (!/^\d+$/.test(informado)) throw erro(oQue, 'total de páginas inválido');
-        total = Math.max(1, Number(informado));
+        // Nunca diminui: uma página sem o total não pode encerrar a leitura antes da hora.
+        total = Math.max(total, Number(informado));
         if (total > MAX_PAGINAS) throw erro(oQue, `${total} páginas num único período`);
         saida.push(...lista);
       }
