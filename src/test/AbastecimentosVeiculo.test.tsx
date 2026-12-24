@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DadosAbastecimento } from '@/lib/abastecimentos';
 import type { Abastecimento } from '@/lib/consumo';
+import type { LinkAviso } from '@/lib/linkAviso';
 import { dataHoraCurta } from '@/lib/formato';
 import type { VehicleWithDetails } from '@/types/vehicle';
 
@@ -30,10 +31,10 @@ const dados = (extra: Partial<DadosAbastecimento> = {}, placa = 'ABC1D23'): Dado
 });
 const queda = { id: 2, placa: 'ABC1D23', em: horasAtras(5), saldo_anterior: 400, saldo: 277 };
 
-function montar({ balance = '3.000,00', plate = 'ABC1D23', ocultarSaldo = false } = {}) {
+function montar({ balance = '3.000,00', plate = 'ABC1D23', ocultarSaldo = false, aviso = undefined as LinkAviso | undefined } = {}) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <AbastecimentosVeiculo veiculo={{ plate, balance } as unknown as VehicleWithDetails} ocultarSaldo={ocultarSaldo} />
+      <AbastecimentosVeiculo veiculo={{ plate, balance } as unknown as VehicleWithDetails} ocultarSaldo={ocultarSaldo} aviso={aviso} />
     </QueryClientProvider>,
   );
 }
@@ -50,6 +51,41 @@ describe('AbastecimentosVeiculo', () => {
     expect(screen.getByText(/^R\$\s900$/)).toBeInTheDocument();
     expect(screen.getByText('150')).toBeInTheDocument();
     expect(screen.getByText('10,0 km/l')).toBeInTheDocument();
+  });
+
+  describe('aberto por um aviso', () => {
+    const rolar = vi.fn();
+    beforeEach(() => { rolar.mockReset(); Element.prototype.scrollIntoView = rolar; });
+    const aviso = (abastecimentoId: number | null, cancelado = false): LinkAviso => ({ placa: 'ABC1D23', abastecimentoId, cancelado });
+
+    it('destaca a compra e rola até ela, mesmo além das 20 primeiras', async () => {
+      fonte.buscar.mockResolvedValue(dados({ compras: Array.from({ length: 30 }, (_, i) => compra(i + 1, { data_hora: horasAtras(i + 1) })) }));
+      montar({ aviso: aviso(25) });
+      const linhas = await lista();
+      const destacadas = linhas.getAllByRole('row').filter((l) => l.getAttribute('aria-current') === 'true');
+      expect(destacadas).toHaveLength(1);
+      expect(destacadas[0]).toHaveTextContent('POSTO 25');
+      expect(rolar).toHaveBeenCalledTimes(1);
+    });
+
+    it('explica o cancelamento', async () => {
+      montar({ aviso: aviso(99, true) });
+      expect(await screen.findByText('Este abastecimento foi cancelado e o saldo voltou ao cartão')).toBeInTheDocument();
+    });
+
+    it('avisa quando a compra não está mais na lista, e só no período inicial', async () => {
+      montar({ aviso: aviso(99) });
+      expect(await screen.findByText('Este abastecimento não está mais na lista')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '7 dias' }));
+      expect(screen.queryByText('Este abastecimento não está mais na lista')).toBeNull();
+    });
+
+    it('sem compra indicada, abre normalmente', async () => {
+      montar({ aviso: aviso(null) });
+      await lista();
+      expect(screen.queryByText(/Este abastecimento/)).toBeNull();
+      expect(rolar).not.toHaveBeenCalled();
+    });
   });
 
   it('mostra previsão e última recarga', async () => {

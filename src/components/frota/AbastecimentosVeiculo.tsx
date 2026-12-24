@@ -10,17 +10,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAbastecimentosVeiculo, type DetalheAbastecimentos } from '@/hooks/useAbastecimentosVeiculo';
 import { ehEquipamento } from '@/lib/consumo';
 import { dataHoraCurta, decimal, previsaoSaldo, reais, reaisCurto } from '@/lib/formato';
+import type { LinkAviso } from '@/lib/linkAviso';
 import { INICIO_SALDOS, type PeriodoId } from '@/lib/periodo';
 import { cn } from '@/lib/utils';
 import type { VehicleWithDetails } from '@/types/vehicle';
+
+/** Todo aviso é de compra recente: está neste período. */
+const PERIODO_INICIAL: PeriodoId = '30d';
 
 interface AbastecimentosVeiculoProps {
   veiculo: VehicleWithDetails;
   /** Oculta também o que permitiria deduzir o saldo: previsão, recargas e ajustes. */
   ocultarSaldo: boolean;
+  /** A compra a destacar, quando a tela foi aberta por um aviso push. */
+  aviso?: LinkAviso;
 }
 
-function Conteudo({ detalhe, veiculo, ocultarSaldo }: AbastecimentosVeiculoProps & { detalhe: DetalheAbastecimentos }) {
+function Conteudo({ detalhe, veiculo, ocultarSaldo, aviso }: AbastecimentosVeiculoProps & { detalhe: DetalheAbastecimentos }) {
   const { painel, diasRestantes, ultimaRecarga } = detalhe;
   if (!detalhe.carregado) return <Aviso>O histórico deste veículo ainda não foi carregado</Aviso>;
 
@@ -28,8 +34,14 @@ function Conteudo({ detalhe, veiculo, ocultarSaldo }: AbastecimentosVeiculoProps
   const equipamento = ehEquipamento(veiculo.plate);
   const porDia = ocultarSaldo ? painel.porDia.map((d) => ({ ...d, recarregado: 0 })) : painel.porDia;
 
+  const destaqueId = aviso?.abastecimentoId ?? undefined;
+  const sumiu = destaqueId !== undefined && !aviso?.cancelado && painel.periodo.id === PERIODO_INICIAL
+    && !painel.compras.some((c) => c.id === destaqueId);
+
   return (
     <>
+      {aviso?.cancelado && <Aviso>Este abastecimento foi cancelado e o saldo voltou ao cartão</Aviso>}
+      {sumiu && <Aviso>Este abastecimento não está mais na lista</Aviso>}
       {painel.desatualizado && <Aviso alerta>Abastecimentos desatualizados</Aviso>}
       {painel.atrasados > 0 && !painel.desatualizado && (
         <Aviso alerta>Veículo sem atualização há mais de 2 horas: os números podem estar incompletos</Aviso>
@@ -68,14 +80,14 @@ function Conteudo({ detalhe, veiculo, ocultarSaldo }: AbastecimentosVeiculoProps
       )}
 
       <ConsumoDiarioChart dados={porDia} />
-      <ListaAbastecimentos key={painel.periodo.id} compras={painel.compras} doVeiculo />
+      <ListaAbastecimentos key={painel.periodo.id} compras={painel.compras} doVeiculo destaqueId={destaqueId} />
       {!ocultarSaldo && painel.ajustes.length > 0 && <ListaAjustes itens={painel.ajustes} doVeiculo />}
     </>
   );
 }
 
-export function AbastecimentosVeiculo({ veiculo, ocultarSaldo }: AbastecimentosVeiculoProps) {
-  const [periodoId, setPeriodoId] = useState<PeriodoId>('30d');
+export function AbastecimentosVeiculo({ veiculo, ocultarSaldo, aviso }: AbastecimentosVeiculoProps) {
+  const [periodoId, setPeriodoId] = useState<PeriodoId>(PERIODO_INICIAL);
   const { detalhe, isLoading, isError } = useAbastecimentosVeiculo(veiculo, periodoId);
 
   return (
@@ -91,7 +103,7 @@ export function AbastecimentosVeiculo({ veiculo, ocultarSaldo }: AbastecimentosV
           <Skeleton className="h-64 rounded-2xl" />
         </div>
       )}
-      {detalhe && <Conteudo detalhe={detalhe} veiculo={veiculo} ocultarSaldo={ocultarSaldo} />}
+      {detalhe && <Conteudo detalhe={detalhe} veiculo={veiculo} ocultarSaldo={ocultarSaldo} aviso={aviso} />}
     </div>
   );
 }

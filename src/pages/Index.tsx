@@ -21,6 +21,7 @@ import { useBalanceUpdateAlert } from '@/hooks/useBalanceUpdateAlert';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { SortControl } from '@/components/frota/SortControl';
+import { VeiculoDoAviso } from '@/components/frota/VeiculoDoAviso';
 import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 import type { FleetTab, VehicleWithDetails, SortOption } from '@/types/vehicle';
 
@@ -472,6 +473,7 @@ const Index = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <VeiculoDoAviso />
     </DashboardLayout>
   );
 };

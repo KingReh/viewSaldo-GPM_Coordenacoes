@@ -22,7 +22,7 @@ Sistema PWA mobile-first de consulta de saldo de combustível e gestão de abast
 
 O **Frota GPM** é uma aplicação web progressiva (PWA) desenvolvida para atender condutores e gestores de frota da COMPESA. O sistema consome dados do banco de dados Supabase — alimentado automaticamente, a cada minuto, pela API da Neo Frota — e apresenta informações como saldo de combustível, modelo, fabricante e tipo de frota para cada veículo.
 
-O app funciona 100% no navegador, pode ser instalado na tela inicial de smartphones (iOS/Android) e envia **notificações push** via OneSignal sempre que há recarga de saldo na frota.
+O app funciona 100% no navegador, pode ser instalado na tela inicial de smartphones (iOS/Android) e envia **notificações push** via OneSignal de abastecimentos, recargas e estornos, só dos veículos das coordenações que cada aparelho acompanha.
 
 ---
 
@@ -77,8 +77,11 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 
 ### 8. Notificações Push
 - Integração com **OneSignal** para push notifications via web.
-- Agendamento no Supabase (`gpm-notificar-saldos`) detecta recargas em `gpm_saldo_eventos` e envia um único aviso por leva, depois de 10 minutos sem novas recargas.
-- Edge Function (`send-push-notification`) envia notificação a todos os dispositivos inscritos.
+- Quatro avisos: **abastecimento**, **recarga**, **recargas em lote** (três ou mais cartões em 3 minutos) e **estorno**.
+- Cada aparelho recebe só os veículos das coordenações marcadas no seletor da página inicial. Nenhuma marcada: toda a frota. O painel registra a seleção ao abrir e a cada mudança.
+- Tocar em um abastecimento ou estorno abre o veículo com a compra em destaque; em uma recarga, a página inicial.
+- Nada é enviado das 22h às 6h: o que ficou pendente sai depois das 6h.
+- Recarga de mesmo valor que uma compra das últimas 24 horas espera a conferência na Neo (até 20 minutos), para um estorno não sair como recarga.
 
 ### 9. Dica do Dia
 - Edge Function (`get-driving-tips`) busca dicas de direção segura de uma Google Sheets.
@@ -120,8 +123,8 @@ graph TB
         RT["Realtime\n(WebSocket)"]
         COL["Edge Function\nneo-coletar (Frota Sul)"]
         CAB["Edge Function\ngpm-coletar-abastecimentos"]
-        TRG["Agendamento\n(gpm-notificar-saldos)"]
-        EF1["Edge Function\nsend-push-notification"]
+        FILA["Fila de avisos e aparelhos\n(gpm_notificacoes, gpm_push_aparelhos)"]
+        EF1["Edge Function\ngpm-notificar"]
         EF2["Edge Function\nget-driving-tips"]
     end
 
@@ -144,8 +147,9 @@ graph TB
     COL -- "Grava saldos" --> DB
     CAB -- "Até 3 placas por minuto" --> NEO
     CAB -- "Grava abastecimentos" --> DB
-    DB -- "Recargas" --> TRG
-    TRG -- "Invoca" --> EF1
+    APP -- "Coordenações do aparelho" --> FILA
+    DB -- "Compras, recargas e estornos" --> FILA
+    FILA -- "A cada minuto" --> EF1
     EF1 -- "POST /notifications" --> OS
     OS -- "Web Push" --> SW
     SW -- "Exibe" --> PUSH
@@ -197,7 +201,8 @@ src/
 supabase/
 └── functions/
     ├── gpm-coletar-abastecimentos/  # Abastecimentos de toda a frota, da API da Neo
-    ├── send-push-notification/   # Edge Function de push via OneSignal
+    ├── gpm-notificar/            # Avisos push por coordenação, via OneSignal
+    ├── send-push-notification/   # Aviso antigo de saldo, até a ativação de gpm-notificar
     └── get-driving-tips/         # Edge Function de dicas de direção
 ```
 
@@ -219,7 +224,7 @@ supabase/
 | RF-10 | O sistema deve permitir solicitar transferência de saldo entre veículos via modal wizard. | Alta |
 | RF-11 | O sistema deve enviar a solicitação de transferência via WhatsApp (prioritário) ou E-mail ao gestor de frota. | Alta |
 | RF-12 | O sistema deve validar que o valor de transferência não exceda o saldo disponível do veículo de origem. | Alta |
-| RF-13 | O sistema deve enviar notificações push a todos os dispositivos inscritos quando houver recarga de saldo na frota. | Alta |
+| RF-13 | O sistema deve enviar notificações push de abastecimentos, recargas e estornos, a cada dispositivo só dos veículos das coordenações marcadas nele. | Alta |
 | RF-14 | O sistema deve exibir uma dica de direção segura aleatória (obtida de planilha externa). | Baixa |
 | RF-15 | O sistema deve funcionar como PWA instalável em iOS e Android. | Alta |
 | RF-16 | O sistema deve atualizar os dados automaticamente via Supabase Realtime (sem necessidade de reload manual). | Alta |
@@ -298,9 +303,9 @@ supabase/
 ### CT-10 — Notificações Push
 | Item | Detalhe |
 |---|---|
-| **Pré-condição** | Dispositivo inscrito no OneSignal; Edge Function `send-push-notification` ativa. |
-| **Passos** | 1. Recarregar o cartão de um veículo na Neo Frota. 2. Aguardar cerca de 12 minutos. |
-| **Resultado Esperado** | Uma única notificação push é recebida no dispositivo com o título "COMPESA Frota GPM" e mensagem de atualização de saldo. |
+| **Pré-condição** | Dispositivo inscrito no OneSignal e registrado, com uma coordenação marcada; `gpm-notificar` em modo `ativo`; entre 6h e 22h. |
+| **Passos** | 1. Recarregar o cartão de um veículo da coordenação e o de outra. 2. Aguardar cerca de 5 minutos. |
+| **Resultado Esperado** | Uma notificação com a placa, o valor e o saldo do veículo da coordenação marcada; nenhuma do outro. Ao tocar, abre a página inicial. |
 
 ### CT-11 — Instalação PWA (iOS)
 | Item | Detalhe |
@@ -356,11 +361,11 @@ supabase/
 |---|---|
 | **Projeto** | `xsavrqjqiqohqxcnrjes` |
 | **Banco de Dados** | PostgreSQL 15+ gerenciado pelo Supabase |
-| **Tabelas Principais** | `neo_disponiveis` e `neo_coleta` (somente leitura; gravadas pela função `neo-coletar`, do Frota Sul), `gpm_saldo_eventos` (do Gestão Frota), `gpm_abastecimentos` e `gpm_abastecimento_coleta` (gravadas pela função `gpm-coletar-abastecimentos`), `vehicles`, `coordinations`, `vehicle_images`, `gestor_frota`, `push_notifications_log`, `push_subscriptions`, `user_preferences`, `bd_ativo` |
+| **Tabelas Principais** | `neo_disponiveis` e `neo_coleta` (somente leitura; gravadas pela função `neo-coletar`, do Frota Sul), `gpm_saldo_eventos` (do Gestão Frota), `gpm_abastecimentos` e `gpm_abastecimento_coleta` (gravadas pela função `gpm-coletar-abastecimentos`), `gpm_push_aparelhos`, `gpm_notificacoes`, `gpm_notificacao_envios` e `gpm_notificacao_config` (avisos push, sem acesso público), `vehicles`, `coordinations`, `vehicle_images`, `gestor_frota`, `push_notifications_log`, `push_subscriptions`, `user_preferences`, `bd_ativo` |
 | **Realtime** | Habilitado para `neo_disponiveis` e `neo_coleta` |
-| **Edge Functions** | 3 funções ativas: `gpm-coletar-abastecimentos`, `send-push-notification`, `get-driving-tips` |
+| **Edge Functions** | `gpm-coletar-abastecimentos`, `gpm-notificar`, `get-driving-tips` e, até a ativação dos novos avisos, `send-push-notification` |
 | **Row Level Security** | RLS habilitado nas tabelas sensíveis |
-| **Agendamentos** | `gpm-notificar-saldos` (a cada minuto) para disparo de push notifications; `gpm-coletar-abastecimentos` (a cada minuto) |
+| **Agendamentos** | `gpm-coletar-abastecimentos` e `gpm-notificar` (a cada minuto); `gpm-limpar-notificacoes` (diário, histórico de 90 dias); `gpm-notificar-saldos` (aviso antigo, até a ativação dos novos) |
 
 ### Coletor de Abastecimentos
 
@@ -370,12 +375,20 @@ A função `gpm-coletar-abastecimentos` consulta a API da Neo e grava em `gpm_ab
 - **Desligar:** `select cron.unschedule('gpm-coletar-abastecimentos');`. Faça isso se `neo_coleta.erro` citar limite de requisições: o limite da Neo é dividido com o coletor de saldos, que atende outros sites.
 - **Privacidade:** o site não tem login. Condutor, número do cartão, posto e horário podem ser lidos por qualquer pessoa com o endereço.
 
+### Avisos push
+
+A função `gpm-notificar` tem três modos: `silencioso` (só registra o que enviaria), `teste` (só os aparelhos indicados) e `ativo`. O que aconteceu antes da troca de modo não é enviado.
+
+- **Trocar de modo:** `select gpm_definir_modo_avisos('ativo');` ou `select gpm_definir_modo_avisos('teste', array['<ID da inscrição>']::uuid[]);`
+- **Situação dos envios:** `select situacao, count(*) from gpm_notificacao_envios group by 1;`. Aceito pela OneSignal não quer dizer entregue no aparelho.
+- **Descartados:** `select tipo, motivo, count(*) from gpm_notificacoes where motivo is not null group by 1, 2;`
+
 ### Edge Functions — Variáveis de Ambiente (Secrets)
 
 | Variável | Descrição |
 |---|---|
-| `ONESIGNAL_APP_ID` | ID do app OneSignal |
-| `ONESIGNAL_REST_API_KEY` | Chave da REST API do OneSignal |
+| `ONESIGNAL_GPM_REST_API_KEY` | Chave da REST API do app "Frota GPM COMPESA", usada por `gpm-notificar` |
+| `ONESIGNAL_APP_ID` e `ONESIGNAL_REST_API_KEY` | Usadas só pelo aviso antigo (`send-push-notification`) |
 | `SISATEC_CODIGO` e `SISATEC_KEY` | Acesso à API da Neo (compartilhado com `neo-coletar`) |
 | `SUPABASE_URL` | URL do projeto Supabase |
 | `SUPABASE_ANON_KEY` | Chave anônima do Supabase |
@@ -387,8 +400,8 @@ A função `gpm-coletar-abastecimentos` consulta a API da Neo e grava em `gpm_ab
 |---|---|
 | **Plataforma** | Web Push (Safari, Chrome, Firefox, Edge) |
 | **Service Worker** | `OneSignalSDKWorker.js` na raiz pública |
-| **Segmento** | `Total Subscriptions` (todos os inscritos) |
-| **Tópico** | `fuel-balance-update` (coalescing de notificações duplicadas) |
+| **Destinatários** | Inscrições indicadas uma a uma, conforme as coordenações de cada aparelho |
+| **Tópicos** | `gpm-abastecimento`, `gpm-recarga` e `gpm-estorno`: um aviso novo substitui na bandeja só o anterior do mesmo tipo |
 
 ### Requisitos do Navegador
 

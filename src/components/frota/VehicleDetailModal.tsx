@@ -25,12 +25,15 @@ import { Separator } from '@/components/ui/separator';
 import type { VehicleWithDetails } from '@/types/vehicle';
 import { cn } from '@/lib/utils';
 import { isBalanceMasked } from '@/lib/maskedPlates';
+import type { LinkAviso } from '@/lib/linkAviso';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 
 interface VehicleDetailModalProps {
   vehicle: VehicleWithDetails | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Preenchido quando o detalhe foi aberto por um aviso push. */
+  aviso?: LinkAviso;
 }
 
 const FIELD_TOOLTIPS: Record<string, string> = {
@@ -57,7 +60,7 @@ function DetailRow({ icon: Icon, label, value, className }: { icon: React.Elemen
   );
 }
 
-export function VehicleDetailModal({ vehicle, open, onOpenChange }: VehicleDetailModalProps) {
+export function VehicleDetailModal({ vehicle, open, onOpenChange, aviso }: VehicleDetailModalProps) {
   const { preferences, toggleFavorite } = useUserPreferences();
   const { toast } = useToast();
   const { records: maintenanceRecords } = useVehicleMaintenance();
@@ -242,7 +245,7 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange }: VehicleDetai
             </div>
           )}
 
-          <AbastecimentosVeiculo key={vehicle.plate} veiculo={vehicle} ocultarSaldo={masked} />
+          <AbastecimentosVeiculo key={vehicle.plate} veiculo={vehicle} ocultarSaldo={masked} aviso={aviso} />
 
           <div className="space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">

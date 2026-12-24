@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { Abastecimento } from '@/lib/consumo';
 import { dataHoraCurta, decimal, reais } from '@/lib/formato';
+import { cn } from '@/lib/utils';
 import { Bloco } from './Bloco';
 
 const PASSO = 20;
+const DESTAQUE = 'rounded-lg bg-primary/10 px-2 ring-1 ring-inset ring-primary';
 const valorDe = (c: Abastecimento) => (c.valor === null ? '—' : reais(c.valor));
 const litrosDe = (c: Abastecimento) => (c.litros === null ? '—' : `${decimal(c.litros)} L`);
 const precoDe = (c: Abastecimento) => (c.preco_litro === null ? '—' : reais(c.preco_litro));
@@ -17,10 +19,17 @@ interface ListaAbastecimentosProps {
   compras: Abastecimento[];
   /** Lista de um só veículo: troca placa e combustível por preço por litro e km. */
   doVeiculo?: boolean;
+  /** Compra a destacar: a lista abre até ela e rola a tela. */
+  destaqueId?: number;
 }
 
-export function ListaAbastecimentos({ compras, doVeiculo }: ListaAbastecimentosProps) {
-  const [limite, setLimite] = useState(PASSO);
+export function ListaAbastecimentos({ compras, doVeiculo, destaqueId }: ListaAbastecimentosProps) {
+  const [limite, setLimite] = useState(() => {
+    const posicao = compras.findIndex((c) => c.id === destaqueId);
+    return Math.max(1, Math.ceil((posicao + 1) / PASSO)) * PASSO;
+  });
+  const rolarAte = useCallback((linha: HTMLElement | null) => linha?.scrollIntoView({ block: 'center' }), []);
+  const destacar = (c: Abastecimento) => (c.id === destaqueId ? { ref: rolarAte, 'aria-current': true as const } : {});
   const isMobile = useIsMobile();
   const visiveis = compras.slice(0, limite);
   const restantes = compras.length - visiveis.length;
@@ -30,7 +39,7 @@ export function ListaAbastecimentos({ compras, doVeiculo }: ListaAbastecimentosP
       {isMobile ? (
         <ul className="divide-y divide-border">
           {visiveis.map((c) => (
-            <li key={c.id} className="py-4 first:pt-0 min-w-0">
+            <li key={c.id} {...destacar(c)} className={cn('py-4 min-w-0', c.id === destaqueId ? DESTAQUE : 'first:pt-0')}>
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-mono font-semibold text-foreground">{doVeiculo ? dataHoraCurta(c.data_hora) : c.placa}</span>
                 <span className="text-sm font-mono text-foreground">{valorDe(c)}</span>
@@ -71,7 +80,7 @@ export function ListaAbastecimentos({ compras, doVeiculo }: ListaAbastecimentosP
             </TableHeader>
             <TableBody>
               {visiveis.map((c) => (
-                <TableRow key={c.id} className="text-xs xl:text-sm">
+                <TableRow key={c.id} {...destacar(c)} className={cn('text-xs xl:text-sm', c.id === destaqueId && DESTAQUE)}>
                   <TableCell className="p-2 font-mono whitespace-nowrap">{dataHoraCurta(c.data_hora)}</TableCell>
                   {!doVeiculo && <TableCell className="p-2 font-mono whitespace-nowrap">{c.placa}</TableCell>}
                   <TableCell className="p-2 font-mono whitespace-nowrap text-right">{valorDe(c)}</TableCell>
