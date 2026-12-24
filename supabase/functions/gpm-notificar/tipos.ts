@@ -33,3 +33,46 @@ export type Notificacao = Base & (
 );
 
 export type Mensagem = { titulo: string; corpo: string; url: string; topico: string };
+
+export type Modo = 'silencioso' | 'teste' | 'ativo';
+
+export type Config = {
+  modo: Modo;
+  /** O que foi registrado antes deste instante não é enviado. */
+  modo_desde: string;
+  aparelhos_teste: string[];
+  silencio_de: string;
+  silencio_ate: string;
+};
+
+export type Aparelho = {
+  inscricao_id: string;
+  /** Vazio: toda a frota. */
+  coordenacoes: string[];
+};
+
+export type Estado = {
+  /** Da mais antiga para a mais nova. */
+  pendentes: Notificacao[];
+  /** Chaves das compras com estorno registrado. */
+  estornadas: string[];
+  /** Placa → última consulta bem-sucedida à Neo. */
+  revisoes: Record<string, string>;
+  /** Placa → coordenação do cadastro. */
+  coordenacoes: Record<string, string>;
+  aparelhos: Aparelho[];
+};
+
+export type NovoEnvio = {
+  tipo: Tipo;
+  notificacoes: number[];
+  destinatarios: string[];
+  mensagem: Mensagem;
+  expira_em: string | null;
+};
+
+export type Plano = {
+  envios: NovoEnvio[];
+  /** Saem da fila. Sem motivo: entraram em algum envio. */
+  resolvidas: { id: number; motivo: string | null }[];
+};
