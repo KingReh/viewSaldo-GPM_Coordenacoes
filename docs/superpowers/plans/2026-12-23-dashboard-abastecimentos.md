@@ -34,7 +34,7 @@
 | Arquivo | Responsabilidade |
 |---|---|
 | `supabase/migrations/20261224012600_gpm_abastecimentos.sql` | Tabelas, permissões, segredo e função de acionamento |
-| `supabase/migrations/20261224130000_gpm_abastecimentos_agendar.sql` | Agendamento |
+| `supabase/migrations/20261224013232_gpm_abastecimentos_agendar.sql` | Agendamento |
 | `supabase/functions/gpm-coletar-abastecimentos/{tipos,normalizar,regras,neo,coleta,repositorio,index}.ts` | Coletor |
 | `src/lib/periodo.ts` | Períodos e dias em Recife |
 | `src/lib/consumo.ts` | Cálculos puros |
@@ -206,7 +206,7 @@ export function executar(d: { repo: Repositorio; cliente: Cliente; chave: string
 ### Task 3: Publicar o coletor
 
 **Files:**
-- Create: `supabase/functions/gpm-coletar-abastecimentos/{repositorio,index}.ts`, `supabase/migrations/20261224130000_gpm_abastecimentos_agendar.sql`
+- Create: `supabase/functions/gpm-coletar-abastecimentos/{repositorio,index}.ts`, `supabase/migrations/20261224013232_gpm_abastecimentos_agendar.sql`
 - Modify: `supabase/config.toml` (`[functions.gpm-coletar-abastecimentos]`, `verify_jwt = false`)
 
 **Interfaces:** Consumes: `Repositorio`, `criarCliente`, `executar` (Tarefa 2) e o banco (Tarefa 1). Produces: tabelas preenchidas.

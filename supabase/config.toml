@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.get-driving-tips]
 verify_jwt = false
+
+[functions.gpm-coletar-abastecimentos]
+verify_jwt = false
