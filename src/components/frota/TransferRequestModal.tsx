@@ -30,6 +30,16 @@ import {
   formatValueBR,
 } from '@/lib/whatsapp';
 import { parseBalance } from '@/lib/balance';
+import {
+  calcularVariacoes,
+  lerValor,
+  pedidoValido,
+  problemaDaSolicitacao,
+  transferenciaValida,
+  type BalanceRequestItem,
+  type Solicitacao,
+  type TransferItem,
+} from '@/lib/transferencia';
 import { NativePlateSelect } from './NativePlateSelect';
 import type { VehicleWithDetails, Coordination } from '@/types/vehicle';
 import {
@@ -48,17 +58,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface TransferItem {
-  fromPlate: string;
-  toPlate: string;
-  value: string;
-}
-
-interface BalanceRequestItem {
-  plate: string;
-  value: string;
-}
-
 interface TransferRequestModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -69,12 +68,6 @@ interface TransferRequestModalProps {
 
 const emptyTransfer = (): TransferItem => ({ fromPlate: '', toPlate: '', value: '' });
 const emptyBalanceRequest = (): BalanceRequestItem => ({ plate: '', value: '' });
-
-function parseMonetaryInput(raw: string): number {
-  const cleaned = raw.replace(/[^\d,]/g, '').replace(',', '.');
-  const val = parseFloat(cleaned);
-  return isNaN(val) ? 0 : val;
-}
 
 /** Tiny inline component showing current → projected balance */
 function BalanceFeedback({
@@ -201,39 +194,15 @@ export function TransferRequestModal({
     return names.length > 0 ? names.join('/') : 'GPM';
   }, [coordinations, selectedCoordinations]);
 
-  // Separate deltas per section so they don't interfere
-  const transferDeltas = useMemo(() => {
-    const deltas: Record<string, number> = {};
-    transfers.forEach((t) => {
-      const val = parseMonetaryInput(t.value);
-      if (val > 0 && t.fromPlate) {
-        deltas[t.fromPlate] = (deltas[t.fromPlate] || 0) - val;
-      }
-      if (val > 0 && t.toPlate) {
-        deltas[t.toPlate] = (deltas[t.toPlate] || 0) + val;
-      }
-    });
-    return deltas;
-  }, [transfers]);
-
-  const balanceDeltas = useMemo(() => {
-    const deltas: Record<string, number> = {};
-    balanceRequests.forEach((b) => {
-      const val = parseMonetaryInput(b.value);
-      if (val > 0 && b.plate) {
-        deltas[b.plate] = (deltas[b.plate] || 0) + val;
-      }
-    });
-    return deltas;
-  }, [balanceRequests]);
-
-  const combinedDeltas = useMemo(() => {
-    const deltas: Record<string, number> = { ...transferDeltas };
-    Object.entries(balanceDeltas).forEach(([plate, val]) => {
-      deltas[plate] = (deltas[plate] || 0) + val;
-    });
-    return deltas;
-  }, [transferDeltas, balanceDeltas]);
+  const solicitacao = useMemo<Solicitacao>(
+    () => ({ querTransferir: wantTransfer, querSaldo: wantBalance, transferencias: transfers, pedidos: balanceRequests }),
+    [wantTransfer, wantBalance, transfers, balanceRequests]
+  );
+  const combinedDeltas = useMemo(() => calcularVariacoes(solicitacao), [solicitacao]);
+  const problema = useMemo(
+    () => problemaDaSolicitacao(solicitacao, Object.fromEntries(vehicles.map((v) => [v.plate, parseBalance(v.balance)]))),
+    [solicitacao, vehicles]
+  );
 
   const resetForm = useCallback(() => {
     setStep(1);
@@ -252,35 +221,17 @@ export function TransferRequestModal({
   };
 
   // --- Step 1 validation ---
-  const step1Valid = useMemo(() => {
-    if (!userName.trim()) return false;
-    if (!wantTransfer && !wantBalance) return false;
-    if (wantTransfer) {
-      const hasValid = transfers.some(
-        (t) => t.fromPlate && t.toPlate && t.fromPlate !== t.toPlate && parseMonetaryInput(t.value) > 0
-      );
-      if (!hasValid) return false;
-    }
-    if (wantBalance) {
-      const hasValid = balanceRequests.some(
-        (b) => b.plate && parseMonetaryInput(b.value) > 0
-      );
-      if (!hasValid) return false;
-    }
-    return true;
-  }, [userName, wantTransfer, wantBalance, transfers, balanceRequests]);
+  const step1Valid = Boolean(userName.trim()) && !problema;
 
   // --- Build message lines helpers ---
   const buildTransferLines = useCallback((lines: string[]) => {
     if (!wantTransfer) return;
-    const validTransfers = transfers.filter(
-      (t) => t.fromPlate && t.toPlate && t.fromPlate !== t.toPlate && parseMonetaryInput(t.value) > 0
-    );
+    const validTransfers = transfers.filter(transferenciaValida);
     if (validTransfers.length > 0) {
       lines.push('');
       lines.push('Transferência entre veículos:');
       validTransfers.forEach((t) => {
-        const val = formatValueBR(parseMonetaryInput(t.value));
+        const val = formatValueBR(lerValor(t.value));
         lines.push(`(${t.fromPlate} = ${val}) para ${t.toPlate}`);
       });
     }
@@ -288,14 +239,12 @@ export function TransferRequestModal({
 
   const buildBalanceLines = useCallback((lines: string[]) => {
     if (!wantBalance) return;
-    const validRequests = balanceRequests.filter(
-      (b) => b.plate && parseMonetaryInput(b.value) > 0
-    );
+    const validRequests = balanceRequests.filter(pedidoValido);
     if (validRequests.length > 0) {
       lines.push('');
       lines.push('Solicitação de Saldo:');
       validRequests.forEach((b) => {
-        const val = formatValueBR(parseMonetaryInput(b.value));
+        const val = formatValueBR(lerValor(b.value));
         lines.push(`${b.plate} = ${val}`);
       });
     }
@@ -364,30 +313,6 @@ export function TransferRequestModal({
 
   // --- Transfer list helpers ---
   const updateTransfer = (idx: number, field: keyof TransferItem, value: string) => {
-    if (field === 'value') {
-      const numVal = parseMonetaryInput(value);
-      const currentTransfer = transfers[idx];
-      if (numVal > 0 && currentTransfer.fromPlate) {
-        const vehicle = vehicles.find((v) => v.plate === currentTransfer.fromPlate);
-        const currentBalance = vehicle ? parseBalance(vehicle.balance) : 0;
-        const otherDeltas = transfers.reduce((acc, t, i) => {
-          if (i === idx) return acc;
-          const v = parseMonetaryInput(t.value);
-          if (v > 0 && t.fromPlate === currentTransfer.fromPlate) return acc - v;
-          if (v > 0 && t.toPlate === currentTransfer.fromPlate) return acc + v;
-          return acc;
-        }, 0);
-        const balanceDeltaForOrigin = balanceDeltas[currentTransfer.fromPlate] || 0;
-        if (currentBalance + otherDeltas + balanceDeltaForOrigin - numVal < 0) {
-          toast({
-            title: 'Valor inválido',
-            description: `O veículo ${currentTransfer.fromPlate} ficaria com saldo negativo. Saldo disponível: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(currentBalance + otherDeltas + balanceDeltaForOrigin)}`,
-            variant: 'destructive',
-          });
-          return;
-        }
-      }
-    }
     setTransfers((prev) => prev.map((t, i) => (i === idx ? { ...t, [field]: value } : t)));
   };
 
@@ -682,6 +607,11 @@ export function TransferRequestModal({
 
             {/* Ordered blocks */}
             {orderedBlocks}
+
+            {/* O que falta: o botão desabilitado sozinho não diz */}
+            {(wantTransfer || wantBalance) && problema && (
+              <p role="status" className="text-xs text-[hsl(var(--balance-medium))]">{problema}</p>
+            )}
 
             {/* Next */}
             <Button

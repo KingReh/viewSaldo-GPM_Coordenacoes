@@ -1,21 +1,13 @@
 import * as React from 'react';
 import { Car, Info, Fuel, Zap, Star, Wrench, Copy, Check } from 'lucide-react';
-import {
-  differenceInYears,
-  differenceInMonths,
-  differenceInDays,
-  addYears,
-  addMonths,
-  parseISO,
-  isValid,
-} from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CoordinationBadge } from './CoordinationBadge';
 import { cn } from '@/lib/utils';
-import { parseBalance } from '@/lib/balance';
+import { corDoSaldo, parseBalance } from '@/lib/balance';
+import { formatDaysSince } from '@/lib/manutencao';
 import { simplifyFuelType } from '@/lib/fuel';
 import { isBalanceMasked } from '@/lib/maskedPlates';
 import type { VehicleWithDetails } from '@/types/vehicle';
@@ -85,11 +77,8 @@ export function VehicleCard({
 
   const balanceText = masked ? '••••••' : balanceValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  const getBalanceColor = () => {
-    if (balanceValue <= 0) return "text-rose-400";
-    if (balanceValue < 150) return "text-amber-400";
-    return "text-foreground group-hover:text-primary transition-colors";
-  };
+  const getBalanceColor = () =>
+    corDoSaldo(vehicle.balance) ?? "text-foreground group-hover:text-primary transition-colors";
 
   const handleCopyPlate = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -177,7 +166,7 @@ export function VehicleCard({
               ) : (
                 <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground/30">
                   <Car className="w-16 h-16" />
-                  <span className="text-[10px] uppercase tracking-widest font-black">No Visualization</span>
+                  <span className="text-[10px] uppercase tracking-widest font-black">Sem imagem</span>
                 </div>
               )}
             </div>
@@ -507,39 +496,3 @@ export function VehicleCard({
   );
 }
 
-function formatDaysSince(iso: string | null | undefined): string {
-  if (!iso) return 'data indisponível';
-
-  let entry: Date;
-  if (iso instanceof Date) {
-    entry = iso;
-  } else if (typeof iso === 'string') {
-    entry = parseISO(iso);
-    if (!isValid(entry)) entry = new Date(iso);
-  } else {
-    entry = new Date(iso);
-  }
-
-  if (!isValid(entry) || isNaN(entry.getTime())) return 'data indisponível';
-
-  const now = new Date();
-  if (entry > now) return 'menos de 1 dia';
-
-  const years = differenceInYears(now, entry);
-  const afterYears = addYears(entry, years);
-
-  const months = differenceInMonths(now, afterYears);
-  const afterMonths = addMonths(afterYears, months);
-
-  const days = differenceInDays(now, afterMonths);
-
-  const parts: string[] = [];
-  if (years > 0) parts.push(`${years} ${years === 1 ? 'ano' : 'anos'}`);
-  if (months > 0) parts.push(`${months} ${months === 1 ? 'mês' : 'meses'}`);
-  if (days > 0) parts.push(`${days} ${days === 1 ? 'dia' : 'dias'}`);
-
-  if (parts.length === 0) return 'menos de 1 dia';
-  if (parts.length === 1) return parts[0];
-  if (parts.length === 2) return `${parts[0]} e ${parts[1]}`;
-  return `${parts[0]}, ${parts[1]} e ${parts[2]}`;
-}

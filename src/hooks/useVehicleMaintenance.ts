@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { isSupabaseConfigured, supabase } from '@/integrations/supabase/client';
 import { MOCK_MAINTENANCE_RECORDS } from '@/lib/mockData';
 
 export interface VehicleMaintenance {
@@ -33,6 +33,7 @@ interface UpdatePayload {
 const QUERY_KEY = ['vehicle_maintenance'];
 const LOCAL_STORAGE_KEY = 'local_vehicle_maintenance';
 
+// Registros locais: só na demonstração, sem banco configurado.
 function getLocalRecords(): VehicleMaintenance[] {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -51,38 +52,35 @@ function saveLocalRecords(records: VehicleMaintenance[]) {
   }
 }
 
+const semResposta = () => new Error('O registro não está mais na lista de manutenção');
+
 export function useVehicleMaintenance() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: QUERY_KEY,
-    queryFn: async () => {
-      try {
-        const { data, error } = await (supabase as any)
-          .from('vehicle_maintenance')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (!error && data && data.length > 0) {
-          return data as VehicleMaintenance[];
-        }
-      } catch (err) {
-        console.warn('Using local maintenance data:', err);
-      }
-      return getLocalRecords();
+    queryFn: async (): Promise<VehicleMaintenance[]> => {
+      if (!isSupabaseConfigured) return getLocalRecords();
+      const { data, error } = await supabase
+        .from('vehicle_maintenance')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
     },
+    refetchInterval: (q) => (q.state.status === 'error' ? 30 * 1000 : false),
   });
+
+  // Também depois de um erro: outra pessoa pode ter mudado a lista.
+  const onSettled = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
 
   const addMutation = useMutation({
     mutationFn: async (payload: InsertPayload) => {
-      try {
-        const { error } = await (supabase as any)
-          .from('vehicle_maintenance')
-          .insert(payload);
-        if (!error) return;
-      } catch {
-        // Fall back to local
+      if (isSupabaseConfigured) {
+        const { error } = await supabase.from('vehicle_maintenance').insert(payload);
+        if (error) throw error;
+        return;
       }
-      const existing = getLocalRecords();
       const newRec: VehicleMaintenance = {
         id: 'm-' + Math.random().toString(36).substring(2, 9),
         plate: payload.plate,
@@ -95,50 +93,42 @@ export function useVehicleMaintenance() {
         identified_problems: payload.identified_problems,
         created_at: new Date().toISOString(),
       };
-      saveLocalRecords([newRec, ...existing]);
+      saveLocalRecords([newRec, ...getLocalRecords()]);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSettled,
   });
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, ...payload }: UpdatePayload & { id: string }) => {
-      try {
-        const { error } = await (supabase as any)
-          .from('vehicle_maintenance')
-          .update(payload)
-          .eq('id', id);
-        if (!error) return;
-      } catch {
-        // Fall back to local
+      if (isSupabaseConfigured) {
+        const { data, error } = await supabase.from('vehicle_maintenance').update(payload).eq('id', id).select('id');
+        if (error) throw error;
+        // O banco não acusa erro quando o registro já foi removido.
+        if (!data?.length) throw semResposta();
+        return;
       }
-      const existing = getLocalRecords();
-      const updated = existing.map(item => item.id === id ? { ...item, ...payload } : item);
-      saveLocalRecords(updated);
+      saveLocalRecords(getLocalRecords().map(item => item.id === id ? { ...item, ...payload } : item));
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSettled,
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      try {
-        const { error } = await (supabase as any)
-          .from('vehicle_maintenance')
-          .delete()
-          .eq('id', id);
-        if (!error) return;
-      } catch {
-        // Fall back to local
+      if (isSupabaseConfigured) {
+        const { error } = await supabase.from('vehicle_maintenance').delete().eq('id', id);
+        if (error) throw error;
+        return;
       }
-      const existing = getLocalRecords();
-      const filtered = existing.filter(item => item.id !== id);
-      saveLocalRecords(filtered);
+      saveLocalRecords(getLocalRecords().filter(item => item.id !== id));
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSettled,
   });
 
   return {
     records: query.data ?? [],
     isLoading: query.isLoading,
+    /** A lista não pôde ser lida: vazia aqui não quer dizer que não há veículo em manutenção. */
+    isError: query.isError && !query.data,
     add: addMutation.mutateAsync,
     isAdding: addMutation.isPending,
     update: updateMutation.mutateAsync,

@@ -39,7 +39,7 @@ interface VehicleDetailModalProps {
 const FIELD_TOOLTIPS: Record<string, string> = {
   'Tipo de Frota': 'Indica se o veículo é locado ou próprio da empresa.',
   'Combustível': 'Indica o tipo de combustível permitido para o veículo conforme registrado no CRLV.',
-  'Concessionária': 'Identifica a concessionária responsável pelo veículo.',
+  'Fabricante': 'Marca do veículo, como informada pela Neo.',
 };
 
 function DetailRow({ icon: Icon, label, value, className }: { icon: React.ElementType; label: string; value: string | null, className?: string }) {
@@ -60,11 +60,13 @@ function DetailRow({ icon: Icon, label, value, className }: { icon: React.Elemen
   );
 }
 
-export function VehicleDetailModal({ vehicle, open, onOpenChange, aviso }: VehicleDetailModalProps) {
+export function VehicleDetailModal({ vehicle: selecionado, open, onOpenChange, aviso }: VehicleDetailModalProps) {
   const { preferences, toggleFavorite } = useUserPreferences();
   const { toast } = useToast();
   const { records: maintenanceRecords } = useVehicleMaintenance();
-  const { data: allVehicles = [], undefinedVehicles = [] } = useVehicles({ selectedCoordinations: [], enableRealtime: false });
+  const { allVehicles } = useVehicles();
+  // Quem abre guarda o veículo do momento do toque: com o detalhe aberto, o saldo precisa continuar atual.
+  const vehicle = (selecionado && allVehicles.find((v) => v.plate === selecionado.plate)) ?? selecionado;
   const { data: coordinations = [] } = useCoordinations();
   const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false);
 
@@ -254,7 +256,7 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange, aviso }: Vehic
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <DetailRow icon={Car} label="Tipo de Frota" value={vehicle.fleet_type} />
               <DetailRow icon={Fuel} label="Combustível" value={vehicle.fuel_type} />
-              <DetailRow icon={Building2} label="Concessionária" value={vehicle.manufacturer} />
+              <DetailRow icon={Building2} label="Fabricante" value={vehicle.manufacturer} />
             </div>
           </div>
         </div>
@@ -283,7 +285,7 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange, aviso }: Vehic
       <MaintenanceModal
         open={maintenanceModalOpen}
         onOpenChange={setMaintenanceModalOpen}
-        vehicles={[...allVehicles, ...undefinedVehicles]}
+        vehicles={allVehicles}
         coordinations={coordinations}
         selectedCoordinations={[]}
         defaultTab={isInMaintenance ? 'panel' : 'request'}

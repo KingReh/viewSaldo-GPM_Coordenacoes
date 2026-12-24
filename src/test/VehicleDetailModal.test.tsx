@@ -3,11 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VehicleWithDetails } from '@/types/vehicle';
 
-const fonte = vi.hoisted(() => ({ buscar: vi.fn() }));
+const fonte = vi.hoisted(() => ({ buscar: vi.fn(), frota: [] as unknown[] }));
 vi.mock('@/lib/abastecimentos', async (original) => ({
   ...(await original<typeof import('@/lib/abastecimentos')>()), buscarAbastecimentos: fonte.buscar,
 }));
-vi.mock('@/hooks/useVehicles', () => ({ useVehicles: () => ({ data: [], undefinedVehicles: [], allVehicles: [] }) }));
+vi.mock('@/hooks/useVehicles', () => ({ useVehicles: () => ({ allVehicles: fonte.frota }) }));
 vi.mock('@/hooks/useCoordinations', () => ({ useCoordinations: () => ({ data: [] }) }));
 vi.mock('@/hooks/useVehicleMaintenance', () => ({ useVehicleMaintenance: () => ({ records: [] }) }));
 vi.mock('@/components/frota/MaintenanceModal', () => ({ MaintenanceModal: () => null }));
@@ -33,6 +33,7 @@ function montar(inicial: VehicleWithDetails | null) {
 
 describe('VehicleDetailModal', () => {
   beforeEach(() => {
+    fonte.frota = [];
     fonte.buscar.mockReset().mockResolvedValue({
       compras: [], eventos: [], coordenacaoPorPlaca: {}, revisoes: {}, coleta: { ultimoSucessoEm: null, pendentes: 0 },
     });
@@ -57,6 +58,14 @@ describe('VehicleDetailModal', () => {
     trocar(veiculo('XYZ9Z99'));
     expect(screen.getByRole('button', { name: '30 dias' })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(fonte.buscar).toHaveBeenLastCalledWith(expect.any(Date), 'XYZ9Z99'));
+  });
+
+  it('com o detalhe aberto, o saldo acompanha a frota', () => {
+    const atualizar = montar(veiculo('ABC1D23'));
+    expect(screen.getByText(/500,00/)).toBeInTheDocument();
+    fonte.frota = [{ ...veiculo('ABC1D23'), balance: '320,00' }];
+    atualizar(veiculo('ABC1D23'));
+    expect(screen.getByText(/320,00/)).toBeInTheDocument();
   });
 
   it('fechado não lê nada', () => {

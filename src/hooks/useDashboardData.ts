@@ -40,6 +40,8 @@ export interface DashboardData {
   isLoading: boolean;
 }
 
+const SEM_COORDENACAO = 'Sem coordenação';
+
 export function useDashboardData(selectedCoordinations: string[]) {
   const { allVehicles, isLoading } = useVehicles();
 
@@ -90,17 +92,16 @@ export function useDashboardData(selectedCoordinations: string[]) {
       if (fuelType) fuelTypeMap.set(fuelType, (fuelTypeMap.get(fuelType) || 0) + 1);
 
       // Coordination
-      if (d.coordination?.name && d.coordination.color) {
-        const key = d.coordination.name;
-        const existing = coordMap.get(key) || { name: key, color: d.coordination.color, count: 0, totalBalance: 0 };
-        existing.count++;
-        existing.totalBalance += balNum;
-        coordMap.set(key, existing);
-      }
+      // Quem não tem coordenação entra em um grupo próprio, para a soma fechar com o total da frota.
+      const key = d.coordination?.name || SEM_COORDENACAO;
+      const existing = coordMap.get(key) || { name: key, color: d.coordination?.color || '#94a3b8', count: 0, totalBalance: 0 };
+      existing.count++;
+      existing.totalBalance += balNum;
+      coordMap.set(key, existing);
 
       // Collect vehicle balance row
       vehicleBalances.push({
-        coordination: d.coordination?.name || 'Sem coordenação',
+        coordination: key,
         plate: d.plate,
         balance: balNum,
       });

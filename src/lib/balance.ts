@@ -21,6 +21,11 @@ export function getBalanceStatus(balance: string | null): BalanceStatus {
   return 'low';
 }
 
+/** Destaque do saldo baixo e do médio nas listas, pelas mesmas faixas do detalhe. Nulo: saldo sem alerta. */
+export function corDoSaldo(balance: string | null): string | null {
+  return { low: 'text-rose-400', medium: 'text-amber-400', high: null }[getBalanceStatus(balance)];
+}
+
 export function formatBalance(balance: string | null): string {
   if (!balance) return 'R$ 0,00';
   

@@ -35,11 +35,11 @@ import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 function DashboardPage() {
   const [selectedCoordinations, setSelectedCoordinations] = useState<string[]>([]);
   const { data: coordinations = [] } = useCoordinations();
-  const { data: vehicles = [], lastUpdated, isOutdated, isLoading: vehiclesLoading, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
+  const { data: vehicles = [], undefinedVehicles, lastUpdated, isOutdated, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
   const dashboard = useDashboardData(selectedCoordinations);
   const [periodoId, setPeriodoId] = useState<PeriodoId>('mes');
   const abastecimentos = useAbastecimentos(selectedCoordinations, periodoId);
-  const { records: maintenanceRecords } = useVehicleMaintenance();
+  const { records: maintenanceRecords, isError: manutencaoFalhou } = useVehicleMaintenance();
 
   const handleToggle = (id: string) => {
     setSelectedCoordinations(prev =>
@@ -84,8 +84,9 @@ function DashboardPage() {
       if (format === 'xlsx') exportToXLSX(exportOpts);
       else if (format === 'ods') exportToODS(exportOpts);
       else await exportToPDF(exportOpts);
-      if (abastecimentos.painel) toast.success('Arquivo exportado com sucesso!', { id: 'export' });
-      else toast.warning('Exportado sem os abastecimentos, que não puderam ser carregados', { id: 'export' });
+      const ausentes = [!abastecimentos.painel && 'os abastecimentos', manutencaoFalhou && 'a manutenção'].filter(Boolean);
+      if (ausentes.length === 0) toast.success('Arquivo exportado com sucesso!', { id: 'export' });
+      else toast.warning(`Exportado sem ${ausentes.join(' e ')}: não foi possível carregar`, { id: 'export' });
     } catch (err) {
       console.error(err);
       toast.error('Erro ao exportar. Tente novamente.', { id: 'export' });
@@ -324,7 +325,7 @@ function DashboardPage() {
       {/* Fixed Overlays */}
       <DrivingTipsToast />
       <FabMenu
-        vehicles={vehicles}
+        vehicles={[...vehicles, ...undefinedVehicles]}
         coordinations={coordinations}
         selectedCoordinations={selectedCoordinations}
       />

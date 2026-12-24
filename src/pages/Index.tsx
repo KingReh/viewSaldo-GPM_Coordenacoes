@@ -89,6 +89,7 @@ const Index = () => {
     undefinedVehicles = [],
     isLoading: loadingVehicles,
     isFetching,
+    isSuccess,
     lastUpdated,
     isOutdated,
     totalFleetBalance = 0,
@@ -115,7 +116,7 @@ const Index = () => {
     return map;
   }, [maintenanceRecords]);
 
-  const isSynced = !isFetching;
+  const isSynced = isSuccess && !isFetching;
 
   const isLoading = loadingCoordinations || loadingVehicles;
 
@@ -127,14 +128,18 @@ const Index = () => {
     [vehicles, searchQuery, preferences.sortOption]
   );
 
+  // O selo conta o que a aba mostra: fica de fora o que o filtro esconde e o que saiu da frota.
+  const favorites = React.useMemo(
+    () => [...vehicles, ...undefinedVehicles].filter(v => preferences.favoritePlates?.includes(v.plate)),
+    [vehicles, undefinedVehicles, preferences.favoritePlates]
+  );
+
   const filteredFavorites = React.useMemo(
     () => {
-      const allVehicles = [...vehicles, ...undefinedVehicles];
-      const favorites = allVehicles.filter(v => preferences.favoritePlates?.includes(v.plate));
       const filtered = filterBySearch(favorites, searchQuery);
       return sortVehicles(filtered, preferences.sortOption);
     },
-    [vehicles, undefinedVehicles, searchQuery, preferences.sortOption, preferences.favoritePlates]
+    [favorites, searchQuery, preferences.sortOption]
   );
 
   const filteredUndefined = React.useMemo(
@@ -324,7 +329,7 @@ const Index = () => {
         <Parallax speed={1.02}>
           <RevealOnScroll delay={0.05} yOffset={16}>
             <TotalBalanceStats
-              vehicles={preferences.activeTab === 'fleet' ? filteredVehicles : filteredUndefined}
+              vehicles={{ fleet: filteredVehicles, undefined: filteredUndefined, favorites: filteredFavorites }[preferences.activeTab]}
               totalFleetBalance={totalFleetBalance}
             />
           </RevealOnScroll>
@@ -372,9 +377,9 @@ const Index = () => {
                   <Star className="w-3 h-3 md:w-3.5 md:h-3.5" fill={preferences.activeTab === 'favorites' ? 'currentColor' : 'none'} />
                   <span className="hidden md:inline">Favoritos</span>
                   <span className="md:hidden">Fav</span>
-                  {preferences.favoritePlates?.length > 0 && (
+                  {!isLoading && favorites.length > 0 && (
                     <Badge variant="secondary" className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 px-1.5 py-0.5 text-[9px] md:text-xs">
-                      {preferences.favoritePlates.length}
+                      {favorites.length}
                     </Badge>
                   )}
                 </TabsTrigger>

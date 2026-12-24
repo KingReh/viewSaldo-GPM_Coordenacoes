@@ -73,7 +73,7 @@ export function MaintenanceModal({
   selectedCoordinations,
   defaultTab = 'request',
 }: MaintenanceModalProps) {
-  const { records, isLoading, add, isAdding, update, remove } = useVehicleMaintenance();
+  const { records, isLoading, isError, add, isAdding, update, remove } = useVehicleMaintenance();
   const isMobile = useIsMobile();
   const { toast } = useToast();
 
@@ -276,19 +276,19 @@ export function MaintenanceModal({
             </DialogDescription>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs" disabled={records.length === 0}>
+                <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs" disabled={coordinationFilteredRecords.length === 0}>
                   <Download className="w-3.5 h-3.5" />
                   Exportar
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => exportMaintenancePDF(records, coordMap)} className="gap-2 text-xs">
+                <DropdownMenuItem onClick={() => exportMaintenancePDF(coordinationFilteredRecords, coordMap)} className="gap-2 text-xs">
                   <FileText className="w-3.5 h-3.5" /> PDF
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportMaintenanceXLSX(records, coordMap)} className="gap-2 text-xs">
+                <DropdownMenuItem onClick={() => exportMaintenanceXLSX(coordinationFilteredRecords, coordMap)} className="gap-2 text-xs">
                   <FileSpreadsheet className="w-3.5 h-3.5" /> Excel (.xlsx)
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportMaintenanceODS(records, coordMap)} className="gap-2 text-xs">
+                <DropdownMenuItem onClick={() => exportMaintenanceODS(coordinationFilteredRecords, coordMap)} className="gap-2 text-xs">
                   <FileSpreadsheet className="w-3.5 h-3.5" /> LibreOffice (.ods)
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -443,7 +443,7 @@ export function MaintenanceModal({
                 {/* Submit */}
                 <Button
                   onClick={handleAdd}
-                  disabled={!selectedPlate || !requestedDate || !identifiedProblems.trim() || isAdding}
+                  disabled={!selectedPlate || !requestedDate || !identifiedProblems.trim() || isAdding || isError}
                   className="w-full gap-2"
                 >
                   <Plus className="w-4 h-4" />
@@ -481,7 +481,11 @@ export function MaintenanceModal({
               </div>
               {isLoading ? (
                 <p className="text-sm text-muted-foreground text-center py-8">Carregando...</p>
-              ) : records.length === 0 ? (
+              ) : isError ? (
+                <p role="alert" className="text-sm text-destructive text-center py-8">
+                  Não foi possível carregar a lista de manutenção. Uma nova tentativa será feita automaticamente.
+                </p>
+              ) : coordinationFilteredRecords.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">
                   Nenhum veículo em manutenção.
                 </p>
@@ -570,6 +574,7 @@ export function MaintenanceModal({
                               Retorno
                             </Label>
                             <Checkbox
+                              checked={returnConfirmId === rec.id}
                               onCheckedChange={() => {
                                 setReturnConfirmId(rec.id);
                                 setReturnConfirmPlate(rec.plate);

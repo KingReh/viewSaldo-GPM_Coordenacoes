@@ -147,6 +147,8 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
 
   return {
     ...query,
+    // Depois de uma falha sem nenhum dado ainda se está carregando: 'nenhum veículo' seria falso.
+    isLoading: !query.data,
     data: derived.vehicles,
     allVehicles: fleet,
     undefinedVehicles: derived.undefinedVehicles,
