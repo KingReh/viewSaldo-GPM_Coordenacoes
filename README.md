@@ -51,6 +51,9 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - Aberto ao tocar em um veículo, em qualquer modo de visualização.
 - Consumo, litros, preço médio e rendimento por período, com previsão de quando o saldo acaba e última recarga.
 - Consumo e recargas por dia, abastecimentos (posto, km, condutor e cartão) e ajustes de crédito do veículo.
+- **CRLV** — visualização e compartilhamento do documento, buscado pela placa na planilha da CGF que alimenta o Nexus Frota BI. Veículo novo ou link trocado na planilha aparece sozinho, em geral em até 10 minutos.
+  - `GET /api/crlv?placa=` informa se há documento; `GET /api/crlv/arquivo?placa=` entrega o PDF. São Vercel Functions, em `api/`.
+  - A planilha fica 5 minutos em cache no Runtime Cache da Vercel. Se ela falhar, vale a última cópia válida, enquanto a Vercel não a descartar: esse cache é regional e não é permanente.
 
 ### 5. Dashboard — Central de Inteligência (`/dashboard`)
 - Abastecimentos de toda a frota por período (7 dias, 30 dias, mês atual ou anterior): consumo, litros, preço médio, valor recarregado e veículos com saldo baixo.

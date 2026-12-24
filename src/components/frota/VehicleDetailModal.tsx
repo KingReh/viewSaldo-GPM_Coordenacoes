@@ -11,6 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { AbastecimentosVeiculo } from './AbastecimentosVeiculo';
 import { CoordinationBadge } from './CoordinationBadge';
+import { CrlvVeiculo } from './CrlvVeiculo';
 import { BalanceIndicator } from './BalanceIndicator';
 import { MaintenanceModal } from './MaintenanceModal';
 import { motion } from 'framer-motion';
@@ -265,6 +266,7 @@ export function VehicleDetailModal({ vehicle: selecionado, open, onOpenChange, a
 
         {/* Footer Actions */}
         <div className="p-4 bg-surface-overlay border-t border-border/20 flex flex-col sm:flex-row justify-end gap-2">
+          <CrlvVeiculo key={vehicle.plate} placa={vehicle.plate} />
           <Button
             variant={isInMaintenance ? 'default' : 'outline'}
             className={cn(

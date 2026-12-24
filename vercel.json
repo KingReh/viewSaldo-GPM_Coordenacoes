@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/crlv/*.ts": { "maxDuration": 40 }
+  },
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
