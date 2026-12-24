@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useRegistroPush, type OneSignalSDK } from '@/hooks/useRegistroPush';
 
 const DEFAULT_ONESIGNAL_APP_ID = '18bb0c47-0bc7-4b2e-8e62-95207f14a59a';
 const ONESIGNAL_APP_ID = import.meta.env.VITE_ONESIGNAL_APP_ID || DEFAULT_ONESIGNAL_APP_ID;
@@ -10,6 +11,9 @@ declare global {
 }
 
 export default function OneSignalInit() {
+  const [oneSignal, setOneSignal] = useState<OneSignalSDK | null>(null);
+  useRegistroPush(oneSignal);
+
   useEffect(() => {
     // Only load OneSignal if on production domain or custom App ID is provided
     const hostname = window.location.hostname;
@@ -43,6 +47,10 @@ export default function OneSignalInit() {
               enable: false,
             },
           });
+
+          // Antes do convite: quem já é inscrito não depende da resposta.
+          // Em função: o SDK é uma classe, e o React a chamaria se a recebesse direto.
+          setOneSignal(() => OneSignal);
 
           // Prompt push permission after init if available
           try {

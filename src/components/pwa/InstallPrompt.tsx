@@ -103,6 +103,7 @@ export default function InstallPrompt() {
                             <p className="flex items-center gap-2">
                                 2. Selecione <span className="text-white font-medium">Adicionar à Tela de Início</span> <PlusSquare size={16} />
                             </p>
+                            <p>No iPhone, os avisos só funcionam com o painel instalado na Tela de Início.</p>
                         </div>
                     ) : (
                         <Button
