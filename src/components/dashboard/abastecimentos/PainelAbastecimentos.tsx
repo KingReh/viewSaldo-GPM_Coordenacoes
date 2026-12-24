@@ -9,6 +9,7 @@ import { Aviso } from './Aviso';
 import { ConsumoDiarioChart } from './ConsumoDiarioChart';
 import { ListaAbastecimentos } from './ListaAbastecimentos';
 import { ListaAjustes } from './ListaAjustes';
+import { ListaConferencia } from './ListaConferencia';
 import { RankingChart } from './RankingChart';
 import { SeletorPeriodo } from './SeletorPeriodo';
 import { VeiculosAtencao } from './VeiculosAtencao';
@@ -78,6 +79,7 @@ function Conteudo({ painel, porAno }: { painel: Painel; porAno: PainelAbastecime
           dados={porAno.map((a) => ({ nome: a.name, valor: a.count }))} />
       </div>
 
+      <ListaConferencia key={`conferir-${painel.periodo.id}`} itens={painel.conferencia} coordenacaoPorPlaca={painel.coordenacaoPorPlaca} />
       <ListaAbastecimentos key={painel.periodo.id} compras={painel.compras} />
       <ListaAjustes itens={painel.ajustes} />
     </>

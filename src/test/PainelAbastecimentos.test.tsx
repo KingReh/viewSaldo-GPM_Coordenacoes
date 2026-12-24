@@ -97,4 +97,19 @@ describe('PainelAbastecimentos', () => {
     montar();
     expect(screen.queryByText(/Recargas e ajustes disponíveis/)).not.toBeInTheDocument();
   });
+
+  it('lista o que conferir, com motivo e filtro', () => {
+    montar({ painel: painel({ compras: [
+      compra(1, { km: 900, km_anterior: 1000 }),
+      compra(2, { placa: 'XYZ9A87' }),
+      compra(3, { placa: 'XYZ9A87', data_hora: '2026-12-22T02:00:00Z' }),
+    ] }) });
+    const bloco = within(screen.getByRole('region', { name: 'Para conferir' }));
+    expect(bloco.getByText('Hodômetro voltou de 1.000 para 900 km')).toBeInTheDocument();
+    fireEvent.click(bloco.getByRole('button', { name: 'Compras próximas 1' }));
+    expect(bloco.getByText('Segunda compra em 1 h')).toBeInTheDocument();
+    expect(bloco.queryByText(/voltou/)).not.toBeInTheDocument();
+    fireEvent.click(bloco.getByRole('button', { name: /XYZ9A87/ }));
+    expect(bloco.getByText('Local do abastecimento')).toBeInTheDocument();
+  });
 });

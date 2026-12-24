@@ -26,7 +26,7 @@ const montar = (abastecimentos: ReturnType<typeof painel> | null) =>
 describe('exportação do Dashboard', () => {
   it('acrescenta consumo, abastecimentos e ajustes', () => {
     const wb = montar(painel());
-    expect(wb.SheetNames.slice(-3)).toEqual(['Consumo', 'Abastecimentos', 'Ajustes de Crédito']);
+    expect(wb.SheetNames.slice(-4)).toEqual(['Consumo', 'Abastecimentos', 'Ajustes de Crédito', 'Para conferir']);
     const aba = wb.Sheets['Abastecimentos'];
     expect(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'].map((c) => aba[`${c}1`].v)).toEqual([
       'Data', 'Placa', 'Coordenação', 'Combustível', 'Litros', 'Valor (R$)', 'Preço/L (R$)', 'Posto', 'Cidade', 'KM', 'Condutor', 'Cartão',

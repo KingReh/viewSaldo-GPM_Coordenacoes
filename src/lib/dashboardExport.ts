@@ -25,6 +25,8 @@ type Celula = string | number | null;
 const COMPRA_HEADERS = ['Data', 'Placa', 'Coordenação', 'Combustível', 'Litros', 'Valor (R$)', 'Preço/L (R$)', 'Posto', 'Cidade', 'KM', 'Condutor', 'Cartão'];
 const AJUSTE_HEADERS = ['Data', 'Placa', 'Coordenação', 'Valor (R$)', 'Saldo após (R$)'];
 
+const CONFERENCIA_HEADERS = ['Data', 'Placa', 'Coordenação', 'Valor (R$)', 'Posto', 'Condutor', 'Motivo'];
+
 function linhasConsumo(p: PainelAbastecimentos): Celula[][] {
   const dia = (d: Date) => diaRecife(d).split('-').reverse().join('/');
   return [
@@ -52,6 +54,12 @@ function linhasCompras(p: PainelAbastecimentos): Celula[][] {
 
 function linhasAjustes(p: PainelAbastecimentos): Celula[][] {
   return p.ajustes.map((a) => [dataHoraCompleta(a.em), a.placa, coordenacaoDe(p, a.placa), a.valor, a.saldo]);
+}
+
+function linhasConferencia(p: PainelAbastecimentos): Celula[][] {
+  return p.conferencia.map(({ compra: c, motivos }) => [
+    dataHoraCompleta(c.data_hora), c.placa, coordenacaoDe(p, c.placa), c.valor, c.posto, c.condutor, motivos.map((m) => m.texto).join('; '),
+  ]);
 }
 
 const MAINT_HEADERS = [
@@ -187,6 +195,7 @@ export function buildWorkbook(opts: ExportOptions) {
     anexar('Consumo', [['Métrica', 'Valor'], ...linhasConsumo(opts.abastecimentos)], [36, 44]);
     anexar('Abastecimentos', [COMPRA_HEADERS, ...linhasCompras(opts.abastecimentos)], [18, 10, 20, 16, 10, 12, 12, 36, 20, 10, 30, 22]);
     anexar('Ajustes de Crédito', [AJUSTE_HEADERS, ...linhasAjustes(opts.abastecimentos)], [18, 10, 20, 14, 16]);
+    anexar('Para conferir', [CONFERENCIA_HEADERS, ...linhasConferencia(opts.abastecimentos)], [18, 10, 20, 12, 36, 30, 80]);
   }
 
   return wb;
@@ -429,6 +438,7 @@ export async function exportToPDF(opts: ExportOptions) {
     secao(`Consumo — ${painel.periodo.rotulo}`, ['Métrica', 'Valor'], linhasConsumo(painel), 9);
     secao('Abastecimentos', COMPRA_HEADERS, linhasCompras(painel), 7);
     secao('Ajustes de Crédito', AJUSTE_HEADERS, linhasAjustes(painel), 9);
+    secao('Abastecimentos para conferir', CONFERENCIA_HEADERS, linhasConferencia(painel), 7);
   }
 
   doc.save(`dashboard-frota-${Date.now()}.pdf`);

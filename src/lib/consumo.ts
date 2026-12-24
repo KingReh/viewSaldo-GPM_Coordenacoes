@@ -35,7 +35,7 @@ export interface Atencao { placa: string; saldo: number; ultimaRecarga: string |
 
 export const SALDO_BAIXO = 100;
 const MINUTO_MS = 60_000;
-const DIA_MS = 86_400_000;
+export const DIA_MS = 86_400_000;
 const DIAS_ESTIMATIVA = 30;
 const MIN_COMPRAS_ESTIMATIVA = 3;
 const KM_POR_LITRO = { min: 1, max: 60 };
@@ -59,7 +59,7 @@ export function recarregado(eventos: EventoSaldo[]): number {
   return centavos(eventos.reduce((soma, e) => soma + Math.max(0, e.saldo - e.saldo_anterior), 0));
 }
 
-function agrupar<T>(itens: T[], chave: (item: T) => string): Map<string, T[]> {
+export function agrupar<T>(itens: T[], chave: (item: T) => string): Map<string, T[]> {
   const grupos = new Map<string, T[]>();
   for (const item of itens) {
     const k = chave(item);

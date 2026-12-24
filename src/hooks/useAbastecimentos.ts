@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useVehicles } from '@/hooks/useVehicles';
 import { buscarAbastecimentos, type DadosAbastecimento } from '@/lib/abastecimentos';
 import { parseBalance } from '@/lib/balance';
+import { conferencia, type Conferencia } from '@/lib/conferencia';
 import {
   ajustes, atencao, porChave, porCombustivel, porDia, porPosto, recarregado, rendimento, totais,
   type Abastecimento, type Ajuste, type Atencao, type Grupo, type GrupoPreco, type PorDia, type Rendimento, type Totais,
@@ -24,6 +25,8 @@ export interface PainelAbastecimentos {
   rendimento: Rendimento[];
   atencao: Atencao[];
   ajustes: Ajuste[];
+  /** Compras fora do padrão. O preço de referência é o de toda a frota, mesmo com filtro. */
+  conferencia: Conferencia[];
   compras: Abastecimento[];
   coordenacaoPorPlaca: DadosAbastecimento['coordenacaoPorPlaca'];
   /** Veículos que ainda aguardam a primeira carga do histórico. */
@@ -75,6 +78,7 @@ export function montarPainel(
     rendimento: rendimento(compras),
     atencao: emAtencao,
     ajustes: ajustes(todosEventos, todasCompras, revisoes, agora).filter((a) => noPeriodo(a.em)),
+    conferencia: conferencia(dados.compras).filter(({ compra }) => incluida(compra.placa) && noPeriodo(compra.data_hora)),
     compras,
     coordenacaoPorPlaca,
     pendentes: coleta.pendentes ?? 0,

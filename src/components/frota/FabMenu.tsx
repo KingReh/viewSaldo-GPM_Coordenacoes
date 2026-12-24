@@ -1,9 +1,10 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Wrench, ArrowLeftRight, Map, Settings, Palette } from "lucide-react";
+import { Menu, X, Wrench, ArrowLeftRight, Map, Settings, Palette, Fuel } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TransferRequestModal } from "./TransferRequestModal";
 import { MaintenanceModal } from "./MaintenanceModal";
+import { PostosModal } from "./PostosModal";
 import { useGestorFrota } from "@/hooks/useGestorFrota";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -34,6 +35,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
   const [isOpen, setIsOpen] = React.useState(false);
   const [transferModalOpen, setTransferModalOpen] = React.useState(false);
   const [maintenanceModalOpen, setMaintenanceModalOpen] = React.useState(false);
+  const [postosModalOpen, setPostosModalOpen] = React.useState(false);
   const [isOverFooter, setIsOverFooter] = React.useState(false);
   const fabRef = React.useRef<HTMLDivElement>(null);
   const { data: gestor } = useGestorFrota();
@@ -199,11 +201,38 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
                 </div>
               </motion.button>
 
-              {/* Personalizar Tema button */}
+              {/* Onde abastecer button */}
               <motion.button
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: (links.length + 2) * 0.05 }}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setIsOpen(false);
+                  setPostosModalOpen(true);
+                }}
+                className={cn(
+                  "flex items-center shrink-0 gap-2 p-2 rounded-xl text-left",
+                  "bg-surface-interactive/50 hover:bg-primary/10 hover:border-primary/20",
+                  "border border-transparent transition-all duration-200 group",
+                )}
+              >
+                <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                  <Fuel className="w-4 h-4 text-primary" />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-semibold text-foreground leading-tight truncate">
+                    Onde Abastecer
+                  </span>
+                  <span className="text-[10px] text-muted-foreground truncate">Postos da frota por preço e distância</span>
+                </div>
+              </motion.button>
+
+              {/* Personalizar Tema button */}
+              <motion.button
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: (links.length + 3) * 0.05 }}
                 onClick={(e) => {
                   e.currentTarget.blur();
                   setIsOpen(false);
@@ -239,6 +268,8 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
         coordinations={coordinations}
         selectedCoordinations={selectedCoordinations}
       />
+
+      <PostosModal open={postosModalOpen} onOpenChange={setPostosModalOpen} />
 
       <MaintenanceModal
         open={maintenanceModalOpen}

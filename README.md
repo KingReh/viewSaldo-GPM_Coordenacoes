@@ -59,6 +59,11 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - Abastecimentos de toda a frota por período (7 dias, 30 dias, mês atual ou anterior): consumo, litros, preço médio, valor recarregado e veículos com saldo baixo.
 - Consumo e recargas por dia, consumo por coordenação e por veículo, postos, preço por combustível, rendimento (km/l) e frota por ano.
 - Últimos abastecimentos, com posto, condutor, cartão e, ao tocar na linha, o mapa do posto, e ajustes de crédito (quedas de saldo sem compra correspondente).
+- **Para conferir** — abastecimentos fora do padrão, com o motivo e filtro por tipo. São indícios, não prova de irregularidade:
+  - **Hodômetro**: voltou, quase não avançou (menos de 1 km/l) ou saltou (mais de 60 km/l).
+  - **Compras próximas**: mesmo veículo e combustível em até 6 horas. GNV fica fora, pois é reabastecido mais de uma vez por dia.
+  - **Rendimento**: média das 3 últimas compras abaixo de 70% do normal do próprio veículo, com ao menos 6 leituras e um só combustível.
+  - **Preço**: mais de 10% acima do usual em toda a frota, para o mesmo combustível, 15 dias antes ou depois.
 - 8 cards de resumo: total de veículos, saldo total, veículos com saldo zero, veículos com saldo positivo, entre outros.
 - Gráficos interativos (Recharts): distribuição por tipo de frota, tipo de combustível, coordenação, modelo e fabricante.
 - Gráfico de linhas de saldo por coordenação.
@@ -77,6 +82,7 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - Acesso rápido a:
   - GAD Manutenção (dashboard Power BI).
   - Solicitação de transferência de saldo.
+  - **Onde Abastecer**: postos usados pela frota nos últimos 30 dias, por combustível, com o preço da última compra, em ordem de preço ou de distância (em linha reta), e rota no Google Maps. A localização só é pedida ao tocar em "Mais perto" e não é enviada ao servidor.
 
 ### 8. Notificações Push
 - Integração com **OneSignal** para push notifications via web.

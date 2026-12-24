@@ -13,3 +13,7 @@ export function urlMapa({ lat, lng }: Ponto): string {
 
 export const linkGoogleMaps = ({ lat, lng }: Ponto) =>
   `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${lat},${lng}` })}`;
+
+/** Rota até o ponto. A origem fica por conta do Google Maps: a localização do aparelho não vai no endereço. */
+export const linkRota = ({ lat, lng }: Ponto) =>
+  `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: `${lat},${lng}` })}`;
