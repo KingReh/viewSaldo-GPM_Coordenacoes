@@ -48,6 +48,9 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - **Favoritos** — veículos marcados pelo usuário (persistidos localmente).
 
 ### 5. Dashboard — Central de Inteligência (`/dashboard`)
+- Abastecimentos de toda a frota por período (7 dias, 30 dias, mês atual ou anterior): consumo, litros, preço médio, valor recarregado e veículos com saldo baixo.
+- Consumo e recargas por dia, consumo por coordenação e por veículo, postos, preço por combustível, rendimento (km/l) e frota por ano.
+- Últimos abastecimentos, com posto, condutor e cartão, e ajustes de crédito (quedas de saldo sem compra correspondente).
 - 8 cards de resumo: total de veículos, saldo total, veículos com saldo zero, veículos com saldo positivo, entre outros.
 - Gráficos interativos (Recharts): distribuição por tipo de frota, tipo de combustível, coordenação, modelo e fabricante.
 - Gráfico de linhas de saldo por coordenação.
@@ -114,6 +117,7 @@ graph TB
         DB["PostgreSQL\n(neo_disponiveis, neo_coleta,\nvehicles, coordinations)"]
         RT["Realtime\n(WebSocket)"]
         COL["Edge Function\nneo-coletar (Frota Sul)"]
+        CAB["Edge Function\ngpm-coletar-abastecimentos"]
         TRG["Agendamento\n(gpm-notificar-saldos)"]
         EF1["Edge Function\nsend-push-notification"]
         EF2["Edge Function\nget-driving-tips"]
@@ -136,6 +140,8 @@ graph TB
 
     COL -- "Consulta a cada minuto" --> NEO
     COL -- "Grava saldos" --> DB
+    CAB -- "Até 3 placas por minuto" --> NEO
+    CAB -- "Grava abastecimentos" --> DB
     DB -- "Recargas" --> TRG
     TRG -- "Invoca" --> EF1
     EF1 -- "POST /notifications" --> OS
@@ -188,6 +194,7 @@ src/
 
 supabase/
 └── functions/
+    ├── gpm-coletar-abastecimentos/  # Abastecimentos de toda a frota, da API da Neo
     ├── send-push-notification/   # Edge Function de push via OneSignal
     └── get-driving-tips/         # Edge Function de dicas de direção
 ```
@@ -347,11 +354,19 @@ supabase/
 |---|---|
 | **Projeto** | `xsavrqjqiqohqxcnrjes` |
 | **Banco de Dados** | PostgreSQL 15+ gerenciado pelo Supabase |
-| **Tabelas Principais** | `neo_disponiveis` e `neo_coleta` (somente leitura; gravadas pela função `neo-coletar`, do Frota Sul), `gpm_saldo_eventos` (do Gestão Frota), `vehicles`, `coordinations`, `vehicle_images`, `gestor_frota`, `push_notifications_log`, `push_subscriptions`, `user_preferences`, `bd_ativo` |
+| **Tabelas Principais** | `neo_disponiveis` e `neo_coleta` (somente leitura; gravadas pela função `neo-coletar`, do Frota Sul), `gpm_saldo_eventos` (do Gestão Frota), `gpm_abastecimentos` e `gpm_abastecimento_coleta` (gravadas pela função `gpm-coletar-abastecimentos`), `vehicles`, `coordinations`, `vehicle_images`, `gestor_frota`, `push_notifications_log`, `push_subscriptions`, `user_preferences`, `bd_ativo` |
 | **Realtime** | Habilitado para `neo_disponiveis` e `neo_coleta` |
-| **Edge Functions** | 2 funções ativas: `send-push-notification`, `get-driving-tips` |
+| **Edge Functions** | 3 funções ativas: `gpm-coletar-abastecimentos`, `send-push-notification`, `get-driving-tips` |
 | **Row Level Security** | RLS habilitado nas tabelas sensíveis |
-| **Agendamentos** | `gpm-notificar-saldos` (a cada minuto) para disparo de push notifications |
+| **Agendamentos** | `gpm-notificar-saldos` (a cada minuto) para disparo de push notifications; `gpm-coletar-abastecimentos` (a cada minuto) |
+
+### Coletor de Abastecimentos
+
+A função `gpm-coletar-abastecimentos` consulta a API da Neo e grava em `gpm_abastecimentos`. Veículo novo na Neo entra sozinho, com até 1 ano de histórico. A cada minuto ela verifica, nesta ordem, quem acabou de gastar saldo, uma carga inicial e o veículo há mais tempo sem revisão.
+
+- **Situação:** `select * from gpm_abastecimento_coleta;` e, por placa, `select * from gpm_abastecimento_placas where erro is not null;`
+- **Desligar:** `select cron.unschedule('gpm-coletar-abastecimentos');`. Faça isso se `neo_coleta.erro` citar limite de requisições: o limite da Neo é dividido com o coletor de saldos, que atende outros sites.
+- **Privacidade:** o site não tem login. Condutor, número do cartão, posto e horário podem ser lidos por qualquer pessoa com o endereço.
 
 ### Edge Functions — Variáveis de Ambiente (Secrets)
 
@@ -359,6 +374,7 @@ supabase/
 |---|---|
 | `ONESIGNAL_APP_ID` | ID do app OneSignal |
 | `ONESIGNAL_REST_API_KEY` | Chave da REST API do OneSignal |
+| `SISATEC_CODIGO` e `SISATEC_KEY` | Acesso à API da Neo (compartilhado com `neo-coletar`) |
 | `SUPABASE_URL` | URL do projeto Supabase |
 | `SUPABASE_ANON_KEY` | Chave anônima do Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave de service role (usada na Edge Function de push) |

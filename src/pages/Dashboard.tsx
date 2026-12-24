@@ -77,13 +77,15 @@ function DashboardPage() {
       filterLabel,
       maintenance: filteredMaintenance,
       coordinationMap,
+      abastecimentos: abastecimentos.painel,
     };
     try {
       toast.loading('Gerando arquivo...', { id: 'export' });
       if (format === 'xlsx') exportToXLSX(exportOpts);
       else if (format === 'ods') exportToODS(exportOpts);
       else await exportToPDF(exportOpts);
-      toast.success('Arquivo exportado com sucesso!', { id: 'export' });
+      if (abastecimentos.painel) toast.success('Arquivo exportado com sucesso!', { id: 'export' });
+      else toast.warning('Exportado sem os abastecimentos, que não puderam ser carregados', { id: 'export' });
     } catch (err) {
       console.error(err);
       toast.error('Erro ao exportar. Tente novamente.', { id: 'export' });

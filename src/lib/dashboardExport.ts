@@ -4,6 +4,9 @@ import autoTable from 'jspdf-autotable';
 import { format, parseISO, differenceInDays } from 'date-fns';
 
 import type { DashboardData } from '@/hooks/useDashboardData';
+import type { PainelAbastecimentos } from '@/hooks/useAbastecimentos';
+import { dataHoraCompleta } from '@/lib/formato';
+import { diaRecife } from '@/lib/periodo';
 import type { VehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 
 export type CoordinationMap = Record<string, string>;
@@ -13,6 +16,41 @@ interface ExportOptions {
   filterLabel: string;
   maintenance?: VehicleMaintenance[];
   coordinationMap?: CoordinationMap;
+  /** Ausente quando a leitura falhou: o arquivo sai sem estas seções. */
+  abastecimentos?: PainelAbastecimentos | null;
+}
+
+type Celula = string | number | null;
+
+const COMPRA_HEADERS = ['Data', 'Placa', 'Coordenação', 'Combustível', 'Litros', 'Valor (R$)', 'Preço/L (R$)', 'Posto', 'Cidade', 'KM', 'Condutor', 'Cartão'];
+const AJUSTE_HEADERS = ['Data', 'Placa', 'Coordenação', 'Valor (R$)', 'Saldo após (R$)'];
+
+function linhasConsumo(p: PainelAbastecimentos): Celula[][] {
+  const dia = (d: Date) => diaRecife(d).split('-').reverse().join('/');
+  return [
+    ['Período', `${p.periodo.rotulo}: ${dia(p.periodo.inicio)} a ${dia(new Date(p.periodo.fim.getTime() - 1))}`],
+    ...(p.pendentes > 0 ? [['Atenção', `Histórico em carregamento: ${p.pendentes} veículo(s) pendente(s)`]] : []),
+    ['Consumo (R$)', p.totais.consumo],
+    ['Compras', p.totais.compras],
+    ['Litros', Number(p.totais.litros.toFixed(2))],
+    ['Preço médio por litro (R$)', p.totais.precoMedio === null ? null : Number(p.totais.precoMedio.toFixed(3))],
+    ['Recarregado (R$), desde 26/11/2026', p.recarregado],
+    ['Saldo total atual (R$)', Number(p.saldoTotal.toFixed(2))],
+    ['Veículos abaixo de R$ 100', p.saldoBaixo],
+  ];
+}
+
+const coordenacaoDe = (p: PainelAbastecimentos, placa: string) => p.coordenacaoPorPlaca[placa]?.nome ?? 'Sem coordenação';
+
+function linhasCompras(p: PainelAbastecimentos): Celula[][] {
+  return p.compras.map((c) => [
+    dataHoraCompleta(c.data_hora), c.placa, coordenacaoDe(p, c.placa), c.combustivel, c.litros, c.valor, c.preco_litro,
+    c.posto, c.cidade, c.km, c.condutor, c.cartao_numero,
+  ]);
+}
+
+function linhasAjustes(p: PainelAbastecimentos): Celula[][] {
+  return p.ajustes.map((a) => [dataHoraCompleta(a.em), a.placa, coordenacaoDe(p, a.placa), a.valor, a.saldo]);
 }
 
 const MAINT_HEADERS = [
@@ -54,7 +92,7 @@ function buildMaintRows(records: VehicleMaintenance[], coordMap: CoordinationMap
   ]);
 }
 
-function buildWorkbook(opts: ExportOptions) {
+export function buildWorkbook(opts: ExportOptions) {
   const { dashboard, filterLabel } = opts;
   const wb = XLSX.utils.book_new();
 
@@ -138,6 +176,17 @@ function buildWorkbook(opts: ExportOptions) {
     { wch: 40 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
   ];
   XLSX.utils.book_append_sheet(wb, wsMaint, 'Manutenção');
+
+  if (opts.abastecimentos) {
+    const anexar = (nome: string, linhas: Celula[][], larguras: number[]) => {
+      const ws = XLSX.utils.aoa_to_sheet(linhas);
+      ws['!cols'] = larguras.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(wb, ws, nome);
+    };
+    anexar('Consumo', [['Métrica', 'Valor'], ...linhasConsumo(opts.abastecimentos)], [36, 44]);
+    anexar('Abastecimentos', [COMPRA_HEADERS, ...linhasCompras(opts.abastecimentos)], [18, 10, 20, 16, 10, 12, 12, 36, 20, 10, 30, 22]);
+    anexar('Ajustes de Crédito', [AJUSTE_HEADERS, ...linhasAjustes(opts.abastecimentos)], [18, 10, 20, 14, 16]);
+  }
 
   return wb;
 }
@@ -354,6 +403,31 @@ export async function exportToPDF(opts: ExportOptions) {
       },
       margin: { left: 10, right: 10 },
     });
+  }
+
+  // Abastecimentos: consumo, compras e ajustes do período
+  if (opts.abastecimentos) {
+    const painel = opts.abastecimentos;
+    const texto = (v: string | number | null) =>
+      (v === null ? '—' : typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 3 }) : v);
+    const secao = (titulo: string, head: string[], body: Celula[][], fontSize: number) => {
+      doc.addPage();
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text(titulo, pageWidth / 2, 15, { align: 'center' });
+      autoTable(doc, {
+        startY: 22,
+        head: [head],
+        body: body.length > 0 ? body.map((linha) => linha.map(texto)) : [['Nenhum registro no período']],
+        theme: 'striped',
+        headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize },
+        bodyStyles: { fontSize },
+        margin: { left: 14, right: 14 },
+      });
+    };
+    secao(`Consumo — ${painel.periodo.rotulo}`, ['Métrica', 'Valor'], linhasConsumo(painel), 9);
+    secao('Abastecimentos', COMPRA_HEADERS, linhasCompras(painel), 7);
+    secao('Ajustes de Crédito', AJUSTE_HEADERS, linhasAjustes(painel), 9);
   }
 
   doc.save(`dashboard-frota-${Date.now()}.pdf`);
