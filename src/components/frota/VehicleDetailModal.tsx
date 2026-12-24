@@ -9,6 +9,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { AbastecimentosVeiculo } from './AbastecimentosVeiculo';
 import { CoordinationBadge } from './CoordinationBadge';
 import { BalanceIndicator } from './BalanceIndicator';
 import { MaintenanceModal } from './MaintenanceModal';
@@ -175,7 +176,7 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange }: VehicleDetai
         </div>
 
         {/* Content Body */}
-        <div className="p-6 max-h-[60vh] overflow-y-auto custom-scrollbar-thin space-y-6">
+        <div className="p-4 sm:p-6 min-w-0 max-h-[min(60vh,calc(100dvh-22rem))] sm:max-h-[min(60vh,calc(100dvh-18rem))] overflow-y-auto custom-scrollbar-thin space-y-6">
 
           {/* Maintenance Alert Section */}
           {isInMaintenance && maintenanceRecord && (
@@ -240,6 +241,8 @@ export function VehicleDetailModal({ vehicle, open, onOpenChange }: VehicleDetai
               </div>
             </div>
           )}
+
+          <AbastecimentosVeiculo key={vehicle.plate} veiculo={vehicle} ocultarSaldo={masked} />
 
           <div className="space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">

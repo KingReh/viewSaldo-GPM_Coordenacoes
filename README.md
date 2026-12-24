@@ -47,6 +47,11 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - **Indefinidos** — veículos sem coordenação definida.
 - **Favoritos** — veículos marcados pelo usuário (persistidos localmente).
 
+### Detalhe do Veículo
+- Aberto ao tocar em um veículo, em qualquer modo de visualização.
+- Consumo, litros, preço médio e rendimento por período, com previsão de quando o saldo acaba e última recarga.
+- Consumo e recargas por dia, abastecimentos (posto, km, condutor e cartão) e ajustes de crédito do veículo.
+
 ### 5. Dashboard — Central de Inteligência (`/dashboard`)
 - Abastecimentos de toda a frota por período (7 dias, 30 dias, mês atual ou anterior): consumo, litros, preço médio, valor recarregado e veículos com saldo baixo.
 - Consumo e recargas por dia, consumo por coordenação e por veículo, postos, preço por combustível, rendimento (km/l) e frota por ano.
