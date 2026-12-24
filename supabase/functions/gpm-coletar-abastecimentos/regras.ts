@@ -17,6 +17,16 @@ export function emEspera(c: Controle | undefined, agora: Date): boolean {
   return !!c?.proxima_tentativa_em && Date.parse(c.proxima_tentativa_em) > agora.getTime();
 }
 
+/** Placas a conferir logo: as que gastaram saldo e as que podem ter recebido um estorno. */
+export function juntarConferencias(quedas: Queda[], retidas: Queda[]): Queda[] {
+  const porPlaca = new Map<string, Queda>();
+  for (const q of [...quedas, ...retidas]) {
+    const atual = porPlaca.get(q.placa);
+    if (!atual || Date.parse(q.em) > Date.parse(atual.em)) porPlaca.set(q.placa, q);
+  }
+  return [...porPlaca.values()];
+}
+
 /** Quem acabou de gastar saldo, depois uma carga inicial, depois a placa há mais tempo sem revisão. */
 export function escolherPlacas(placas: string[], controle: Controle[], quedas: Queda[], agora: Date): string[] {
   const porPlaca = new Map(controle.map((c) => [c.placa, c]));

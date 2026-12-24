@@ -57,6 +57,8 @@ export interface Repositorio {
   lerControle(): Promise<Controle[]>;
   /** A queda de saldo mais recente de cada placa, a partir de `desde`. */
   lerQuedas(desde: Date): Promise<Queda[]>;
+  /** Recargas que o aviso segura até saber se devolvem uma compra cancelada. */
+  lerRetidas(): Promise<Queda[]>;
   lerAbastecimentos(placa: string, de: string, ate: string): Promise<Abastecimento[]>;
   gravarAbastecimentos(gravar: Abastecimento[], apagarIds: number[]): Promise<void>;
   gravarControle(linhas: Controle[]): Promise<void>;

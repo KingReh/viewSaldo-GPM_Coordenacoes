@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { executar } from '../../supabase/functions/gpm-coletar-abastecimentos/coleta.ts';
 import { criarCliente, ErroNeo } from '../../supabase/functions/gpm-coletar-abastecimentos/neo.ts';
 import { abastecimento, ErroDados } from '../../supabase/functions/gpm-coletar-abastecimentos/normalizar.ts';
-import { diferencas, escolherPlacas, inicioDaJanela } from '../../supabase/functions/gpm-coletar-abastecimentos/regras.ts';
+import { diferencas, escolherPlacas, inicioDaJanela, juntarConferencias } from '../../supabase/functions/gpm-coletar-abastecimentos/regras.ts';
 import type {
   Abastecimento, Bruto, Controle, Queda, Repositorio,
 } from '../../supabase/functions/gpm-coletar-abastecimentos/tipos.ts';
@@ -51,6 +51,15 @@ describe('escolherPlacas', () => {
   it('placa fora de neo_disponiveis não é consultada', () => {
     expect(escolherPlacas(['A'], [controle('A', haMin(9)), controle('X', haMin(900))], [{ placa: 'X', em: haMin(1) }], AGORA))
       .toEqual(['A']);
+  });
+});
+
+describe('juntarConferencias', () => {
+  it('fica com o instante mais recente de cada placa', () => {
+    const juntas = juntarConferencias(
+      [{ placa: 'A', em: haMin(9) }, { placa: 'B', em: haMin(1) }],
+      [{ placa: 'A', em: haMin(2) }, { placa: 'B', em: haMin(5) }, { placa: 'C', em: haMin(3) }]);
+    expect(juntas).toEqual([{ placa: 'A', em: haMin(2) }, { placa: 'B', em: haMin(1) }, { placa: 'C', em: haMin(3) }]);
   });
 });
 
@@ -153,7 +162,7 @@ describe('cliente da Neo', () => {
 
 describe('executar', () => {
   function cenario(o: {
-    placas?: string[]; controles?: Controle[]; quedas?: Queda[]; banco?: Abastecimento[]; veiculos?: string[];
+    placas?: string[]; controles?: Controle[]; quedas?: Queda[]; retidas?: () => Promise<Queda[]>; banco?: Abastecimento[]; veiculos?: string[];
     neo?: Record<string, () => Bruto[]>; ocupadoAte?: string | null; livre?: boolean;
   }) {
     let relogio = AGORA.getTime();
@@ -167,6 +176,7 @@ describe('executar', () => {
       lerPlacas: async () => o.placas ?? [],
       lerControle: async () => [...controles.values()],
       lerQuedas: async () => o.quedas ?? [],
+      lerRetidas: o.retidas ?? (async () => []),
       lerAbastecimentos: async (placa) => (o.banco ?? []).filter((a) => a.placa === placa),
       gravarAbastecimentos: async (g, ids) => { gravados.push(...g); apagados.push(...ids); },
       gravarControle: async (linhas) => { linhas.forEach((l) => controles.set(l.placa, l)); },
@@ -181,6 +191,23 @@ describe('executar', () => {
     });
     return { rodar, controles, gravados, apagados, consultas, concluir, veiculos };
   }
+
+  it('recarga que pode ser estorno passa à frente do rodízio', async () => {
+    const m = cenario({
+      placas: ['A', 'B', 'C'], controles: [controle('A', haMin(500)), controle('B', haMin(400)), controle('C', haMin(10))],
+      retidas: async () => [{ placa: 'C', em: haMin(2) }],
+    });
+    await m.rodar();
+    expect(m.consultas).toEqual(['C', 'A']);
+  });
+
+  it('falha ao ler as retidas não atrapalha a coleta', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const m = cenario({ placas: ['A'], controles: [controle('A', haMin(500))], retidas: async () => { throw new Error('tabela ausente'); } });
+    expect(await m.rodar()).toMatchObject({ situacao: 'ok', placas: ['A'] });
+    expect(aviso).toHaveBeenCalled();
+    aviso.mockRestore();
+  });
 
   it('usa a placa como a API devolve', async () => {
     const c = cenario({

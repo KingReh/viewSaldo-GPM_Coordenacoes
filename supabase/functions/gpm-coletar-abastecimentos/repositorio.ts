@@ -1,4 +1,4 @@
-// Acesso ao banco com a chave de serviço. Só grava em gpm_abastecimento*; de neo_* e gpm_saldo_* apenas lê.
+// Acesso ao banco com a chave de serviço. Só grava em gpm_abastecimento*; de neo_*, gpm_saldo_* e gpm_notificacoes apenas lê.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type { Abastecimento, Controle, Queda, Repositorio } from './tipos.ts';
 
@@ -57,6 +57,12 @@ export function criarRepositorio(sb: SupabaseClient): Repositorio {
       const ultimas = new Map<string, Queda>();
       for (const e of eventos) if (e.saldo < e.saldo_anterior) ultimas.set(e.placa, { placa: e.placa, em: e.em });
       return [...ultimas.values()];
+    },
+
+    async lerRetidas() {
+      const linhas = conferir('ler recargas retidas', await sb.from('gpm_notificacoes').select('payload')
+        .eq('tipo', 'recarga').is('resolvida_em', null).not('payload->>compra_id', 'is', null).order('id').limit(PAGINA));
+      return ((linhas ?? []) as { payload: Queda }[]).map(({ payload }) => ({ placa: payload.placa, em: payload.em }));
     },
 
     lerAbastecimentos: (placa, de, ate) => lerTudo<Abastecimento>('ler abastecimentos', (primeira, ultima) =>

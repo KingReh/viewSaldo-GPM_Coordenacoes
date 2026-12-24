@@ -2,7 +2,7 @@
 import { ErroNeo, mascarar } from './neo.ts';
 import type { Cliente } from './neo.ts';
 import * as normalizar from './normalizar.ts';
-import { diferencas, emEspera, escolherPlacas, inicioDaJanela, somarDias } from './regras.ts';
+import { diferencas, emEspera, escolherPlacas, inicioDaJanela, juntarConferencias, somarDias } from './regras.ts';
 import type { Controle, Repositorio } from './tipos.ts';
 
 const UNIDADE = '71';
@@ -89,7 +89,12 @@ export async function executar({ repo, cliente, chave, agora, dormir }: Dependen
       }));
     }
 
-    const quedas = await repo.lerQuedas(new Date(inicio.getTime() - QUEDAS_MS));
+    // As retidas só servem aos avisos: sem elas, a coleta segue.
+    const retidas = await repo.lerRetidas().catch((e) => {
+      console.warn(JSON.stringify({ evento: 'gpm-coletar-abastecimentos', aviso: mensagemDeErro(e, chave) }));
+      return [];
+    });
+    const quedas = juntarConferencias(await repo.lerQuedas(new Date(inicio.getTime() - QUEDAS_MS)), retidas);
     for (const placa of escolherPlacas(placas, [...controle.values()], quedas, agora())) {
       let atual = controle.get(placa)!;
       try {
