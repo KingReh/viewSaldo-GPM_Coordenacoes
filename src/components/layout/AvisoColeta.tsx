@@ -53,10 +53,9 @@ function formatarInicio(desde: Date): string {
   return `${desde.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às ${hora}`;
 }
 
-/** Explica por que os saldos pararam de atualizar. Pode ser recolhida, mas só some quando a coleta volta. */
+/** Explica por que os saldos pararam de atualizar. Começa recolhida e só some quando a coleta volta. */
 export function AvisoColeta({ interrupcao }: { interrupcao: Interrupcao | null }) {
-  // No celular o texto aberto empurraria os saldos para fora da tela.
-  const [aberto, setAberto] = useState(() => window.innerWidth >= 768);
+  const [aberto, setAberto] = useState(false);
   if (!interrupcao) return null;
   const texto = TEXTOS[interrupcao.causa];
 
@@ -64,28 +63,36 @@ export function AvisoColeta({ interrupcao }: { interrupcao: Interrupcao | null }
     <Collapsible
       open={aberto}
       onOpenChange={setAberto}
-      className="w-full rounded-xl border border-[hsl(var(--balance-medium)/0.25)] bg-[hsl(var(--balance-medium)/0.12)] px-4 py-2 text-sm text-foreground"
+      className="relative w-full rounded-xl border border-[hsl(var(--balance-medium)/0.25)] bg-[hsl(var(--balance-medium)/0.12)] text-sm text-foreground 2xl:data-[state=open]:grid 2xl:data-[state=open]:grid-cols-[auto_minmax(0,1fr)] 2xl:data-[state=open]:items-center"
     >
-      <div className="flex items-center gap-2">
+      <div className="relative flex min-h-12 items-center gap-2 px-2 py-2 sm:px-4 2xl:static">
         <AlertTriangle aria-hidden className="h-6 w-6 shrink-0 text-[hsl(var(--balance-medium))]" />
-        <div role="status" className="min-w-0 flex-1">
-          <p className="font-semibold">{texto.titulo}</p>
+        <div role="status" className="min-w-0 flex-1 pr-6">
+          <p className="text-balance font-semibold">{texto.titulo}</p>
           <p className="text-muted-foreground">{`${texto.desde} ${formatarInicio(interrupcao.desde)}`}</p>
         </div>
+        {/* Cobre a linha inteira (em telas largas, a faixa toda): o toque vale em qualquer ponto dela. */}
         <CollapsibleTrigger
           aria-label={aberto ? 'Recolher detalhes' : 'Mostrar detalhes'}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[hsl(var(--balance-medium)/0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute inset-0 flex items-center justify-end rounded-xl px-2 transition-colors hover:bg-[hsl(var(--balance-medium)/0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
         >
-          <ChevronDown aria-hidden className={cn('h-4 w-4 transition-transform', aberto && 'rotate-180')} />
+          <ChevronDown aria-hidden className={cn('h-4 w-4 transition-transform motion-reduce:transition-none', aberto && 'rotate-180')} />
         </CollapsibleTrigger>
       </div>
-      <CollapsibleContent className="max-w-[88ch] space-y-2 pb-2 pt-2 sm:pl-8">
-        {texto.paragrafos.map(p => <p key={p}>{p}</p>)}
-        <p>
-          {texto.destaque && <><strong className="font-semibold">{texto.destaque}</strong>{' '}</>}
-          {texto.orientacao}
-        </p>
-        <p>{texto.encerramento}</p>
+      {/* No computador, o que houve e o que fazer lado a lado; em telas largas, ao lado do título. */}
+      <CollapsibleContent className="relative 2xl:my-4 2xl:mr-12 2xl:border-l 2xl:border-[hsl(var(--balance-medium)/0.25)]">
+        <div className="grid gap-x-8 gap-y-2 px-4 pb-4 sm:pl-12 lg:grid-cols-2 2xl:py-0 2xl:pl-8 2xl:pr-0">
+          <div className="space-y-2">
+            {texto.paragrafos.map(p => <p key={p}>{p}</p>)}
+          </div>
+          <div className="space-y-2">
+            <p>
+              {texto.destaque && <><strong className="font-semibold">{texto.destaque}</strong>{' '}</>}
+              {texto.orientacao}
+            </p>
+            <p>{texto.encerramento}</p>
+          </div>
+        </div>
       </CollapsibleContent>
     </Collapsible>
   );
