@@ -4,7 +4,7 @@ import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { VehicleWithDetails } from '@/types/vehicle';
 import { parseBalance } from '@/lib/balance';
-import { buscarFrota, buscarUltimaColeta, coletaAtrasada, houveRecarga } from '@/lib/neoFleet';
+import { buscarFrota, buscarUltimaColeta, causaDaInterrupcao, coletaAtrasada, houveRecarga, montarColeta, type Interrupcao } from '@/lib/neoFleet';
 import { MOCK_ALL_VEHICLES } from '@/lib/mockData';
 
 interface UseVehiclesOptions {
@@ -37,7 +37,7 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
 
   const collection = useQuery({
     queryKey: COLLECTION_KEY,
-    queryFn: () => (isSupabaseConfigured ? buscarUltimaColeta() : new Date().toISOString()),
+    queryFn: () => (isSupabaseConfigured ? buscarUltimaColeta() : montarColeta({ ultimo_sucesso_em: new Date().toISOString() })),
     staleTime: 30 * 1000,
     refetchInterval: (q) => (q.state.status === 'error' ? ERROR_RETRY_MS : false),
   });
@@ -87,8 +87,8 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
         debounce = setTimeout(() => queryClient.invalidateQueries({ queryKey: FLEET_KEY }), REALTIME_DEBOUNCE_MS);
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'neo_coleta' }, (payload) => {
-        const instant = (payload.new as { ultimo_sucesso_em?: string | null }).ultimo_sucesso_em;
-        if (instant) queryClient.setQueryData(COLLECTION_KEY, instant);
+        const coleta = montarColeta(payload.new);
+        if (coleta.ultimoSucessoEm) queryClient.setQueryData(COLLECTION_KEY, coleta);
       })
       // Ao (re)conectar, relê o que pode ter mudado enquanto o canal esteve fora.
       .subscribe((status) => {
@@ -122,7 +122,8 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
     };
   }, [fleet, selectedCoordinations]);
 
-  const lastUpdated = useMemo(() => (collection.data ? new Date(collection.data) : null), [collection.data]);
+  const lastSuccess = collection.data?.ultimoSucessoEm;
+  const lastUpdated = useMemo(() => (lastSuccess ? new Date(lastSuccess) : null), [lastSuccess]);
 
   // O atraso aparece pela passagem do tempo, mesmo sem nenhum evento chegar.
   const [now, setNow] = useState(() => Date.now());
@@ -132,6 +133,9 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
     return () => clearInterval(clock);
   }, [enableRealtime]);
   const isOutdated = enableRealtime && isSupabaseConfigured && coletaAtrasada(lastUpdated, now);
+  const interrupcao: Interrupcao | null = isOutdated && collection.data && lastUpdated
+    ? { causa: causaDaInterrupcao(collection.data, now), desde: lastUpdated }
+    : null;
 
   // O atraso pode ser do tempo real, e não da Neo: relê direto do banco até normalizar.
   useEffect(() => {
@@ -154,6 +158,7 @@ export function useVehicles({ selectedCoordinations = [], onRealtimeUpdate, enab
     undefinedVehicles: derived.undefinedVehicles,
     lastUpdated,
     isOutdated,
+    interrupcao,
     totalFleetBalance: derived.totalFleetBalance,
   };
 }

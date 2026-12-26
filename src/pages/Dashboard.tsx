@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { exportToXLSX, exportToODS, exportToPDF } from '@/lib/dashboardExport';
 import { useVehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 import { toast } from 'sonner';
+import { AvisoColeta } from '@/components/layout/AvisoColeta';
 import { SyncStatus } from '@/components/layout/SyncStatus';
 import { Footer } from '@/components/layout/Footer';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
@@ -35,7 +36,7 @@ import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 function DashboardPage() {
   const [selectedCoordinations, setSelectedCoordinations] = useState<string[]>([]);
   const { data: coordinations = [] } = useCoordinations();
-  const { data: vehicles = [], undefinedVehicles, lastUpdated, isOutdated, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
+  const { data: vehicles = [], undefinedVehicles, lastUpdated, isOutdated, interrupcao, isSuccess: isSynced } = useVehicles({ selectedCoordinations, enableRealtime: true });
   const dashboard = useDashboardData(selectedCoordinations);
   const [periodoId, setPeriodoId] = useState<PeriodoId>('mes');
   const abastecimentos = useAbastecimentos(selectedCoordinations, periodoId);
@@ -202,6 +203,7 @@ function DashboardPage() {
         <main className="pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-10 px-2 md:px-6 lg:px-8 max-w-[1400px] mx-auto space-y-4 md:space-y-6 w-full">
           {/* End of month alert */}
           <EndOfMonthAlert />
+          <AvisoColeta interrupcao={interrupcao} />
           {/* Filters + Export (mobile) */}
           <div className="flex items-center gap-2 flex-wrap">
             <CoordinationFilters

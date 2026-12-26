@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { coletaAtrasada, formatarSaldo, houveRecarga, montarFrota, type VeiculoCadastro, type VeiculoNeo } from '@/lib/neoFleet';
+import { causaDaInterrupcao, coletaAtrasada, formatarSaldo, houveRecarga, montarFrota, type VeiculoCadastro, type VeiculoNeo } from '@/lib/neoFleet';
 import { parseBalance } from '@/lib/balance';
 
 const neo = (campos: Partial<VeiculoNeo> = {}): VeiculoNeo => ({
@@ -72,5 +72,31 @@ describe('coletaAtrasada', () => {
 
   it('não acusa atraso sem saber a hora da coleta', () => {
     expect(coletaAtrasada(null, agora)).toBe(false);
+  });
+});
+
+describe('causaDaInterrupcao', () => {
+  const agora = Date.parse('2026-12-26T16:30:00Z');
+  const causa = (erro: string | null, verificadoEm: string | null = '2026-12-26T16:29:00Z') =>
+    causaDaInterrupcao({ ultimoSucessoEm: '2026-12-26T14:03:00Z', verificadoEm, erro }, agora);
+
+  it('a Neo não respondeu, ou respondeu com falha dela', () => {
+    for (const e of ['veículos: HTTP 504', 'veículos: HTTP 500', 'veículos: TimeoutError: Signal timed out.',
+      'veículos: TypeError: error sending request', 'abastecimentos de PCA-5320: resposta não é JSON']) {
+      expect(causa(e)).toBe('neo');
+    }
+  });
+
+  it('a Neo recusou por excesso de consultas', () => {
+    expect(causa('veículos: limite de requisições da API atingido')).toBe('limite');
+  });
+
+  it('não culpa a Neo por falha nossa, desconhecida ou por coletor parado', () => {
+    for (const e of ['erro interno (TypeError): x', 'erro interno (Error): banco: ler veículos: HTTP 503', 'veículos: HTTP 401',
+      'SISATEC_CODIGO ou SISATEC_KEY ausente', null]) {
+      expect(causa(e)).toBe('interna');
+    }
+    expect(causa('veículos: HTTP 504', '2026-12-26T16:19:00Z')).toBe('interna');
+    expect(causa('veículos: HTTP 504', null)).toBe('interna');
   });
 });

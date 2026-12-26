@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useVehicleMaintenance } from '@/hooks/useVehicleMaintenance';
+import { AvisoColeta } from '@/components/layout/AvisoColeta';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { CoordinationFilters } from '@/components/frota/CoordinationFilters';
 import { VehicleGrid } from '@/components/frota/VehicleGrid';
@@ -93,6 +94,7 @@ const Index = () => {
     lastUpdated,
     isOutdated,
     totalFleetBalance = 0,
+    interrupcao,
   } = useVehicles({
     selectedCoordinations: preferences.selectedCoordinations,
     onRealtimeUpdate,
@@ -305,6 +307,7 @@ const Index = () => {
       selectedCoordinations={preferences.selectedCoordinations}
     >
       <div className="space-y-4 sm:space-y-6 md:space-y-8">
+        <AvisoColeta interrupcao={interrupcao} />
         {/* 1. Global Filters (Centered at Top) */}
         <div className="flex justify-center items-center gap-2 w-full md:px-0">
           <CoordinationFilters

@@ -112,6 +112,7 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - Aviso com som só em recargas; abastecimentos atualizam a tela em silêncio.
 - Nova tentativa automática a cada 30 segundos quando o carregamento falha.
 - Aviso "Saldos desatualizados" quando a última coleta da Neo tem mais de 10 minutos.
+- Faixa na página inicial e no Dashboard que explica a interrupção (NEO fora do ar, limite de consultas ou falha nossa), desde quando, e some sozinha quando a coleta volta; no celular começa recolhida.
 - Indicador visual de status de sincronização no cabeçalho.
 - Selo de última atualização.
 

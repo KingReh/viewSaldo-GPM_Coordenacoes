@@ -133,6 +133,21 @@ describe('useVehicles', () => {
     await waitFor(() => expect(result.current.isOutdated).toBe(false));
   });
 
+  it('diz a causa e desde quando os dados pararam, e acompanha a mudança', async () => {
+    const parada = new Date(Date.now() - 11 * 60_000).toISOString();
+    banco.coleta = parada;
+    const { result } = montar();
+    await waitFor(() => expect(result.current.interrupcao?.causa).toBe('interna'));
+    const avisar = (erro: string | null, ultimo_sucesso_em = parada) => act(() => banco.ouvintes.neo_coleta({
+      new: { ultimo_sucesso_em, verificado_em: new Date().toISOString(), erro },
+    }));
+    avisar('veículos: HTTP 504');
+    await waitFor(() => expect(result.current.interrupcao).toEqual({ causa: 'neo', desde: new Date(parada) }));
+    banco.coleta = new Date().toISOString();
+    avisar(null, banco.coleta);
+    await waitFor(() => expect(result.current.interrupcao).toBeNull());
+  });
+
   it('acusa atraso com a tela parada, só pela passagem do tempo', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { result } = montar();

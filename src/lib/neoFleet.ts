@@ -77,6 +77,29 @@ export function coletaAtrasada(ultima: Date | null, agora: number): boolean {
   return ultima !== null && agora - ultima.getTime() > ATRASO_MAXIMO_MS;
 }
 
+export interface Coleta {
+  ultimoSucessoEm: string | null;
+  /** Última tentativa, com ou sem sucesso. */
+  verificadoEm: string | null;
+  erro: string | null;
+}
+
+export type CausaInterrupcao = 'neo' | 'limite' | 'interna';
+
+export interface Interrupcao {
+  causa: CausaInterrupcao;
+  desde: Date;
+}
+
+/** Por que a coleta parou. Só culpa a Neo quando o erro gravado pelo coletor mostra que foi ela. */
+export function causaDaInterrupcao({ verificadoEm, erro }: Coleta, agora: number): CausaInterrupcao {
+  // Sem tentativas recentes, o erro gravado é antigo: quem parou foi o nosso coletor.
+  if (!verificadoEm || coletaAtrasada(new Date(verificadoEm), agora)) return 'interna';
+  if (!erro || erro.startsWith('erro interno')) return 'interna';
+  if (erro.includes('limite de requisições')) return 'limite';
+  return /HTTP 5\d\d|TimeoutError|AbortError|TypeError|não é JSON/.test(erro) ? 'neo' : 'interna';
+}
+
 export async function buscarFrota(): Promise<VehicleWithDetails[]> {
   const [neo, cadastro, fotos] = await Promise.all([
     supabase.from('neo_disponiveis').select('placa, marca, modelo, frota, combustivel, ano, saldo').order('placa'),
@@ -93,9 +116,23 @@ export async function buscarFrota(): Promise<VehicleWithDetails[]> {
   return montarFrota(neo.data ?? [], (cadastro.data ?? []) as unknown as VeiculoCadastro[], fotos.data ?? []);
 }
 
-/** O instante da última consulta à Neo que deu certo. */
-export async function buscarUltimaColeta(): Promise<string | null> {
-  const { data, error } = await supabase.from('neo_coleta').select('ultimo_sucesso_em').eq('id', 1).maybeSingle();
+interface LinhaColeta {
+  ultimo_sucesso_em?: string | null;
+  verificado_em?: string | null;
+  erro?: string | null;
+}
+
+export function montarColeta(linha: LinhaColeta | null): Coleta {
+  return {
+    ultimoSucessoEm: linha?.ultimo_sucesso_em ?? null,
+    verificadoEm: linha?.verificado_em ?? null,
+    erro: linha?.erro ?? null,
+  };
+}
+
+/** A situação da última consulta à Neo. */
+export async function buscarUltimaColeta(): Promise<Coleta> {
+  const { data, error } = await supabase.from('neo_coleta').select('ultimo_sucesso_em, verificado_em, erro').eq('id', 1).maybeSingle();
   if (error) throw error;
-  return data?.ultimo_sucesso_em ?? null;
+  return montarColeta(data);
 }
