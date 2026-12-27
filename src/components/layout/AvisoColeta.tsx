@@ -82,7 +82,7 @@ export function AvisoColeta({ interrupcao }: { interrupcao: Interrupcao | null }
     <Collapsible
       open={aberto}
       onOpenChange={setAberto}
-      className="relative w-full rounded-xl border border-[hsl(var(--balance-medium)/0.25)] bg-[hsl(var(--balance-medium)/0.12)] text-sm text-foreground 2xl:data-[state=open]:grid 2xl:data-[state=open]:grid-cols-[auto_minmax(0,1fr)] 2xl:data-[state=open]:items-center"
+      className="relative w-full rounded-xl border border-[hsl(var(--balance-medium)/0.25)] bg-[hsl(var(--balance-medium)/0.12)] text-[13px] leading-[18px] text-foreground sm:text-sm 2xl:data-[state=open]:grid 2xl:data-[state=open]:grid-cols-[auto_minmax(0,1fr)] 2xl:data-[state=open]:items-center"
     >
       <div className="relative flex min-h-12 items-center gap-2 px-2 py-2 sm:px-4 2xl:static">
         <AlertTriangle aria-hidden className="h-6 w-6 shrink-0 text-[hsl(var(--balance-medium))]" />
@@ -101,11 +101,12 @@ export function AvisoColeta({ interrupcao }: { interrupcao: Interrupcao | null }
       </div>
       {/* No computador, as perguntas ficam em duas colunas; em telas largas, ao lado do título. */}
       <CollapsibleContent className="relative 2xl:my-4 2xl:mr-12 2xl:border-l 2xl:border-[hsl(var(--balance-medium)/0.25)]">
-        <dl className="grid gap-x-8 gap-y-4 px-4 pb-4 pt-2 sm:pl-12 lg:grid-cols-2 2xl:py-0 2xl:pl-8 2xl:pr-0">
+        <dl className="grid gap-x-8 gap-y-2 px-2 pb-2 sm:gap-y-4 sm:px-4 sm:pb-4 sm:pl-12 sm:pt-2 lg:grid-cols-2 2xl:py-0 2xl:pl-8 2xl:pr-0">
           {texto.topicos.map(({ pergunta, resposta }) => (
             <div key={pergunta}>
               <dt className="font-semibold">{pergunta}</dt>
-              <dd>{resposta}</dd>
+              {/* A hifenização evita vãos grandes entre as palavras do texto justificado em telas estreitas. */}
+              <dd className="hyphens-auto text-justify">{resposta}</dd>
             </div>
           ))}
         </dl>
