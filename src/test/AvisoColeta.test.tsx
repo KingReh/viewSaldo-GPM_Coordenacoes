@@ -18,11 +18,12 @@ describe('AvisoColeta', () => {
   it.each([390, 768, 1920])('em %i px começa recolhida, com o título e o horário à vista', (largura) => {
     window.innerWidth = largura;
     render(<AvisoColeta interrupcao={{ causa: 'neo', desde: hoje() }} />);
-    expect(screen.getByText('A NEO está temporariamente indisponível')).toBeInTheDocument();
-    expect(screen.getByText('Parada desde 11:03')).toBeInTheDocument();
-    expect(screen.queryByText(/coletados automaticamente/)).not.toBeInTheDocument();
+    expect(screen.getByText('Os saldos deste site estão desatualizados')).toBeInTheDocument();
+    expect(screen.getByText('Última atualização: hoje às 11:03')).toBeInTheDocument();
+    expect(screen.getByText('Para saber o saldo de agora, fale com a GPM.')).toBeInTheDocument();
+    expect(screen.queryByText(/recebe os saldos da NEO/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar detalhes' }));
-    expect(screen.getByText(/coletados automaticamente/)).toBeInTheDocument();
+    expect(screen.getByText(/recebe os saldos da NEO/)).toBeInTheDocument();
   });
 
   it('não aparece com a coleta em dia', () => {
@@ -32,35 +33,38 @@ describe('AvisoColeta', () => {
 
   it('explica a queda da Neo e desde quando', () => {
     render(<AvisoColeta interrupcao={{ causa: 'neo', desde: hoje() }} />);
-    expect(screen.getByRole('status')).toHaveTextContent('A NEO está temporariamente indisponível');
-    expect(screen.getByText('Parada desde 11:03')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Os saldos deste site estão desatualizados');
+    expect(screen.getByText('Última atualização: hoje às 11:03')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar detalhes' }));
-    expect(screen.getByText(/coletados automaticamente do sistema da NEO a cada minuto/)).toBeInTheDocument();
-    expect(screen.getByText('Não é necessário realizar nenhuma ação.')).toBeInTheDocument();
-    expect(screen.getByText(/este aviso desaparecerá automaticamente/)).toBeInTheDocument();
+    expect(screen.getByText('O que aconteceu?')).toBeInTheDocument();
+    expect(screen.getByText(/Se o portal ou o aplicativo oficial da NEO estiver funcionando/)).toBeInTheDocument();
+    // O site não verifica o portal: o aviso não pode garantir que ele, ou a transferência, funciona.
+    expect(screen.getByText(/Se a NEO também estiver fora do ar, será preciso esperar ela voltar/)).toBeInTheDocument();
+    expect(screen.queryByText(/funcionando normalmente/)).not.toBeInTheDocument();
+    expect(screen.getByText(/este aviso some sozinho. Isso significa que você já pode confiar no saldo daqui/)).toBeInTheDocument();
   });
 
   it('mostra a data quando a parada não começou hoje', () => {
     render(<AvisoColeta interrupcao={{ causa: 'neo', desde: new Date(2026, 0, 5, 14, 30) }} />);
-    expect(screen.getByText('Parada desde 05/01 às 14:30')).toBeInTheDocument();
+    expect(screen.getByText('Última atualização: 05/01 às 14:30')).toBeInTheDocument();
   });
 
   it('recolhe os detalhes, mas nunca some', () => {
     render(<AvisoColeta interrupcao={{ causa: 'neo', desde: hoje() }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar detalhes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Recolher detalhes' }));
-    expect(screen.queryByText(/coletados automaticamente/)).not.toBeInTheDocument();
-    expect(screen.getByText('A NEO está temporariamente indisponível')).toBeInTheDocument();
-    expect(screen.getByText('Parada desde 11:03')).toBeInTheDocument();
+    expect(screen.queryByText(/recebe os saldos da NEO/)).not.toBeInTheDocument();
+    expect(screen.getByText('Os saldos deste site estão desatualizados')).toBeInTheDocument();
+    expect(screen.getByText('Última atualização: hoje às 11:03')).toBeInTheDocument();
   });
 
-  it('nas outras causas não diz que a Neo está fora do ar', () => {
+  it('nas outras causas não culpa a Neo nem manda consultar a GPM pelo saldo', () => {
     const { rerender } = render(<AvisoColeta interrupcao={{ causa: 'limite', desde: hoje() }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar detalhes' }));
-    expect(screen.getByText('A NEO está limitando as consultas')).toBeInTheDocument();
-    expect(screen.queryByText(/indisponível|fora do ar/)).not.toBeInTheDocument();
+    expect(screen.getByText(/muitas vezes em pouco tempo/)).toBeInTheDocument();
+    expect(screen.queryByText(/recebe os saldos da NEO|fale com a GPM/)).not.toBeInTheDocument();
     rerender(<AvisoColeta interrupcao={{ causa: 'interna', desde: hoje() }} />);
-    expect(screen.getByText('Atualização dos saldos interrompida')).toBeInTheDocument();
-    expect(screen.queryByText(/indisponível|fora do ar/)).not.toBeInTheDocument();
+    expect(screen.getByText('Verifique se a sua internet está funcionando.')).toBeInTheDocument();
+    expect(screen.queryByText(/NEO|fale com a GPM/)).not.toBeInTheDocument();
   });
 });
