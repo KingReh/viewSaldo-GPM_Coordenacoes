@@ -16,18 +16,6 @@ export interface VehicleData {
   year: string | null;
 }
 
-export interface Vehicle {
-  id: string;
-  plate: string;
-  coordination_id: string | null;
-}
-
-export interface VehicleImage {
-  id: string;
-  vehicle_id: string;
-  image_url: string;
-}
-
 export interface VehicleWithDetails extends VehicleData {
   coordination: Coordination | null;
   image_url: string | null;

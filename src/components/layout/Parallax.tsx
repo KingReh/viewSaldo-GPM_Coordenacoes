@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 interface ParallaxProps extends React.HTMLAttributes<HTMLDivElement> {
   speed?: number; // e.g. 0.85 = slower/depth, 1.15 = faster/foreground
@@ -108,87 +107,3 @@ export function RevealOnScroll({
     </div>
   );
 }
-
-interface BatchRevealGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-  children: React.ReactNode;
-  itemSelector?: string;
-  yOffset?: number;
-  stagger?: number;
-  className?: string;
-}
-
-/**
- * High-performance batch entrance coordinator using ScrollTrigger.batch.
- * Consolidates multiple child elements into a single trigger listener with staggered reveals,
- * drastically reducing ScrollTrigger instances for dense grids and cards.
- */
-export function BatchRevealGroup({
-  children,
-  itemSelector = '.batch-reveal-item',
-  yOffset = 18,
-  stagger = 0.06,
-  className = '',
-  ...props
-}: BatchRevealGroupProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const items = container.querySelectorAll(itemSelector);
-      items.forEach((item) => {
-        (item as HTMLElement).style.opacity = '1';
-        (item as HTMLElement).style.transform = 'none';
-      });
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.batch(container.querySelectorAll(itemSelector), {
-        interval: 0.1,
-        batchMax: 6,
-        onEnter: (batch) => {
-          gsap.fromTo(
-            batch,
-            {
-              opacity: 0,
-              y: yOffset,
-              scale: 0.98,
-            },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.6,
-              stagger,
-              ease: 'power2.out',
-              overwrite: 'auto',
-              onStart: () => {
-                batch.forEach((node) => {
-                  if (node instanceof HTMLElement) node.style.willChange = 'transform, opacity';
-                });
-              },
-              onComplete: () => {
-                batch.forEach((node) => {
-                  if (node instanceof HTMLElement) node.style.willChange = 'auto';
-                });
-              },
-            }
-          );
-        },
-        once: true,
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [itemSelector, yOffset, stagger]);
-
-  return (
-    <div ref={containerRef} className={className} {...props}>
-      {children}
-    </div>
-  );
-}
-
