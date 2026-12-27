@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Abastecimento } from '@/lib/consumo';
-import { decimal, reais } from '@/lib/formato';
+import { decimal, reais, unidadeDe } from '@/lib/formato';
 import { linkGoogleMaps, urlMapa } from '@/lib/mapa';
 
 function Campo({ nome, mono, children }: { nome: string; mono?: boolean; children: ReactNode }) {
@@ -42,7 +42,7 @@ export function DetalheAbastecimento({ compra: c }: { compra: Abastecimento }) {
           <Campo nome="Condutor">{c.condutor}</Campo>
           <Campo nome="Cartão" mono>{c.cartao_numero?.replace(/(\d{4})(?=\d)/g, '$1 ')}</Campo>
           <Campo nome="Combustível">{c.combustivel}</Campo>
-          <Campo nome="Preço por litro" mono>{c.preco_litro === null ? null : reais(c.preco_litro)}</Campo>
+          <Campo nome={unidadeDe(c.combustivel) === 'L' ? 'Preço por litro' : 'Preço por m³'} mono>{c.preco_litro === null ? null : reais(c.preco_litro)}</Campo>
           <Campo nome="Odômetro" mono>{c.km === null ? null : `${decimal(c.km, 0)} km`}</Campo>
           <Campo nome="Placa" mono>{c.placa}</Campo>
         </dl>

@@ -38,16 +38,23 @@ export function VehicleCarousel({ vehicles, maintenancePlates, maintenanceEntryD
   useEffect(() => {
     if (!api) return;
 
-    setCount(api.scrollSnapList().length);
-    setScrollSnaps(api.scrollSnapList());
-    setCurrent(api.selectedScrollSnap() + 1);
+    const onSelect = () => setCurrent(api.selectedScrollSnap() + 1);
+    // A lista muda com filtro, busca e tamanho da tela: o carrossel avisa por reInit.
+    const onReInit = () => {
+      setCount(api.scrollSnapList().length);
+      setScrollSnaps(api.scrollSnapList());
+      onSelect();
+      onScroll();
+    };
+    onReInit();
 
-    api.on('select', () => {
-      setCurrent(api.selectedScrollSnap() + 1);
-    });
+    api.on('reInit', onReInit);
+    api.on('select', onSelect);
     api.on('scroll', onScroll);
 
     return () => {
+      api.off('reInit', onReInit);
+      api.off('select', onSelect);
       api.off('scroll', onScroll);
     };
   }, [api, onScroll]);

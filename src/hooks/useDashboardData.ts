@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useVehicles } from '@/hooks/useVehicles';
 import { parseBalance } from '@/lib/balance';
+import { tipoDeFrota } from '@/lib/manutencao';
 
 interface CoordinationAgg {
   name: string;
@@ -70,10 +71,10 @@ export function useDashboardData(selectedCoordinations: string[]) {
       else if (balNum > 0) positiveBalanceCount++;
 
       // Fleet type
-      const ft = (d.fleet_type || '').toUpperCase();
-      if (ft === 'PROPRIO' || ft === 'PROPRIA') ownedCount++;
+      const ft = tipoDeFrota(d.fleet_type);
+      if (ft === 'PROPRIO') ownedCount++;
       else if (ft === 'LOCADO') rentedCount++;
-      if (ft) fleetTypeMap.set(ft === 'PROPRIA' ? 'PROPRIO' : ft, (fleetTypeMap.get(ft === 'PROPRIA' ? 'PROPRIO' : ft) || 0) + 1);
+      if (ft) fleetTypeMap.set(ft, (fleetTypeMap.get(ft) || 0) + 1);
 
       // Model
       const model = d.model?.trim();

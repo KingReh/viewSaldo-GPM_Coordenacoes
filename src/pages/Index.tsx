@@ -15,6 +15,7 @@ import { LayoutList, Grid, MonitorPlay, Copy, Star, Share, BarChart3 } from 'luc
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { parseBalance } from '@/lib/balance';
+import { correspondeABusca } from '@/lib/busca';
 import { useCoordinations } from '@/hooks/useCoordinations';
 import { useVehicles } from '@/hooks/useVehicles';
 import { useToast } from '@/hooks/use-toast';
@@ -27,12 +28,7 @@ import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 import type { FleetTab, VehicleWithDetails, SortOption } from '@/types/vehicle';
 
 function filterBySearch(vehicles: VehicleWithDetails[], search: string): VehicleWithDetails[] {
-  if (!search.trim()) return vehicles;
-  const term = search.trim().toLowerCase();
-  return vehicles.filter(v =>
-    v.plate.toLowerCase().includes(term) ||
-    (v.model && v.model.toLowerCase().includes(term))
-  );
+  return vehicles.filter((v) => correspondeABusca(v, search));
 }
 
 function sortVehicles(vehicles: VehicleWithDetails[], sortOption: SortOption): VehicleWithDetails[] {

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { Abastecimento } from '@/lib/consumo';
-import { dataHoraCurta, decimal, reais } from '@/lib/formato';
+import { dataHoraCurta, decimal, reais, unidadeDe } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import { Bloco } from './Bloco';
 import { DetalheAbastecimento } from './DetalheAbastecimento';
@@ -12,7 +12,7 @@ import { DetalheAbastecimento } from './DetalheAbastecimento';
 const PASSO = 20;
 const DESTAQUE = 'rounded-lg bg-primary/10 px-2 ring-1 ring-inset ring-primary';
 const valorDe = (c: Abastecimento) => (c.valor === null ? '—' : reais(c.valor));
-const litrosDe = (c: Abastecimento) => (c.litros === null ? '—' : `${decimal(c.litros)} L`);
+const litrosDe = (c: Abastecimento) => (c.litros === null ? '—' : `${decimal(c.litros)} ${unidadeDe(c.combustivel)}`);
 const precoDe = (c: Abastecimento) => (c.preco_litro === null ? '—' : reais(c.preco_litro));
 const kmDe = (c: Abastecimento) => (c.km === null ? '—' : decimal(c.km, 0));
 const titulo = 'text-xs text-muted-foreground font-medium whitespace-nowrap px-2';
@@ -69,7 +69,7 @@ export function ListaAbastecimentos({ compras, doVeiculo, destaqueId }: ListaAba
                 </div>
                 <div className="flex justify-between gap-2 text-xs text-muted-foreground">
                   {doVeiculo
-                    ? <span className="whitespace-nowrap"><span>{precoDe(c)}</span>/L · <span>{kmDe(c)}</span> km</span>
+                    ? <span className="whitespace-nowrap"><span>{precoDe(c)}</span>/{unidadeDe(c.combustivel)} · <span>{kmDe(c)}</span> km</span>
                     : <span>{dataHoraCurta(c.data_hora)}</span>}
                   <span className="whitespace-nowrap">{litrosDe(c)} · {c.combustivel ?? '—'}</span>
                 </div>

@@ -52,6 +52,8 @@ import { SearchBar } from './SearchBar';
 import { useVehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useToast } from '@/hooks/use-toast';
+import { correspondeABusca } from '@/lib/busca';
+import { tipoDeFrota } from '@/lib/manutencao';
 import { cn } from '@/lib/utils';
 import { exportMaintenancePDF, exportMaintenanceXLSX, exportMaintenanceODS } from '@/lib/maintenanceExport';
 import type { VehicleWithDetails, Coordination } from '@/types/vehicle';
@@ -114,13 +116,7 @@ export function MaintenanceModal({
   }, [records, allowedCoordinationPlates]);
 
   const filteredRecords = useMemo(() => {
-    if (!searchQuery.trim()) return coordinationFilteredRecords;
-    const q = searchQuery.trim().toUpperCase();
-    return coordinationFilteredRecords.filter(
-      (r) =>
-        r.plate.toUpperCase().includes(q) ||
-        (r.model ?? '').toUpperCase().includes(q)
-    );
+    return coordinationFilteredRecords.filter((r) => correspondeABusca(r, searchQuery));
   }, [coordinationFilteredRecords, searchQuery]);
 
   const maintenancePlatesSet = useMemo(
@@ -171,7 +167,7 @@ export function MaintenanceModal({
     [vehicles, selectedPlate]
   );
 
-  const isProprio = selectedVehicle?.fleet_type === 'PROPRIO';
+  const isProprio = tipoDeFrota(selectedVehicle?.fleet_type ?? null) === 'PROPRIO';
 
   const resetForm = () => {
     setSelectedPlate('');

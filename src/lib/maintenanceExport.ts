@@ -1,7 +1,8 @@
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { format, parseISO, differenceInDays } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { diasNaOficina } from '@/lib/manutencao';
 import type { VehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 
 export type CoordinationMap = Record<string, string>;
@@ -9,12 +10,6 @@ export type CoordinationMap = Record<string, string>;
 function formatDate(date: string | null): string {
   if (!date) return '—';
   return format(parseISO(date), 'dd/MM/yyyy');
-}
-
-function getDaysLabel(entryDate: string | null): string {
-  if (!entryDate) return 'Aguardando';
-  const days = differenceInDays(new Date(), parseISO(entryDate));
-  return `${days} ${days === 1 ? 'dia' : 'dias'}`;
 }
 
 const HEADERS = [
@@ -41,7 +36,7 @@ function buildRows(records: VehicleMaintenance[], coordMap: CoordinationMap = {}
     formatDate(r.requested_date),
     formatDate(r.gad_service_date),
     formatDate(r.workshop_entry_date),
-    getDaysLabel(r.workshop_entry_date),
+    diasNaOficina(r.workshop_entry_date),
   ]);
 }
 

@@ -13,6 +13,8 @@ export const reais = (v: number) => moeda.format(v);
 export const reaisCurto = (v: number) => moedaCurta.format(v);
 export const decimal = (v: number, casas = 1) =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+/** GNV é medido em metros cúbicos; os demais combustíveis, em litros. */
+export const unidadeDe = (combustivel: string | null) => (combustivel?.trim().toUpperCase() === 'GNV' ? 'm³' : 'L');
 /** 'dd/mm hh:mm' em Recife. */
 export const dataHoraCurta = (instante: string) => dataHora.format(new Date(instante)).replace(',', '');
 /** 'dd/mm/aaaa hh:mm' em Recife. */

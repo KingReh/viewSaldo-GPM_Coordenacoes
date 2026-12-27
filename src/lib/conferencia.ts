@@ -3,7 +3,7 @@
 // Os limites foram calibrados com as compras de nov. e dez./2026. O preço é comparado com o da frota inteira:
 // passe todas as compras lidas e filtre coordenação e período só no resultado.
 import { agrupar, DIA_MS, ehEquipamento, type Abastecimento } from '@/lib/consumo';
-import { decimal, reais } from '@/lib/formato';
+import { decimal, reais, unidadeDe } from '@/lib/formato';
 
 export type TipoMotivo = 'hodometro' | 'proximas' | 'rendimento' | 'preco';
 export interface Motivo { tipo: TipoMotivo; texto: string }
@@ -49,10 +49,10 @@ function motivoHodometro(c: Abastecimento, recemAbastecido: boolean): string | n
   if (avanco < 0) return `Hodômetro voltou de ${km(c.km_anterior)} para ${km(c.km)} km`;
   if (!c.litros) return null;
   const kmPorLitro = avanco / c.litros;
-  if (kmPorLitro > KM_POR_LITRO.max) return `Hodômetro saltou ${km(avanco)} km para ${decimal(c.litros)} L`;
+  if (kmPorLitro > KM_POR_LITRO.max) return `Hodômetro saltou ${km(avanco)} km para ${decimal(c.litros)} ${unidadeDe(c.combustivel)}`;
   // Quem completa o tanque logo depois da compra anterior quase não rodou mesmo.
   if (kmPorLitro >= KM_POR_LITRO.min || recemAbastecido) return null;
-  return avanco === 0 ? 'Hodômetro não avançou desde a compra anterior' : `Hodômetro avançou só ${km(avanco)} km para ${decimal(c.litros)} L`;
+  return avanco === 0 ? 'Hodômetro não avançou desde a compra anterior' : `Hodômetro avançou só ${km(avanco)} km para ${decimal(c.litros)} ${unidadeDe(c.combustivel)}`;
 }
 
 /** Compras em que o rendimento caiu abaixo do normal do veículo. A queda é apontada uma vez, quando começa. */
@@ -89,7 +89,7 @@ function motivoPreco(c: Abastecimento, mesmoCombustivel: Abastecimento[]): strin
   if (precos.length < MIN_PRECOS) return null;
   const usual = mediana(precos);
   if (c.preco_litro <= usual * EXCESSO_PRECO) return null;
-  return `${reais(c.preco_litro)}/L, ${decimal((c.preco_litro / usual - 1) * 100, 0)}% acima do usual na frota (${reais(usual)})`;
+  return `${reais(c.preco_litro)}/${unidadeDe(c.combustivel)}, ${decimal((c.preco_litro / usual - 1) * 100, 0)}% acima do usual na frota (${reais(usual)})`;
 }
 
 /** Da mais recente para a mais antiga. Máquinas e geradores só entram pelo preço: não têm hodômetro. */

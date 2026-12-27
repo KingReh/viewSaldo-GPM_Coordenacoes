@@ -117,7 +117,7 @@ function DashboardPage() {
     balance: `R$ ${c.totalBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
   }));
 
-  const modelTableRows = dashboard.byModel.slice(0, 15).map(m => ({
+  const modelTableRows = dashboard.byModel.map(m => ({
     name: m.name,
     count: m.count,
   }));

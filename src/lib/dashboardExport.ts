@@ -1,7 +1,8 @@
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { format, parseISO, differenceInDays } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { diasNaOficina } from '@/lib/manutencao';
 
 import type { DashboardData } from '@/hooks/useDashboardData';
 import type { PainelAbastecimentos } from '@/hooks/useAbastecimentos';
@@ -80,12 +81,6 @@ function fmtDate(date: string | null): string {
   try { return format(parseISO(date), 'dd/MM/yyyy'); } catch { return '—'; }
 }
 
-function daysLabel(entryDate: string | null): string {
-  if (!entryDate) return 'Aguardando';
-  const days = differenceInDays(new Date(), parseISO(entryDate));
-  return `${days} ${days === 1 ? 'dia' : 'dias'}`;
-}
-
 function buildMaintRows(records: VehicleMaintenance[], coordMap: CoordinationMap = {}): string[][] {
   return records.map((r) => [
     r.plate,
@@ -97,7 +92,7 @@ function buildMaintRows(records: VehicleMaintenance[], coordMap: CoordinationMap
     fmtDate(r.requested_date),
     fmtDate(r.gad_service_date),
     fmtDate(r.workshop_entry_date),
-    daysLabel(r.workshop_entry_date),
+    diasNaOficina(r.workshop_entry_date),
   ]);
 }
 

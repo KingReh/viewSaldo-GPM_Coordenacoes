@@ -2,7 +2,7 @@ import { AlertTriangle, CircleDollarSign, Droplets, Fuel, Receipt, Wallet } from
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PainelAbastecimentos as Painel } from '@/hooks/useAbastecimentos';
-import { decimal, reais, reaisCurto } from '@/lib/formato';
+import { decimal, reais, reaisCurto, unidadeDe } from '@/lib/formato';
 import type { GrupoPreco } from '@/lib/consumo';
 import { INICIO_SALDOS, type PeriodoId } from '@/lib/periodo';
 import { Aviso } from './Aviso';
@@ -24,7 +24,7 @@ interface PainelAbastecimentosProps {
 }
 
 const compras = (n: number) => `${n} ${n === 1 ? 'compra' : 'compras'}`;
-const preco = (g: GrupoPreco) => (g.precoMedio === null ? 'sem preço' : `${reais(g.precoMedio)}/L`);
+const preco = (g: GrupoPreco) => (g.precoMedio === null ? 'sem preço' : `${reais(g.precoMedio)}/${unidadeDe(g.combustivel)}`);
 
 function Conteudo({ painel, porAno }: { painel: Painel; porAno: PainelAbastecimentosProps['porAno'] }) {
   const { totais } = painel;
@@ -70,7 +70,7 @@ function Conteudo({ painel, porAno }: { painel: Painel; porAno: PainelAbastecime
           }))} />
         <RankingChart titulo="Postos" formatar={reais}
           dados={painel.porPosto.map((g) => ({ nome: g.nome, valor: g.consumo, detalhe: `${g.combustivel} · ${preco(g)} · ${compras(g.compras)}` }))} />
-        <RankingChart titulo="Preço médio por combustível" formatar={(v) => `${reais(v)}/L`}
+        <RankingChart titulo="Preço médio por combustível" formatar={(v, g) => `${reais(v)}/${unidadeDe(g.nome)}`}
           dados={painel.porCombustivel.flatMap((g) => (g.precoMedio === null ? [] : [{ nome: g.nome, valor: g.precoMedio, detalhe: compras(g.compras) }]))} />
         <RankingChart titulo="Rendimento" formatar={(v) => `${decimal(v)} km/l`} vazio="Sem leituras de hodômetro no período"
           dica="Só trechos com hodômetro coerente (de 1 a 60 km/l). Máquinas e geradores ficam fora."

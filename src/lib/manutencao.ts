@@ -1,5 +1,18 @@
 import { addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, isValid, parseISO } from 'date-fns';
 
+/** Para as planilhas e o PDF. Entrada com data futura conta como 0, nunca como dias negativos. */
+export function diasNaOficina(entrada: string | null): string {
+  if (!entrada) return 'Aguardando';
+  const dias = Math.max(0, differenceInDays(new Date(), parseISO(entrada)));
+  return `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+}
+
+/** O cadastro escreve o tipo de mais de um jeito: 'PROPRIO', 'PROPRIA', 'Próprio'. */
+export function tipoDeFrota(tipo: string | null): string {
+  const normal = (tipo ?? '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return normal === 'PROPRIA' ? 'PROPRIO' : normal;
+}
+
 /** Tempo decorrido desde a data, por extenso: '1 ano, 2 meses e 3 dias'. */
 export function formatDaysSince(iso: string | null | undefined): string {
   if (!iso) return 'data indisponível';
