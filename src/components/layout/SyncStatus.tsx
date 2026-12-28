@@ -28,7 +28,7 @@ export function SyncStatus({ isSynced = true, isOutdated = false, lastUpdated }:
   const Icon = isOutdated ? AlertTriangle : RefreshCw;
 
   return (
-    <div className="flex flex-col items-end" data-guia="situacao-dados">
+    <div className="flex flex-col items-end lg:items-start" data-guia="situacao-dados">
       {/* Desktop: Full Status */}
       <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
         <Icon
@@ -65,7 +65,7 @@ export function SyncStatus({ isSynced = true, isOutdated = false, lastUpdated }:
         <div className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
           <Clock className="w-2.5 h-2.5 shrink-0" />
           <span className="md:hidden whitespace-nowrap">{formatLastUpdatedCompact(lastUpdated)}</span>
-          <span className="hidden md:inline whitespace-nowrap">{formatLastUpdated(lastUpdated)}</span>
+          <span className="hidden md:inline whitespace-nowrap lg:whitespace-normal">{formatLastUpdated(lastUpdated)}</span>
         </div>
       )}
     </div>

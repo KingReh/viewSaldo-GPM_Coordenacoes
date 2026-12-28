@@ -470,7 +470,7 @@ return (
     {isVisible && (
       <div
         className={cn(
-          "fixed left-8 z-40 w-full max-w-lg px-4 pointer-events-none transition-all duration-500 ease-in-out",
+          "fixed left-8 lg:left-64 z-40 w-full max-w-lg px-4 pointer-events-none transition-all duration-500 ease-in-out",
           hasPwaPrompt ? "bottom-[205px]" : "bottom-8"
         )}
       >

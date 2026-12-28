@@ -56,12 +56,12 @@ function Conteudo({ painel, porAno }: { painel: Painel; porAno: PainelAbastecime
           tooltip="Veículos com menos de R$ 100 agora." />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <ConsumoDiarioChart dados={painel.porDia} className="lg:col-span-2" />
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <ConsumoDiarioChart dados={painel.porDia} className="xl:col-span-2" />
         <VeiculosAtencao itens={painel.atencao} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <RankingChart titulo="Consumo por coordenação" formatar={reais}
           dados={painel.porCoordenacao.map((g) => ({ nome: g.nome, valor: g.consumo, cor: g.cor, detalhe: `${decimal(g.litros, 0)} L · ${compras(g.compras)}` }))} />
         <RankingChart titulo="Maiores consumidores" formatar={reais}

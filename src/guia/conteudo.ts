@@ -5,7 +5,7 @@ import type { Passo, Secao, Topico } from './tipos';
 
 export const SECOES: Secao[] = [
   { id: 'primeiros-passos', titulo: 'Primeiros passos', resumo: 'O que é o painel, como ele se organiza e como começar.' },
-  { id: 'interface', titulo: 'Conhecendo a interface', resumo: 'O que significam o cabeçalho, o menu, os avisos e os ícones.' },
+  { id: 'interface', titulo: 'Conhecendo a interface', resumo: 'O que significam a barra de navegação, o menu, os avisos e os ícones.' },
   { id: 'telas', titulo: 'Conhecendo cada tela', resumo: 'Para que serve cada tela e o que dá para fazer nela.' },
   { id: 'na-pratica', titulo: 'Aprendendo na prática', resumo: 'Tutoriais que acompanham você nas telas reais.' },
   { id: 'recursos', titulo: 'Recursos e funcionalidades', resumo: 'Filtros, ordenação, gráficos, temas e outros recursos.' },
@@ -79,7 +79,7 @@ Não há senha: todos que abrem o endereço veem as mesmas informações. Os sal
 - **Acesso Rápido**: o botão redondo no canto inferior direito, presente nas duas telas. Reúne manutenção, transferência, postos e temas.
 - **Guia**: este guia, com explicações e tutoriais.
 
-Os botões **Início**, **Guia** e **Dashboard** ficam no alto de todas as telas. Cada tela mostra os das outras duas. No celular, eles aparecem só com o ícone: casa, chapéu de formatura e gráfico.
+Os botões **Início**, **Guia** e **Dashboard** ficam na barra de navegação de todas as telas: à esquerda no computador, no alto no celular. Cada tela mostra os das outras duas. No celular, eles aparecem só com o ícone: casa, chapéu de formatura e gráfico.
 
 Ao abrir um veículo, os detalhes dele aparecem em uma janela por cima da lista. Para voltar, feche a janela no **X**.`,
     caminho: ['Página inicial'],
@@ -94,7 +94,7 @@ Ao abrir um veículo, os detalhes dele aparecem em uma janela por cima da lista.
     secao: 'primeiros-passos',
     titulo: 'Como usar este guia',
     resumo: 'Siga a ordem sugerida ou busque direto o que precisa.',
-    corpo: `Para abrir o guia, clique em **Guia**, no alto da página inicial ou do Dashboard. No celular, o botão mostra só o chapéu de formatura.
+    corpo: `Para abrir o guia, clique em **Guia**, na barra à esquerda da página inicial ou do Dashboard. No celular, a barra fica no alto e o botão mostra só o chapéu de formatura.
 
 - **Ler**: cada tópico explica um assunto. No fim, clique em **Marcar como lido**.
 - **Iniciar tutorial**: o guia leva você à tela real e destaca onde clicar. Quem clica é sempre você: **Avançar** só muda a explicação.
@@ -106,7 +106,7 @@ Você pode sair de um tutorial a qualquer momento e continuar depois do mesmo pa
 Passos marcados com **Ação real** gravam ou enviam algo de verdade. Alguns tópicos têm uma **Simulação** com dados fictícios, para treinar sem risco.
 
 No teclado, durante um tutorial: **F6** alterna entre o balão do guia e o item destacado, e **Esc** no balão encerra o tutorial.`,
-    caminho: ['Cabeçalho', 'Guia'],
+    caminho: ['Barra de navegação', 'Guia'],
     rota: '/',
     alvo: 'abrir-guia',
     termos: ['ajuda', 'manual', 'tutorial', 'progresso', 'simulação', 'teclado', 'atalho'],
@@ -136,15 +136,15 @@ No iPhone, os avisos no celular só funcionam com o painel instalado na Tela de 
     id: 'situacao-dados',
     secao: 'interface',
     titulo: 'Saber se os saldos estão atualizados',
-    resumo: 'O cabeçalho mostra a situação dos dados e o horário da última atualização.',
-    corpo: `Olhe o canto superior direito, em qualquer uma das duas telas:
+    resumo: 'A barra de navegação mostra a situação dos dados e o horário da última atualização.',
+    corpo: `Olhe o fim da barra à esquerda, em qualquer uma das duas telas. No celular, olhe o canto superior direito:
 
 - **Você está online** (no celular, **Online**), em verde: os saldos estão em dia.
 - **Sincronizando...**: o painel está buscando os dados. Aguarde alguns segundos.
 - **Saldos desatualizados** (no celular, **Desatualizado**), em amarelo: faz mais de 10 minutos que a NEO não envia dados novos.
 
 Logo abaixo, o relógio mostra quando foi a última atualização. Você não precisa recarregar a página: os saldos mudam sozinhos.`,
-    caminho: ['Cabeçalho', 'Canto superior direito'],
+    caminho: ['Barra de navegação', 'Situação dos dados'],
     rota: '/',
     alvo: 'situacao-dados',
     termos: ['online', 'sincronizando', 'horário', 'última atualização', 'tempo real', 'atualizar', 'recarregar'],
@@ -253,8 +253,8 @@ O **CRLV** é o documento do veículo. O botão só aparece quando há documento
 
 A tela tem duas partes. A de cima trata dos **abastecimentos** e obedece ao período escolhido. A de baixo descreve a **frota**: quantidade de veículos, tipos, modelos e saldos.
 
-O filtro de coordenação daqui é separado do filtro da página inicial e não fica guardado. Para voltar à lista de veículos, clique em **Início**, no alto da tela.`,
-    caminho: ['Cabeçalho', 'Dashboard'],
+O filtro de coordenação daqui é separado do filtro da página inicial e não fica guardado. Para voltar à lista de veículos, clique em **Início**, na barra de navegação.`,
+    caminho: ['Barra de navegação', 'Dashboard'],
     rota: '/',
     alvo: 'link-dashboard',
     termos: ['gráfico', 'indicadores', 'painel de inteligência', 'estatística', 'gestão', 'números'],
@@ -731,15 +731,15 @@ O item se abre e mostra o mapa, o endereço, o condutor, o número do cartão, o
     titulo: 'Mudar as cores do painel',
     resumo: 'Escolha um dos temas disponíveis. Só muda no seu navegador.',
     corpo: `Mudar o tema altera apenas a aparência. O mesmo quadro abre pelo **Acesso Rápido**, em **Personalizar Tema**.`,
-    caminho: ['Cabeçalho', 'Tema'],
+    caminho: ['Barra de navegação', 'Tema'],
     rota: '/',
     termos: ['aparência', 'cor', 'escuro', 'personalizar', 'paleta', 'visual'],
     perguntas: ['Como mudo a cor do sistema?'],
     relacionados: ['menu-rapido'],
     resultado: 'Você já sabe personalizar as cores.',
     passos: [
-      { titulo: 'Abra os temas', texto: 'Clique em **Tema**, no alto da tela (no celular, o ícone de paleta).', alvo: 'tema', clique: true },
-      { titulo: 'Escolha um tema', texto: 'Clique em um tema para aplicá-lo na hora. **Restaurar padrão** volta às cores originais e **Concluído** fecha o quadro.', alvo: 'tema-opcoes', ausente: 'O quadro de temas está fechado. Clique em Tema, no alto da tela.' },
+      { titulo: 'Abra os temas', texto: 'Clique em **Tema**, na barra à esquerda (no celular, o ícone de paleta, no alto da tela).', alvo: 'tema', clique: true },
+      { titulo: 'Escolha um tema', texto: 'Clique em um tema para aplicá-lo na hora. **Restaurar padrão** volta às cores originais e **Concluído** fecha o quadro.', alvo: 'tema-opcoes', ausente: 'O quadro de temas está fechado. Clique em Tema, na barra de navegação.' },
     ],
   },
   {

@@ -82,7 +82,7 @@ function SituacaoDados() {
   const hora = new Date();
   hora.setHours(9, 30, 0, 0);
   return (
-    <Quadro titulo="As três situações, como aparecem no cabeçalho">
+    <Quadro titulo="As três situações, como aparecem na barra de navegação">
       <ul className="space-y-4 text-sm text-muted-foreground">
         {([
           [{ isSynced: true }, 'Pode confiar no saldo da tela.'],

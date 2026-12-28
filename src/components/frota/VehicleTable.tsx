@@ -137,12 +137,12 @@ export function VehicleTable({
                 </TableHead>
 
                 {/* Column 3: Combustível & Tipo (Visible on xl+) */}
-                <TableHead className="hidden xl:table-cell py-2 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[152px]">
+                <TableHead className="hidden xl:table-cell py-2 px-4 xl:px-2 2xl:px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[152px]">
                   Combustível / Frota
                 </TableHead>
 
-                {/* Column 4: Status Operacional (Visible on lg+) */}
-                <TableHead className="hidden lg:table-cell py-2 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[136px]">
+                {/* Column 4: Status Operacional (Visible on xl+) */}
+                <TableHead className="hidden xl:table-cell py-2 px-4 text-xs uppercase tracking-wider font-bold text-muted-foreground w-[136px]">
                   Status
                 </TableHead>
 
@@ -280,7 +280,7 @@ export function VehicleTable({
 
                             {/* Maintenance Tag (while the Status column is hidden) */}
                             {isInMaintenance && (
-                              <span className="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                              <span className="xl:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                 <Wrench className="w-2.5 h-2.5" />
                                 <span>Manut.</span>
                               </span>
@@ -328,7 +328,7 @@ export function VehicleTable({
                     </TableCell>
 
                     {/* Cell 3: Combustível & Frota (Visible on xl+) */}
-                    <TableCell className="hidden xl:table-cell py-4 px-4">
+                    <TableCell className="hidden xl:table-cell py-4 px-4 xl:px-2 2xl:px-4">
                       <div className="space-y-1 min-w-0">
                         <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground truncate">
                           <Fuel className="w-3.5 h-3.5 text-accent-fuel shrink-0" />
@@ -340,8 +340,8 @@ export function VehicleTable({
                       </div>
                     </TableCell>
 
-                    {/* Cell 4: Status Operacional (Visible on lg+) */}
-                    <TableCell className="hidden lg:table-cell py-4 px-4">
+                    {/* Cell 4: Status Operacional (Visible on xl+) */}
+                    <TableCell className="hidden xl:table-cell py-4 px-4">
                       {isInMaintenance ? (
                         <TooltipProvider delayDuration={150}>
                           <Tooltip>

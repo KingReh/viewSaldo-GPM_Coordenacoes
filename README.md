@@ -113,11 +113,11 @@ O app funciona 100% no navegador, pode ser instalado na tela inicial de smartpho
 - Nova tentativa automática a cada 30 segundos quando o carregamento falha.
 - Aviso "Saldos desatualizados" quando a última coleta da Neo tem mais de 10 minutos.
 - Faixa na página inicial e no Dashboard que explica a interrupção (serviço de dados da NEO sem resposta, limite de consultas ou falha nossa), desde quando, e some sozinha quando a coleta volta; começa recolhida.
-- Indicador visual de status de sincronização no cabeçalho.
+- Indicador visual de status de sincronização na barra de navegação (lateral no computador, no topo em telas menores).
 - Selo de última atualização.
 
 ### 13. Guia para Iniciantes (`/guia`)
-- Aberto pelo botão **Guia**, no cabeçalho da página inicial e do Dashboard, e pelo convite do primeiro acesso.
+- Aberto pelo botão **Guia**, na barra de navegação da página inicial e do Dashboard, e pelo convite do primeiro acesso.
 - Tópicos por seção, busca em linguagem natural, simulações com dados fictícios e tutoriais que destacam os elementos nas telas reais. O guia não grava nem envia nada: só o próprio progresso, em `localStorage`.
 - Para incluir um tópico, acrescente um item em `src/guia/conteudo.ts` e registre o recurso em `src/guia/cobertura.ts`. Para destacar um elemento, dê a ele um `data-guia="nome"` e use o nome em `alvo`. `src/test/guia.test.tsx` confere links, alvos e buscas.
 - Ao mudar um rótulo da interface, atualize o texto do guia.

@@ -5,6 +5,7 @@ import { DrivingTipsToast } from "@/components/ui/DrivingTipsToast";
 import { EndOfMonthAlert } from "@/components/ui/EndOfMonthAlert";
 import { FabMenu } from "@/components/frota/FabMenu";
 import { SmoothScrollContainer } from "./SmoothScrollContainer";
+import { RECUO_DA_BARRA } from "./barraLateral";
 import type { VehicleWithDetails, Coordination } from "@/types/vehicle";
 
 interface DashboardLayoutProps {
@@ -66,8 +67,8 @@ export const DashboardLayout = ({
             />
 
             {/* GSAP Smooth Scroll Content Area */}
-            <SmoothScrollContainer contentKey={viewMode} className="relative z-10">
-                <main className="pt-[calc(4rem+env(safe-area-inset-top,0px))] sm:pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-12 max-w-[1920px] mx-auto w-full">
+            <SmoothScrollContainer contentKey={viewMode} className={`relative z-10 ${RECUO_DA_BARRA}`}>
+                <main className="pt-[calc(4rem+env(safe-area-inset-top,0px))] sm:pt-[calc(5rem+env(safe-area-inset-top,0px))] lg:pt-8 pb-12 max-w-[1920px] mx-auto w-full">
                     <div className="px-2 md:px-4 lg:px-8">
                         <EndOfMonthAlert />
                         {children}

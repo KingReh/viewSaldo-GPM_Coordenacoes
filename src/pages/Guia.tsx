@@ -8,6 +8,7 @@ import { Demonstracao } from '@/components/guia/Demonstracoes';
 import { Rico, TextoGuia } from '@/components/guia/TextoGuia';
 import { Footer } from '@/components/layout/Footer';
 import { NavSecoes } from '@/components/layout/NavSecoes';
+import { ACOES_DA_BARRA, BARRA_LATERAL, BOTAO_DA_BARRA, RECUO_DA_BARRA } from '@/components/layout/barraLateral';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -219,7 +220,7 @@ function PaginaTopico({ topico }: { topico: Topico }) {
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <nav aria-label="Tópicos desta seção" className="glass-panel sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-2xl p-2 lg:block">
+      <nav aria-label="Tópicos desta seção" className="glass-panel sticky top-8 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-2xl p-2 lg:block">
         <p className="px-2 py-2 text-sm font-semibold text-foreground">{secao.titulo}</p>
         <ul>{TOPICOS.filter((t) => t.secao === topico.secao).map((t) => <li key={t.id}><ItemTopico topico={t} atual={t === topico} /></li>)}</ul>
       </nav>
@@ -311,8 +312,8 @@ export default function GuiaPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="glass-panel fixed left-0 right-0 top-0 z-50 flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between gap-2 border-b border-border/60 px-2 pt-safe md:px-6">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+      <header className={cn("glass-panel fixed left-0 right-0 top-0 z-50 flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between gap-2 border-b border-border/60 px-2 pt-safe md:px-6", BARRA_LATERAL)}>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4 lg:gap-2">
           <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/60 shadow-lg shadow-primary/20 sm:flex">
             <GraduationCap aria-hidden className="h-5 w-5 text-primary-foreground" />
           </div>
@@ -321,13 +322,14 @@ export default function GuiaPage() {
             <span className="font-mono text-[10px] uppercase text-muted-foreground sm:tracking-wider">Aprenda passo a passo</span>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <ThemeToggleButton showLabel />
+        <div className={cn("flex shrink-0 items-center gap-2", ACOES_DA_BARRA)}>
+          <ThemeToggleButton showLabel className={cn(BOTAO_DA_BARRA, "lg:order-1 lg:mt-auto")} />
           <NavSecoes />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] space-y-6 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:px-6 lg:px-8">
+      <div className={RECUO_DA_BARRA}>
+      <main className="mx-auto w-full max-w-[1400px] space-y-6 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] lg:pt-8 md:px-6 lg:px-8">
         <Busca consulta={consulta} onConsulta={setConsulta} />
         {consulta.trim() ? <Resultados consulta={consulta} />
           : topico ? <PaginaTopico key={topico.id} topico={topico} />
@@ -339,6 +341,7 @@ export default function GuiaPage() {
           )}
       </main>
       <Footer />
+      </div>
     </div>
   );
 }

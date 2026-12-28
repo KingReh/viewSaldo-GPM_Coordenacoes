@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function VehicleGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-4 lg:gap-6 pb-8">
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-4 lg:gap-6 pb-8">
       {Array.from({ length: 8 }).map((_, i) => (
         <div
           key={i}
@@ -38,7 +38,7 @@ export function VehicleTableSkeleton() {
               </div>
             </div>
             <Skeleton className="hidden md:block h-6 w-24 bg-muted/50 rounded" />
-            <Skeleton className="hidden lg:block h-6 w-20 bg-muted/50 rounded" />
+            <Skeleton className="hidden xl:block h-6 w-20 bg-muted/50 rounded" />
             <Skeleton className="hidden sm:block h-6 w-24 bg-muted/50 rounded-full" />
             <div className="flex flex-col items-end gap-1">
               <Skeleton className="h-5 w-24 bg-muted/60 rounded" />

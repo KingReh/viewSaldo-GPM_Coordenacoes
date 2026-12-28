@@ -30,6 +30,7 @@ import { SyncStatus } from '@/components/layout/SyncStatus';
 import { Footer } from '@/components/layout/Footer';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
 import { NavSecoes } from '@/components/layout/NavSecoes';
+import { ACOES_DA_BARRA, BARRA_LATERAL, BOTAO_DA_BARRA, RECUO_DA_BARRA } from '@/components/layout/barraLateral';
 import { SmoothScrollContainer } from '@/components/layout/SmoothScrollContainer';
 import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 
@@ -102,7 +103,7 @@ function DashboardPage() {
             <Skeleton key={i} className="h-24 rounded-2xl" />
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-80 rounded-2xl" />
           ))}
@@ -140,8 +141,8 @@ function DashboardPage() {
       </div>
 
       {/* Fixed Header */}
-      <header className="fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top,0px))] pt-safe z-50 px-2 md:px-6 flex items-center justify-between gap-2 glass-panel border-b border-border/60">
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+      <header className={cn("fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top,0px))] pt-safe z-50 px-2 md:px-6 flex items-center justify-between gap-2 glass-panel border-b border-border/60", BARRA_LATERAL)}>
+        <div className="flex items-center gap-2 sm:gap-4 lg:gap-2 min-w-0">
           <div className="hidden sm:flex shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 items-center justify-center shadow-lg shadow-primary/20">
             <BarChart3 aria-hidden className="w-5 h-5 text-primary-foreground" />
           </div>
@@ -156,20 +157,20 @@ function DashboardPage() {
         </div>
 
         {/* Export + Theme + Sync Status */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className={cn("flex items-center gap-2 shrink-0", ACOES_DA_BARRA)}>
           {/* Theme Selector */}
-          <ThemeToggleButton showLabel={true} />
+          <ThemeToggleButton showLabel={true} className={cn(BOTAO_DA_BARRA, "lg:order-1 lg:mt-auto")} />
 
           <NavSecoes />
 
-          {/* Export button - desktop only in header */}
+          {/* Export button - desktop only, in the sidebar */}
           <div className="hidden lg:block">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-10 gap-2 border-border/40 bg-surface-overlay/50 hover:bg-surface-interactive text-foreground text-xs" data-guia="exportar-dashboard"
+                  className="h-10 w-full justify-start gap-2 px-4 border-border/40 bg-surface-overlay/50 hover:bg-surface-interactive text-foreground text-xs" data-guia="exportar-dashboard"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Exportar</span>
@@ -192,13 +193,15 @@ function DashboardPage() {
             </DropdownMenu>
           </div>
 
-          <SyncStatus isSynced={isSynced} isOutdated={isOutdated} lastUpdated={lastUpdated} />
+          <div className="lg:order-2 lg:pt-2">
+            <SyncStatus isSynced={isSynced} isOutdated={isOutdated} lastUpdated={lastUpdated} />
+          </div>
         </div>
       </header>
 
       {/* Smooth Scroll Content Area */}
-      <SmoothScrollContainer contentKey={selectedCoordinations.join(',')} className="relative z-10">
-        <main className="pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-10 px-2 md:px-6 lg:px-8 max-w-[1400px] mx-auto space-y-4 md:space-y-6 w-full">
+      <SmoothScrollContainer contentKey={selectedCoordinations.join(',')} className={`relative z-10 ${RECUO_DA_BARRA}`}>
+        <main className="pt-[calc(5rem+env(safe-area-inset-top,0px))] lg:pt-8 pb-10 px-2 md:px-6 lg:px-8 max-w-[1400px] mx-auto space-y-4 md:space-y-6 w-full">
           {/* End of month alert */}
           <EndOfMonthAlert />
           <AvisoColeta interrupcao={interrupcao} />
@@ -266,7 +269,7 @@ function DashboardPage() {
           {/* Charts Row 1: Donuts + Coordination Bar with subtle depth */}
           <Parallax speed={1.02}>
             <RevealOnScroll delay={0.08} yOffset={20}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-guia="dash-graficos">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-guia="dash-graficos">
                 <FleetTypeChart data={dashboard.byFleetType} />
                 <FuelTypeChart data={dashboard.byFuelType} />
                 <CoordinationBarChart data={dashboard.byCoordination} />
@@ -277,7 +280,7 @@ function DashboardPage() {
           {/* Charts Row 2: Models + Manufacturers + Balance Line with complementary depth */}
           <Parallax speed={0.98}>
             <RevealOnScroll delay={0.12} yOffset={20}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <ModelBarChart data={dashboard.byModel} />
                 <ManufacturerBarChart data={dashboard.byManufacturer} />
                 <CoordinationBalanceLineChart data={dashboard.byCoordination} />
@@ -287,7 +290,7 @@ function DashboardPage() {
 
           {/* Detail Tables */}
           <RevealOnScroll delay={0.16} yOffset={24}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               <DetailTable
                 title="Coordenações"
                 columns={[

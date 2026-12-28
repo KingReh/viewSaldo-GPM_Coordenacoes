@@ -339,7 +339,7 @@ const Index = () => {
           {/* 3. Main Control Bar: Tabs + View Selection + Search */}
           <div
             id="fleet-control-bar"
-            className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-between gap-2 md:gap-4 glass-panel p-2 md:p-4 rounded-xl md:rounded-[24px] relative md:sticky md:top-20 z-20 md:z-40 bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] transition-all duration-300"
+            className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-between gap-2 md:gap-4 glass-panel p-2 md:p-4 rounded-xl md:rounded-[24px] relative md:sticky md:top-20 lg:top-4 z-20 md:z-40 bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] transition-all duration-300"
           >
             <div className="flex flex-col items-stretch gap-2 md:contents">
               <TabsList className="bg-transparent p-0 gap-1 sm:gap-2 w-full md:w-auto md:grow xl:grow-0 flex" data-guia="abas">
