@@ -91,7 +91,7 @@ export function AbastecimentosVeiculo({ veiculo, ocultarSaldo, aviso }: Abasteci
   const { detalhe, isLoading, isError } = useAbastecimentosVeiculo(veiculo, periodoId);
 
   return (
-    <div className="space-y-4 min-w-0">
+    <div className="space-y-4 min-w-0" data-guia="detalhe-consumo">
       <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">
         <Fuel aria-hidden="true" className="w-3 h-3" /> Consumo e abastecimentos
       </h4>

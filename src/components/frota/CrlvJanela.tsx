@@ -23,7 +23,7 @@ export function CrlvJanela({ crlv, onVoltar }: { crlv: Crlv; onVoltar: () => voi
         <DialogDescription className="sr-only">Documento do veículo {crlv.placa}</DialogDescription>
       </div>
       <Documento crlv={crlv} />
-      <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 p-4 bg-surface-overlay border-t border-border/20">
+      <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 p-4 bg-surface-overlay border-t border-border/20" data-guia="crlv-acoes">
         <Compartilhar crlv={crlv} />
         <Button variant="outline" className="px-2 sm:px-4 text-xs sm:text-sm border-border/40" onClick={onVoltar}>
           Voltar aos detalhes

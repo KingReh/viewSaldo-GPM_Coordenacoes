@@ -53,7 +53,7 @@ export function CoordinationFilters({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2" data-guia="filtro-coordenacao">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
            <Button
@@ -72,7 +72,7 @@ export function CoordinationFilters({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          align="start"
+          align="start" data-guia="filtro-lista"
           className="z-50 w-64 bg-black/90 backdrop-blur-xl border border-white/10 text-white shadow-2xl p-4 rounded-2xl"
         >
           <div className="px-2 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">

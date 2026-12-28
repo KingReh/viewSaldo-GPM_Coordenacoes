@@ -108,12 +108,12 @@ function Conteudo() {
   return (
     <>
       <div className="p-4 space-y-4 border-b border-border/20">
-        <div role="group" aria-label="Combustível" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Combustível" data-guia="postos-combustivel" className="flex flex-wrap gap-2">
           {combustiveis.map((c) => (
             <button key={c} type="button" aria-pressed={c === combustivel} onClick={() => setPreferido(c)} className={botao(c === combustivel)}>{c}</button>
           ))}
         </div>
-        <div role="group" aria-label="Ordenar por" className="grid grid-cols-2 gap-2">
+        <div role="group" aria-label="Ordenar por" data-guia="postos-ordem" className="grid grid-cols-2 gap-2">
           <button type="button" aria-pressed={ordem === 'preco'} onClick={() => setOrdem('preco')} className={cn(botao(ordem === 'preco'), 'px-2')}>
             <Tag className="h-4 w-4 shrink-0" aria-hidden /> Menor preço
           </button>
@@ -125,7 +125,7 @@ function Conteudo() {
         </div>
         {falha && <p role="alert" className="text-xs text-foreground">{falha}</p>}
       </div>
-      <ul aria-label="Postos" className="flex-1 min-h-0 overflow-y-auto custom-scrollbar-thin px-4 divide-y divide-border">
+      <ul aria-label="Postos" data-guia="postos-lista" className="flex-1 min-h-0 overflow-y-auto custom-scrollbar-thin px-4 divide-y divide-border">
         {postos.map((p) => <Posto key={p.chave} posto={p} maisBarato={p.preco === menor} />)}
       </ul>
       <p className="p-4 text-xs text-muted-foreground border-t border-border/20">

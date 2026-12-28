@@ -272,7 +272,7 @@ export function MaintenanceModal({
             </DialogDescription>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 h-10 text-xs" disabled={coordinationFilteredRecords.length === 0}>
+                <Button variant="outline" size="sm" className="gap-2 h-10 text-xs" data-guia="manut-exportar" disabled={coordinationFilteredRecords.length === 0}>
                   <Download className="w-3.5 h-3.5" />
                   Exportar
                 </Button>
@@ -297,7 +297,7 @@ export function MaintenanceModal({
                 <ClipboardList className="w-3.5 h-3.5" />
                 Solicitação
               </TabsTrigger>
-              <TabsTrigger value="panel" className="h-10 text-xs gap-2">
+              <TabsTrigger value="panel" data-guia="manut-aba-painel" className="h-10 text-xs gap-2">
                 <Wrench className="w-3.5 h-3.5" />
                 Painel Geral
               </TabsTrigger>
@@ -332,7 +332,7 @@ export function MaintenanceModal({
               </div>
               <div className="space-y-2 p-4 rounded-xl border border-border bg-muted/30">
                 {/* Vehicle select */}
-                <div className="space-y-2">
+                <div className="space-y-2" data-guia="manut-veiculo">
                   <Label className="text-xs text-muted-foreground">Veículo</Label>
                   {isMobile ? (
                     <NativePlateSelect
@@ -392,7 +392,7 @@ export function MaintenanceModal({
                 )}
 
                 {/* Requested Date */}
-                <div className="space-y-2">
+                <div className="space-y-2" data-guia="manut-data">
                   <Label className="text-xs text-muted-foreground">Data Solicitada à GAD</Label>
                   <Popover open={requestedDateOpen} onOpenChange={setRequestedDateOpen}>
                     <PopoverTrigger asChild>
@@ -426,7 +426,7 @@ export function MaintenanceModal({
                 </div>
 
                 {/* Identified Problems */}
-                <div className="space-y-2">
+                <div className="space-y-2" data-guia="manut-problemas">
                   <Label className="text-xs text-muted-foreground">Problemas Identificados *</Label>
                   <Textarea
                     value={identifiedProblems}
@@ -438,7 +438,7 @@ export function MaintenanceModal({
 
                 {/* Submit */}
                 <Button
-                  onClick={handleAdd}
+                  onClick={handleAdd} data-guia="manut-adicionar"
                   disabled={!selectedPlate || !requestedDate || !identifiedProblems.trim() || isAdding || isError}
                   className="w-full gap-2"
                 >
@@ -539,7 +539,7 @@ export function MaintenanceModal({
                         </div>
 
                         {/* Date fields - always side by side */}
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2" data-guia="manut-datas">
                           <DateField
                             label="Data Atendimento GAD"
                             value={rec.gad_service_date}
@@ -553,7 +553,7 @@ export function MaintenanceModal({
                         </div>
 
                         {/* Workshop time + Return */}
-                        <div className="flex items-center justify-between pt-1 border-t border-border/50">
+                        <div className="flex items-center justify-between pt-1 border-t border-border/50" data-guia="manut-retorno">
                           <div>
                             {workshopLabel !== null ? (
                               <p className="text-xs font-medium text-[hsl(var(--balance-medium))]">

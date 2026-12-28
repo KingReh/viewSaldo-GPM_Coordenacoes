@@ -20,7 +20,7 @@ export function ThemeToggleButton({ className, showLabel = false }: ThemeToggleB
     <Tooltip>
       <TooltipTrigger asChild>
         <button
-          type="button"
+          type="button" data-guia="tema"
           onClick={openThemeSelector}
           className={cn(
             'flex items-center justify-center gap-2 h-10 min-w-10 px-2 sm:px-4 shrink-0 rounded-xl',

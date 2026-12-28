@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useVehicleMaintenance } from '@/hooks/useVehicleMaintenance';
 import { AvisoColeta } from '@/components/layout/AvisoColeta';
+import { ConviteGuia } from '@/components/guia/ConviteGuia';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { CoordinationFilters } from '@/components/frota/CoordinationFilters';
 import { VehicleGrid } from '@/components/frota/VehicleGrid';
@@ -304,6 +305,7 @@ const Index = () => {
     >
       <div className="space-y-4 sm:space-y-6 md:space-y-8">
         <AvisoColeta interrupcao={interrupcao} />
+        <ConviteGuia />
         {/* 1. Global Filters (Centered at Top) */}
         <div className="flex justify-center items-center gap-2 w-full md:px-0">
           <CoordinationFilters
@@ -316,7 +318,7 @@ const Index = () => {
 
           {/* Dashboard Link - mobile only (right side) */}
           <Link
-            to="/dashboard"
+            to="/dashboard" data-guia="link-dashboard"
             className="md:hidden flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 items-center justify-center hover:bg-primary/20 hover:border-primary/30 transition-all duration-300 shrink-0"
             title="Dashboard"
             aria-label="Dashboard"
@@ -351,7 +353,7 @@ const Index = () => {
             className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-between gap-2 md:gap-4 glass-panel p-2 md:p-4 rounded-xl md:rounded-[24px] relative md:sticky md:top-20 z-20 md:z-40 bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] transition-all duration-300"
           >
             <div className="flex flex-col items-stretch gap-2 md:contents">
-              <TabsList className="bg-transparent p-0 gap-1 sm:gap-2 w-full md:w-auto md:grow xl:grow-0 flex">
+              <TabsList className="bg-transparent p-0 gap-1 sm:gap-2 w-full md:w-auto md:grow xl:grow-0 flex" data-guia="abas">
                 <TabsTrigger
                   value="fleet"
                   className="rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white px-2 sm:px-4 md:px-8 py-2 min-h-10 text-[11px] sm:text-xs md:text-sm transition-all duration-300 font-bold flex-1 xl:flex-none whitespace-nowrap"
@@ -389,7 +391,7 @@ const Index = () => {
 
               {/* View Selection & Sort */}
               <div className="flex flex-row items-center gap-2 min-w-0">
-                <div className="flex items-center justify-center md:justify-start sm:gap-2 bg-white/5 p-1 rounded-xl border border-white/10 shadow-inner w-auto shrink-0">
+                <div className="flex items-center justify-center md:justify-start sm:gap-2 bg-white/5 p-1 rounded-xl border border-white/10 shadow-inner w-auto shrink-0" data-guia="visualizacoes">
                   {[
                     { mode: 'table', icon: LayoutList, title: 'Visualização em tabela' },
                     { mode: 'card', icon: Grid, title: 'Visualização em cards' },
@@ -420,7 +422,7 @@ const Index = () => {
 
                 {/* Export Button */}
                 <button
-                  onClick={handleExportBalance}
+                  onClick={handleExportBalance} data-guia="enviar-copiar"
                   className="flex items-center justify-center gap-2 px-2 sm:px-4 py-2 min-h-10 min-w-10 rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/80 hover:text-white transition-all border border-white/5 hover:border-white/10 group w-auto shrink-0"
                   title="Compartilhar ou copiar saldo"
                   aria-label="Compartilhar ou copiar saldo"

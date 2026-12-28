@@ -56,7 +56,7 @@ export function ListaAbastecimentos({ compras, doVeiculo, destaqueId }: ListaAba
   return (
     <Bloco titulo={doVeiculo ? 'Abastecimentos' : 'Últimos abastecimentos'} vazio={compras.length === 0 && 'Nenhum abastecimento no período'}>
       {isMobile ? (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border" data-guia="lista-abastecimentos">
           {visiveis.map((c) => (
             <li key={c.id} {...destacar(c)} className={cn('py-4 min-w-0', c.id === destaqueId ? DESTAQUE : 'first:pt-0')}>
               <div className="cursor-pointer" onClick={alternar(c.id)}>
@@ -84,7 +84,7 @@ export function ListaAbastecimentos({ compras, doVeiculo, destaqueId }: ListaAba
           ))}
         </ul>
       ) : (
-        <div className="overflow-x-auto custom-scrollbar-thin">
+        <div className="overflow-x-auto custom-scrollbar-thin" data-guia="lista-abastecimentos">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

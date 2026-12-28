@@ -3,7 +3,7 @@ import { PERIODOS, type PeriodoId } from '@/lib/periodo';
 
 export function SeletorPeriodo({ valor, onChange }: { valor: PeriodoId; onChange: (id: PeriodoId) => void }) {
   return (
-    <div role="group" aria-label="Período" className="grid grid-cols-2 sm:flex gap-2">
+    <div role="group" aria-label="Período" data-guia="periodo" className="grid grid-cols-2 sm:flex gap-2">
       {PERIODOS.map((p) => (
         <button
           key={p.id}

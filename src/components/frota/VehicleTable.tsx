@@ -172,7 +172,7 @@ export function VehicleTable({
 
                 return (
                   <TableRow
-                    key={vehicle.plate}
+                    key={vehicle.plate} data-guia="veiculo"
                     style={
                       index < 24
                         ? { animationDelay: `${Math.min(index * 16, 240)}ms` }
@@ -369,7 +369,7 @@ export function VehicleTable({
 
                     {/* Cell 5: Saldo Atual (Always Visible, Compact on Mobile) */}
                     <TableCell className="py-2 md:py-4 px-2 sm:px-4 text-right">
-                      <div className="inline-flex flex-col items-end">
+                      <div className="inline-flex flex-col items-end" data-guia="saldo-veiculo">
                         <div className="flex items-center justify-end gap-2">
                           <span
                             className={cn(

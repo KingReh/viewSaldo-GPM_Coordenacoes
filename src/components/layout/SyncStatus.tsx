@@ -28,7 +28,7 @@ export function SyncStatus({ isSynced = true, isOutdated = false, lastUpdated }:
   const Icon = isOutdated ? AlertTriangle : RefreshCw;
 
   return (
-    <div className="flex flex-col items-end">
+    <div className="flex flex-col items-end" data-guia="situacao-dados">
       {/* Desktop: Full Status */}
       <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
         <Icon

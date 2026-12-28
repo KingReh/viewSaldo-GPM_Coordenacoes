@@ -154,7 +154,7 @@ export function VehicleDetailModal({ vehicle: selecionado, open, onOpenChange, a
                   </DialogTitle>
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="ghost" data-guia="detalhe-favoritar"
                     className={cn(
                       "alvo-toque relative shrink-0 h-8 w-8 rounded-full border transition-all",
                       isFavorite
@@ -174,7 +174,7 @@ export function VehicleDetailModal({ vehicle: selecionado, open, onOpenChange, a
               </div>
 
               {!masked && (
-                <div className="text-right shrink-0">
+                <div className="text-right shrink-0" data-guia="detalhe-saldo">
                   <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Saldo Atual</p>
                   <BalanceIndicator balance={vehicle.balance} size="lg" className="text-base sm:text-xl px-2 sm:px-4 py-1 whitespace-nowrap" />
                 </div>

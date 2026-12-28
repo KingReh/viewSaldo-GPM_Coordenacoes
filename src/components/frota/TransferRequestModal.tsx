@@ -369,7 +369,7 @@ export function TransferRequestModal({
   // --- Transfer block JSX ---
   const transferBlock = wantTransfer ? (
     <div
-      key="transfer"
+      key="transfer" data-guia="transf-bloco"
       className={cn(
         "space-y-2 p-2 rounded-xl border border-border bg-muted/30 transition-all",
         draggingBlock === 'transfer' && 'opacity-50',
@@ -570,7 +570,7 @@ export function TransferRequestModal({
         {step === 1 ? (
           <div className="space-y-4">
             {/* User name */}
-            <div>
+            <div data-guia="transf-nome">
               <Label className="text-sm text-muted-foreground">Seu nome</Label>
               <Input
                 placeholder="Digite seu nome"
@@ -581,7 +581,7 @@ export function TransferRequestModal({
             </div>
 
             {/* Type checkboxes */}
-            <div className="space-y-2">
+            <div className="space-y-2" data-guia="transf-tipo">
               <p className="text-sm text-muted-foreground font-medium">Tipo de solicitação:</p>
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -618,7 +618,7 @@ export function TransferRequestModal({
             {/* Next */}
             <Button
               className="w-full gap-2"
-              disabled={!step1Valid}
+              disabled={!step1Valid} data-guia="transf-proximo"
               onClick={() => { setEditedMessage(formattedMessage); setManuallyEdited(false); setStep(2); }}
             >
               Próximo <ArrowRight className="w-4 h-4" />
@@ -627,7 +627,7 @@ export function TransferRequestModal({
         ) : (
           <div className="space-y-4">
             {/* Preview */}
-            <div>
+            <div data-guia="transf-previa">
               <div className="flex items-center justify-between">
                 <Label className="text-sm text-muted-foreground">Prévia da mensagem</Label>
                 {manuallyEdited && (
@@ -649,7 +649,7 @@ export function TransferRequestModal({
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col sm:flex-row gap-2" data-guia="transf-acoes">
               <Button variant="outline" className="flex-1 gap-2" onClick={() => setStep(1)}>
                 <ArrowLeft className="w-4 h-4" /> Voltar
               </Button>

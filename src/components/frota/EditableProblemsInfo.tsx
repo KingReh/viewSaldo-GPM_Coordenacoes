@@ -55,7 +55,7 @@ export function EditableProblemsInfo({ text, onSave }: EditableProblemsInfoProps
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
-          type="button"
+          type="button" data-guia="manut-info"
           className="inline-flex items-center justify-center min-w-[28px] min-h-[28px] p-1 rounded-full text-muted-foreground/70 hover:text-primary hover:bg-primary/10 transition-colors duration-200 touch-manipulation"
           aria-label="Ver/editar problemas identificados"
           onClick={(e) => e.stopPropagation()}

@@ -142,7 +142,7 @@ export function VehicleCard({
                   size="icon"
                   variant="ghost"
                   className="h-10 w-10 rounded-xl bg-surface-elevated border border-border/40 text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)] transition-all duration-300"
-                  aria-label="Ver detalhes do veículo"
+                  aria-label="Ver detalhes do veículo" data-guia="veiculo"
                   onClick={(e) => {
                     e.stopPropagation();
                     onClick();
@@ -276,7 +276,7 @@ export function VehicleCard({
 
             {/* Saldo */}
             <div className="flex justify-center pt-4 sm:pt-6 border-t border-border/20">
-                <div className="flex flex-col gap-1 items-center">
+                <div className="flex flex-col gap-1 items-center" data-guia="saldo-veiculo">
                   <span className="text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">Saldo Atual</span>
                   <span className={cn("font-mono font-black tracking-tighter text-3xl sm:text-4xl", getBalanceColor())}>
                     {balanceText}
@@ -450,7 +450,7 @@ export function VehicleCard({
         </div>
 
         {/* Financial Section: Saldo */}
-        <div className="pt-2 border-t border-white/5 flex flex-col gap-1 min-w-0">
+        <div className="pt-2 border-t border-white/5 flex flex-col gap-1 min-w-0" data-guia="saldo-veiculo">
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             Saldo Atual
           </span>

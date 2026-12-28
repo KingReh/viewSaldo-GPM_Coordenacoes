@@ -171,13 +171,13 @@ function DashboardPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-10 gap-2 border-border/40 bg-surface-overlay/50 hover:bg-surface-interactive text-foreground text-xs"
+                  className="h-10 gap-2 border-border/40 bg-surface-overlay/50 hover:bg-surface-interactive text-foreground text-xs" data-guia="exportar-dashboard"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Exportar</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuContent align="end" className="w-44" data-guia="exportar-lista">
                 <DropdownMenuItem onClick={() => handleExport('xlsx')} className="gap-2 cursor-pointer">
                   <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
                   Exportar XLSX
@@ -220,13 +220,13 @@ function DashboardPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-11 gap-2 px-2 sm:px-4 border-white/10 bg-black/40 backdrop-blur-md text-muted-foreground hover:bg-white/5 text-xs sm:text-sm"
+                    className="h-11 gap-2 px-2 sm:px-4 border-white/10 bg-black/40 backdrop-blur-md text-muted-foreground hover:bg-white/5 text-xs sm:text-sm" data-guia="exportar-dashboard"
                   >
                     <Download className="w-4 h-4" />
                     Exportar
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuContent align="end" className="w-44" data-guia="exportar-lista">
                   <DropdownMenuItem onClick={() => handleExport('xlsx')} className="gap-2 cursor-pointer">
                     <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
                     Exportar XLSX
@@ -253,7 +253,7 @@ function DashboardPage() {
 
           {/* Stat Cards */}
           <RevealOnScroll delay={0.05} yOffset={16}>
-            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 md:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 md:gap-4" data-guia="dash-resumo">
               <StatCard label="Total de Veículos" value={dashboard.totalVehicles} icon={Car} delay={0} tooltip="Quantidade total de veículos cadastrados na frota." />
               <StatCard label="Próprios" value={dashboard.ownedCount} icon={Truck} accentColor="hsl(207, 100%, 35%)" delay={50} tooltip="Veículos que são patrimônio próprio da empresa." />
               <StatCard label="Locados" value={dashboard.rentedCount} icon={Truck} accentColor="hsl(190, 100%, 50%)" delay={100} tooltip="Veículos alugados de terceiros para uso da frota." />
@@ -268,7 +268,7 @@ function DashboardPage() {
           {/* Charts Row 1: Donuts + Coordination Bar with subtle depth */}
           <Parallax speed={1.02}>
             <RevealOnScroll delay={0.08} yOffset={20}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-guia="dash-graficos">
                 <FleetTypeChart data={dashboard.byFleetType} />
                 <FuelTypeChart data={dashboard.byFuelType} />
                 <CoordinationBarChart data={dashboard.byCoordination} />

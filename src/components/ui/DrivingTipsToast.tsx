@@ -263,7 +263,7 @@ export const DrivingTipsToast = () => {
             <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-primary/80 via-primary/30 to-transparent pointer-events-none" />
 
             {/* Target element: Compact High-Density Ticker Bar */}
-            <div className="relative flex items-center gap-2 h-9 px-2 overflow-hidden select-none">
+            <div className="relative flex items-center gap-2 h-9 px-2 overflow-hidden select-none" data-guia="dica-do-dia">
               {/* Tooltip 'Dica do Dia' Button / Badge (fixed on left) */}
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -479,7 +479,7 @@ return (
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, x: 200, scale: 0.95 }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          drag="x"
+          drag="x" data-guia="dica-do-dia"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.6}
           onDragEnd={(_e, info) => {

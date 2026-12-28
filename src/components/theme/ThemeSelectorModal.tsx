@@ -127,7 +127,7 @@ export function ThemeSelectorModal({ open, onOpenChange }: ThemeSelectorModalPro
 
         {/* Theme Grid */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 custom-scrollbar-thin">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" data-guia="tema-opcoes">
             {filteredThemes.map((themeItem) => {
               const isSelected = themeItem.id === currentTheme;
               const { primary, secondary, background, card, text, border } = themeItem.previewColors;

@@ -30,7 +30,7 @@ export function CrlvVeiculo({ placa }: { placa: string }) {
     return (
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogTrigger asChild>
-          <Button variant="outline" className="gap-2 border-border/40 transition-all">
+          <Button variant="outline" className="gap-2 border-border/40 transition-all" data-guia="detalhe-crlv">
             <FileText className="w-4 h-4" />
             Visualizar CRLV
           </Button>

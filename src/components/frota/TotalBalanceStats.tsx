@@ -39,7 +39,7 @@ export function TotalBalanceStats({ vehicles, totalFleetBalance }: TotalBalanceS
     if (vehicles.length === 0 && totalFleetBalance === 0) return null;
 
     return (
-        <div className="p-2 sm:p-4 md:p-6 lg:p-8 mesh-bg rounded-2xl overflow-hidden border border-border/50">
+        <div className="p-2 sm:p-4 md:p-6 lg:p-8 mesh-bg rounded-2xl overflow-hidden border border-border/50" data-guia="somatorio">
             <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-8">
                 {/* Main Dashboard Card */}
                 <div className={cn("min-w-0 md:col-span-2 glass-panel p-4 sm:p-6 lg:p-8 rounded-2xl relative overflow-hidden group border-l-4 border-l-primary shadow-lg", coordinations.length === 0 && "md:col-span-full")}>

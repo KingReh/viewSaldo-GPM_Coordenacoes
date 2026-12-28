@@ -45,7 +45,7 @@ export function SortControl({ currentSort, onSortChange, className }: SortContro
             <DropdownMenuTrigger asChild>
                 <Button
                     variant="outline"
-                    size="sm"
+                    size="sm" data-guia="ordenar"
                     className={cn(
                         "h-10 bg-card border-border text-foreground hover:text-primary hover:bg-muted/50 transition-all gap-2 px-2 sm:px-4 text-xs w-auto max-w-full justify-between select-none shadow-sm touch-manipulation",
                         className
@@ -58,7 +58,7 @@ export function SortControl({ currentSort, onSortChange, className }: SortContro
                     <ArrowDownUp className="hidden min-[360px]:block w-3 h-3 opacity-50 shrink-0" />
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[220px] bg-popover/95 backdrop-blur-xl border-border text-popover-foreground shadow-2xl">
+            <DropdownMenuContent align="end" data-guia="ordenar-lista" className="w-[220px] bg-popover/95 backdrop-blur-xl border-border text-popover-foreground shadow-2xl">
                 <DropdownMenuLabel className="text-xs uppercase tracking-widest text-muted-foreground font-bold">Ordenar por</DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border" />
 

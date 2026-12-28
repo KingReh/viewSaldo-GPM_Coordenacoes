@@ -78,7 +78,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
         {/* FAB Toggle */}
         <motion.button
           whileTap={{ scale: 0.9 }}
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={() => setIsOpen((prev) => !prev)} data-guia="menu-rapido"
           className={cn(
             "w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-primary/30",
             "shrink-0 bg-primary text-primary-foreground",
@@ -120,7 +120,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: 20 }}
               transition={{ type: "spring", stiffness: 400, damping: 26 }}
-              className="flex flex-col gap-2 p-2 rounded-2xl bg-card/90 backdrop-blur-xl border border-border shadow-2xl shadow-black/50 w-[calc(100vw-2rem)] max-w-xs max-h-[calc(100dvh-10rem)] overflow-y-auto custom-scrollbar-thin"
+              className="flex flex-col gap-2 p-2 rounded-2xl bg-card/90 backdrop-blur-xl border border-border shadow-2xl shadow-black/50 w-[calc(100vw-2rem)] max-w-xs max-h-[calc(100dvh-10rem)] overflow-y-auto custom-scrollbar-thin" data-guia="menu-lista"
             >
               <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-2 pb-1">
                 Acesso Rápido
@@ -155,7 +155,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
               <motion.button
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: links.length * 0.05 }}
+                transition={{ delay: links.length * 0.05 }} data-guia="menu-manutencao"
                 onClick={(e) => {
                   e.currentTarget.blur();
                   setIsOpen(false);
@@ -182,7 +182,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
               <motion.button
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: (links.length + 1) * 0.05 }}
+                transition={{ delay: (links.length + 1) * 0.05 }} data-guia="menu-transferencia"
                 onClick={handleTransferClick}
                 className={cn(
                   "flex items-center shrink-0 gap-2 p-2 rounded-xl text-left",
@@ -205,7 +205,7 @@ export function FabMenu({ vehicles = [], coordinations = [], selectedCoordinatio
               <motion.button
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: (links.length + 2) * 0.05 }}
+                transition={{ delay: (links.length + 2) * 0.05 }} data-guia="menu-postos"
                 onClick={(e) => {
                   e.currentTarget.blur();
                   setIsOpen(false);

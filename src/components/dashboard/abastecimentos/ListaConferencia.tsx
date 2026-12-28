@@ -32,7 +32,7 @@ export function ListaConferencia({ itens, coordenacaoPorPlaca }: ListaConferenci
   return (
     <Bloco titulo="Para conferir" vazio={itens.length === 0 && 'Nenhum abastecimento fora do padrão no período'}
       dica="Indícios, não prova de irregularidade: hodômetro incoerente, segunda compra em até 6 horas, rendimento abaixo de 70% do normal do veículo ou preço mais de 10% acima do usual na frota.">
-      <div role="group" aria-label="Motivo" className="flex flex-wrap gap-2 mb-4">
+      <div role="group" aria-label="Motivo" data-guia="conferir-motivos" className="flex flex-wrap gap-2 mb-4">
         {opcoes.map((o) => (
           <button
             key={o.id ?? 'todos'}
@@ -51,7 +51,7 @@ export function ListaConferencia({ itens, coordenacaoPorPlaca }: ListaConferenci
           </button>
         ))}
       </div>
-      <ul className="divide-y divide-border">
+      <ul className="divide-y divide-border" data-guia="conferir-lista">
         {visiveis.map(({ compra: c, motivos }) => {
           const aberto = c.id === abertoId;
           return (
