@@ -318,7 +318,7 @@ export default function GuiaPage() {
             <GraduationCap aria-hidden className="h-5 w-5 text-primary-foreground" />
           </div>
           <div className="flex min-w-0 flex-col">
-            <h1 className="text-base font-bold leading-none tracking-tight text-foreground sm:text-lg">Guia para Iniciantes</h1>
+            <h1 className="text-base font-bold leading-none tracking-tight text-foreground sm:text-lg lg:whitespace-nowrap lg:text-base lg:leading-7">Guia para Iniciantes</h1>
             <span className="font-mono text-[10px] uppercase text-muted-foreground sm:tracking-wider">Aprenda passo a passo</span>
           </div>
         </div>

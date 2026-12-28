@@ -79,7 +79,7 @@ Não há senha: todos que abrem o endereço veem as mesmas informações. Os sal
 - **Acesso Rápido**: o botão redondo no canto inferior direito, presente nas duas telas. Reúne manutenção, transferência, postos e temas.
 - **Guia**: este guia, com explicações e tutoriais.
 
-Os botões **Início**, **Guia** e **Dashboard** ficam na barra de navegação de todas as telas: à esquerda no computador, no alto no celular. Cada tela mostra os das outras duas. No celular, eles aparecem só com o ícone: casa, chapéu de formatura e gráfico.
+Os botões **Início**, **Guia** e **Dashboard** ficam na barra de navegação de todas as telas: à esquerda no computador, no alto no celular. No computador, o botão da tela em que você está fica destacado. No celular, aparecem só os das outras duas telas, apenas com o ícone: casa, chapéu de formatura e gráfico.
 
 Ao abrir um veículo, os detalhes dele aparecem em uma janela por cima da lista. Para voltar, feche a janela no **X**.`,
     caminho: ['Página inicial'],
