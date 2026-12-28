@@ -75,9 +75,11 @@ Não há senha: todos que abrem o endereço veem as mesmas informações. Os sal
     titulo: 'Como o painel se organiza',
     resumo: 'São duas telas principais e um menu com as outras ferramentas.',
     corpo: `- **Página inicial**: a lista da frota com o saldo de cada veículo. É onde você passará a maior parte do tempo.
-- **Dashboard**: números e gráficos de toda a frota. Abre pelo ícone de gráfico.
+- **Dashboard**: números e gráficos de toda a frota. Abre pelo botão **Dashboard**.
 - **Acesso Rápido**: o botão redondo no canto inferior direito, presente nas duas telas. Reúne manutenção, transferência, postos e temas.
-- **Guia**: o botão com o chapéu de formatura, no alto da página inicial, abre este guia.
+- **Guia**: este guia, com explicações e tutoriais.
+
+Os botões **Início**, **Guia** e **Dashboard** ficam no alto de todas as telas. Cada tela mostra os das outras duas. No celular, eles aparecem só com o ícone: casa, chapéu de formatura e gráfico.
 
 Ao abrir um veículo, os detalhes dele aparecem em uma janela por cima da lista. Para voltar, feche a janela no **X**.`,
     caminho: ['Página inicial'],
@@ -92,7 +94,7 @@ Ao abrir um veículo, os detalhes dele aparecem em uma janela por cima da lista.
     secao: 'primeiros-passos',
     titulo: 'Como usar este guia',
     resumo: 'Siga a ordem sugerida ou busque direto o que precisa.',
-    corpo: `Para abrir o guia, clique em **Guia**, no alto da página inicial. No celular, o botão mostra só o chapéu de formatura.
+    corpo: `Para abrir o guia, clique em **Guia**, no alto da página inicial ou do Dashboard. No celular, o botão mostra só o chapéu de formatura.
 
 - **Ler**: cada tópico explica um assunto. No fim, clique em **Marcar como lido**.
 - **Iniciar tutorial**: o guia leva você à tela real e destaca onde clicar. Quem clica é sempre você: **Avançar** só muda a explicação.
@@ -104,7 +106,7 @@ Você pode sair de um tutorial a qualquer momento e continuar depois do mesmo pa
 Passos marcados com **Ação real** gravam ou enviam algo de verdade. Alguns tópicos têm uma **Simulação** com dados fictícios, para treinar sem risco.
 
 No teclado, durante um tutorial: **F6** alterna entre o balão do guia e o item destacado, e **Esc** no balão encerra o tutorial.`,
-    caminho: ['Página inicial', 'Cabeçalho', 'Guia'],
+    caminho: ['Cabeçalho', 'Guia'],
     rota: '/',
     alvo: 'abrir-guia',
     termos: ['ajuda', 'manual', 'tutorial', 'progresso', 'simulação', 'teclado', 'atalho'],
@@ -251,8 +253,8 @@ O **CRLV** é o documento do veículo. O botão só aparece quando há documento
 
 A tela tem duas partes. A de cima trata dos **abastecimentos** e obedece ao período escolhido. A de baixo descreve a **frota**: quantidade de veículos, tipos, modelos e saldos.
 
-O filtro de coordenação daqui é separado do filtro da página inicial e não fica guardado. Para voltar à lista de veículos, clique na seta do canto superior esquerdo.`,
-    caminho: ['Página inicial', 'Ícone de gráfico'],
+O filtro de coordenação daqui é separado do filtro da página inicial e não fica guardado. Para voltar à lista de veículos, clique em **Início**, no alto da tela.`,
+    caminho: ['Cabeçalho', 'Dashboard'],
     rota: '/',
     alvo: 'link-dashboard',
     termos: ['gráfico', 'indicadores', 'painel de inteligência', 'estatística', 'gestão', 'números'],

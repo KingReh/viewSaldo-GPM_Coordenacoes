@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Car, Truck, Fuel, Wrench, Factory, LayoutGrid, ArrowLeft, AlertTriangle, CircleDollarSign, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Car, Truck, Fuel, Wrench, Factory, LayoutGrid, BarChart3, AlertTriangle, CircleDollarSign, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import { useAbastecimentos } from '@/hooks/useAbastecimentos';
@@ -30,6 +29,7 @@ import { AvisoColeta } from '@/components/layout/AvisoColeta';
 import { SyncStatus } from '@/components/layout/SyncStatus';
 import { Footer } from '@/components/layout/Footer';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
+import { NavSecoes } from '@/components/layout/NavSecoes';
 import { SmoothScrollContainer } from '@/components/layout/SmoothScrollContainer';
 import { Parallax, RevealOnScroll } from '@/components/layout/Parallax';
 
@@ -142,18 +142,14 @@ function DashboardPage() {
       {/* Fixed Header */}
       <header className="fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top,0px))] pt-safe z-50 px-2 md:px-6 flex items-center justify-between gap-2 glass-panel border-b border-border/60">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-          <Link
-            to="/"
-            aria-label="Voltar para a frota"
-            className="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
-          >
-            <ArrowLeft className="w-5 h-5 text-primary-foreground" />
-          </Link>
+          <div className="hidden sm:flex shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 items-center justify-center shadow-lg shadow-primary/20">
+            <BarChart3 aria-hidden className="w-5 h-5 text-primary-foreground" />
+          </div>
           <div className="flex flex-col">
-            <h1 className="text-base sm:text-lg font-bold tracking-tight leading-none text-foreground">
+            <h1 className="text-base max-[359px]:text-sm sm:text-lg font-bold tracking-tight leading-none text-foreground">
               Dashboard
             </h1>
-            <span className="text-[10px] text-muted-foreground uppercase sm:tracking-wider font-mono whitespace-nowrap">
+            <span className="text-[10px] text-muted-foreground uppercase sm:tracking-wider font-mono whitespace-nowrap max-[374px]:hidden">
               Painel de Inteligência
             </span>
           </div>
@@ -164,8 +160,10 @@ function DashboardPage() {
           {/* Theme Selector */}
           <ThemeToggleButton showLabel={true} />
 
+          <NavSecoes />
+
           {/* Export button - desktop only in header */}
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -213,8 +211,8 @@ function DashboardPage() {
               onClear={() => setSelectedCoordinations([])}
               onSelectAll={(ids) => setSelectedCoordinations(ids)}
             />
-            {/* Export button - mobile only, next to filters */}
-            <div className="md:hidden">
+            {/* Export button - mobile and tablet, next to filters */}
+            <div className="lg:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button

@@ -12,8 +12,7 @@ import { TotalBalanceStats } from '@/components/frota/TotalBalanceStats';
 import { SearchBar } from '@/components/frota/SearchBar';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { LayoutList, Grid, MonitorPlay, Copy, Star, Share, BarChart3 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { LayoutList, Grid, MonitorPlay, Copy, Star, Share } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parseBalance } from '@/lib/balance';
 import { correspondeABusca } from '@/lib/busca';
@@ -315,16 +314,6 @@ const Index = () => {
             onClear={clearFilters}
             onSelectAll={setSelectedCoordinations}
           />
-
-          {/* Dashboard Link - mobile only (right side) */}
-          <Link
-            to="/dashboard" data-guia="link-dashboard"
-            className="md:hidden flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 items-center justify-center hover:bg-primary/20 hover:border-primary/30 transition-all duration-300 shrink-0"
-            title="Dashboard"
-            aria-label="Dashboard"
-          >
-            <BarChart3 className="w-4 h-4 text-muted-foreground" />
-          </Link>
         </div>
 
         {/* 2. Statistical Context Cards with Parallax Depth */}

@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronRight, Circle, CheckCircle2, Crosshair, MapPin, Play, RotateCcw, Search, X,
+  GraduationCap,
 } from 'lucide-react';
 import { Demonstracao } from '@/components/guia/Demonstracoes';
 import { Rico, TextoGuia } from '@/components/guia/TextoGuia';
 import { Footer } from '@/components/layout/Footer';
+import { NavSecoes } from '@/components/layout/NavSecoes';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -311,19 +313,18 @@ export default function GuiaPage() {
     <div className="min-h-screen bg-background">
       <header className="glass-panel fixed left-0 right-0 top-0 z-50 flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between gap-2 border-b border-border/60 px-2 pt-safe md:px-6">
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-          <Link
-            to="/"
-            aria-label="Voltar ao painel"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/60 shadow-lg shadow-primary/20 transition-transform hover:scale-105"
-          >
-            <ArrowLeft aria-hidden className="h-5 w-5 text-primary-foreground" />
-          </Link>
+          <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/60 shadow-lg shadow-primary/20 sm:flex">
+            <GraduationCap aria-hidden className="h-5 w-5 text-primary-foreground" />
+          </div>
           <div className="flex min-w-0 flex-col">
             <h1 className="text-base font-bold leading-none tracking-tight text-foreground sm:text-lg">Guia para Iniciantes</h1>
             <span className="font-mono text-[10px] uppercase text-muted-foreground sm:tracking-wider">Aprenda passo a passo</span>
           </div>
         </div>
-        <ThemeToggleButton showLabel />
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggleButton showLabel />
+          <NavSecoes />
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-[1400px] space-y-6 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:px-6 lg:px-8">
